@@ -922,7 +922,7 @@ namespace WpfApp1
                 ResizeMode = ResizeMode.NoResize,
                 ShowInTaskbar = false,
                 Background = System.Windows.Media.Brushes.White,
-                FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI")
+                FontFamily = WpfApp1.AppTypography.UiFont
             };
 
             var root = new System.Windows.Controls.Grid
@@ -937,7 +937,7 @@ namespace WpfApp1
             {
                 Text = $"请选择{operationName}文件格式",
                 FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new System.Windows.Media.SolidColorBrush(
                     System.Windows.Media.Color.FromRgb(38, 49, 66))
             };
@@ -956,7 +956,7 @@ namespace WpfApp1
                 Content = ".img 格式",
                 IsChecked = true,
                 FontSize = 13,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Margin = new Thickness(0, 0, 58, 0)
             };
             var binRadio = new System.Windows.Controls.RadioButton
@@ -964,7 +964,7 @@ namespace WpfApp1
                 GroupName = "PartitionBackupFormat",
                 Content = ".bin 格式",
                 FontSize = 13,
-                FontWeight = FontWeights.SemiBold
+                FontWeight = WpfApp1.AppFontWeights.SemiBold
             };
             options.Children.Add(imgRadio);
             options.Children.Add(binRadio);
@@ -1037,7 +1037,7 @@ namespace WpfApp1
                 ResizeMode = ResizeMode.NoResize,
                 ShowInTaskbar = false,
                 Background = System.Windows.Media.Brushes.White,
-                FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI")
+                FontFamily = WpfApp1.AppTypography.UiFont
             };
 
             var root = new System.Windows.Controls.Grid
@@ -1052,7 +1052,7 @@ namespace WpfApp1
             {
                 Text = "请确认本次擦除的分区",
                 FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new System.Windows.Media.SolidColorBrush(
                     System.Windows.Media.Color.FromRgb(38, 49, 66))
             };
@@ -1074,7 +1074,7 @@ namespace WpfApp1
             {
                 Text = $"即将擦除 {partitionNames.Count} 个分区",
                 FontSize = 13,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new System.Windows.Media.SolidColorBrush(
                     System.Windows.Media.Color.FromRgb(51, 65, 85))
             });

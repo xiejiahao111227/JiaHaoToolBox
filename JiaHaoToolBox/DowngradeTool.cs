@@ -343,7 +343,16 @@ rwIDAQAB
         private string GetAdbPath()
         {
             string adbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "platform-tools", "adb.exe");
-            return File.Exists(adbPath) ? adbPath : "adb";
+            if (File.Exists(adbPath))
+            {
+                return adbPath;
+            }
+
+            // 随包目录没有时，真正到系统 PATH 里解析 adb（旧写法直接返回 "adb"，虽然
+            // CreateProcess 还能兜底，但和主窗口的查找结果不一致，也难以提前判空）。
+            string onPath = WpfApp1.ExecutableLocator.FindOnPath(
+                "adb.exe", Environment.GetEnvironmentVariable("PATH") ?? string.Empty);
+            return string.IsNullOrEmpty(onPath) ? "adb" : onPath;
         }
 
         private (string stdout, int rc) AdbCmd(string cmd)

@@ -187,7 +187,7 @@ public partial class MainWindow
 
                 resultRun.Text = success ? " ...OK" : " ...Error";
                 resultRun.Foreground = GetOugaFlashLogBrush(success ? "Green" : "Red");
-                resultRun.FontWeight = FontWeights.Bold;
+                resultRun.FontWeight = WpfApp1.AppFontWeights.Bold;
                 if (!string.IsNullOrWhiteSpace(detail))
                 {
                     paragraph.Inlines.Add(new Run(" " + detail.Trim())

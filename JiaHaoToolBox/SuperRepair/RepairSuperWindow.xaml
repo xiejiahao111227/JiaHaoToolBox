@@ -7,7 +7,8 @@
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         Background="#FFF7F8FC"
-        FontFamily="Microsoft YaHei UI"
+        FontFamily="{StaticResource AppFontFamily}"
+        FontWeight="330"
         ShowInTaskbar="False"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -39,7 +40,7 @@
                                         BorderThickness="0,0,0,1">
                                     <ContentPresenter ContentSource="Header"
                                                       TextElement.Foreground="#FF263142"
-                                                      TextElement.FontWeight="SemiBold" />
+                                                      TextElement.FontWeight="520" />
                                 </Border>
                                 <ContentPresenter Grid.Row="1"
                                                   Margin="{TemplateBinding Padding}"
@@ -82,7 +83,7 @@
             <Setter Property="BorderBrush" Value="#FF8B5CF6" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Foreground" Value="White" />
-            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontWeight" Value="520" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>

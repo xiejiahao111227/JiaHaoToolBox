@@ -63,7 +63,7 @@ namespace WpfApp1
             {
                 Text = "提交 EDL BUG 工单",
                 FontSize = 18,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(WpfColor.FromRgb(45, 45, 45))
             });
             header.Children.Add(new TextBlock
@@ -159,7 +159,7 @@ namespace WpfApp1
                 {
                     Text = "请加作者QQ：1227363342",
                     FontSize = 13,
-                    FontWeight = FontWeights.SemiBold,
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold,
                     Foreground = new SolidColorBrush(WpfColor.FromRgb(128, 0, 128))
                 }
             };

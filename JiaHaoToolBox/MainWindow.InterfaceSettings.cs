@@ -19,22 +19,30 @@ namespace WpfApp1
         // PageHostGrid 的直接子 Grid 就是一个页面，底栏那几个 StackPanel 在旁边的 Border 里、不归它管，
         // 所以整片收掉是安全的。不能只挑挂了 GlassPageStyle 的——RomDownloadview 就没有那个样式，
         // 按样式过滤会让它留在设置页底下透出来。
-        private void ShowPage(string targetName)
+        private void ShowPage(string targetName, bool animate = true)
         {
+            Grid? target = null;
             if (PageHostGrid != null)
             {
                 foreach (var child in PageHostGrid.Children)
                 {
                     if (!(child is Grid page)) continue;
-                    if (string.Equals(page.Name, targetName, StringComparison.Ordinal)) continue;
-                    page.Visibility = Visibility.Collapsed;
+                    bool isTarget = string.Equals(page.Name, targetName, StringComparison.Ordinal);
+                    page.Visibility = isTarget ? Visibility.Visible : Visibility.Collapsed;
+                    if (isTarget)
+                    {
+                        target = page;
+                    }
                 }
             }
-            var target = this.FindName(targetName) as Grid;
+            target ??= this.FindName(targetName) as Grid;
             if (target != null)
             {
                 target.Visibility = Visibility.Visible;
-                GlassMotion.FadeIn(target);
+                if (animate)
+                {
+                    GlassMotion.FadeIn(target);
+                }
             }
         }
 

@@ -7,8 +7,8 @@
     <Product>嘉豪工具箱</Product>
     <Title>嘉豪工具箱</Title>
     <PackageId>JiaHaoToolBox</PackageId>
-    <Version>1.6.1</Version>
-    <InformationalVersion>1.6.1+OS1.0.6.1.UMNMIXM</InformationalVersion>
+    <Version>1.8.0</Version>
+    <InformationalVersion>1.8.0+V3.7-260814-R56</InformationalVersion>
     <Company>JiaHaoToolBox</Company>
     <Copyright>Copyright © 2026 嘉豪工具箱 contributors. Based on VioletToolBox (c) 泡菜 / Smart-Paocai, licensed under GPL-3.0-or-later.</Copyright>
     <Nullable>enable</Nullable>
@@ -23,7 +23,9 @@
     <SelfContained>false</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <PlatformTarget>AnyCPU</PlatformTarget>
-    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <!-- 这是 WinExe 桌面应用，不是 NuGet 库：每次构建都打包会白花十几秒并产生 17 MB 无用 .nupkg
+         （还会刷出 NU5100 警告）。需要发包时再显式执行 dotnet pack。 -->
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <ItemGroup>
@@ -37,6 +39,15 @@
     <Resource Include="wx.png" />
     <Resource Include="zfb.png" />
     <None Remove="single-line.runtimeconfig.json" />
+
+    <!-- 界面字体 MiSans：官方 OTF 原样内嵌为 WPF Resource（不修改字体文件），
+         许可协议要求软件内注明使用，见 Fonts/MiSans-LICENSE.txt 与关于页“技术栈与开源致谢”。 -->
+    <None Remove="Fonts\MiSans-*.otf" />
+    <Resource Include="Fonts\MiSans-*.otf" />
+    <None Update="Fonts\MiSans-LICENSE.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
   </ItemGroup>
 
 
@@ -46,6 +57,12 @@
       <GrpcServices>None</GrpcServices>
     </None>
     <None Update="QSaharaServer.exe">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+    </None>
+    <!-- fh_loader.exe 是 EDL 页面必须的 sahara 加载器；不加这条它不会被复制到输出/发布目录，
+         装出来的工具箱执行 9008 刷写时会直接失败（同步自上游 3.7 修订）。 -->
+    <None Update="fh_loader.exe">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       <CopyToPublishDirectory>Always</CopyToPublishDirectory>
     </None>
@@ -95,6 +112,14 @@
   <ItemGroup>
     <ProjectReference Include="Payload_Dumper_C#\Payload_Dumper_C#.csproj" />
   </ItemGroup>
+
+  <!-- MiSans 字体原件不入库（MiSans 许可禁止单独再分发字体软件），首次构建前用
+       tools/get-misans-fonts.ps1 从官方地址取到 Fonts/ 下。缺字体时给出构建警告，
+       避免打包后界面悄悄回退成系统字体却没人发现。 -->
+  <Target Name="WarnMissingMiSansFonts" BeforeTargets="PrepareForBuild">
+    <Warning Condition="!Exists('Fonts\MiSans-Regular.otf')"
+             Text="缺少 MiSans 字体文件：请先运行 tools/get-misans-fonts.ps1，否则界面字体会回退为系统字体。" />
+  </Target>
 
   <ItemGroup>
     <Compile Remove="Payload_Dumper_C#\**\*.cs" />

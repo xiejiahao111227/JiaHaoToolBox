@@ -3,7 +3,7 @@
 # 用法: bash tools/build-setup.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-Version="1.6.1"
+Version="1.8.0"
 SrcRoot="$(cygpath -w "$PWD")\\"
 Out="out"
 
@@ -21,7 +21,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/harvest-publish.ps1
 mkdir -p "$Out"
 
 # 许可页 RTF 里的版本号必须跟着安装包一起走：上一次就是只改了生成脚本没重跑，
-# 结果 V1.6 的安装包许可页上还写着「版本 1.2.0（测试版 V1.2）」。
+# 结果 e1.6 的安装包许可页上还写着「版本 1.2.0（测试版 e1.2）」。
 # 用 Node 而不是 PowerShell：本机 PowerShell 5.1 跑 tools/make-license-rtf.ps1 会在 AMSI 里段错误。
 if command -v node >/dev/null 2>&1; then
     node tools/make-license-rtf.mjs
@@ -33,7 +33,7 @@ wix build setup/setup.wxs setup/files.wxs \
     -arch x64 \
     -d "SrcRoot=$SrcRoot" \
     -dcl mszip \
-    -o "$Out/JiaHaoToolBox-Setup-$Version.msi"
+    -o "$Out/JiaHaoToolBox-Setup-$eersion.msi"
 
 # Inno Setup 装在每用户目录，ISCC.exe 不在 PATH 里
 ISCC="$LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe"

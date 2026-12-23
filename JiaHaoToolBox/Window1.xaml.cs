@@ -27,6 +27,12 @@ namespace SmartTool
         public Window1()
         {
             InitializeComponent();
+            // 版本串与主窗口同源（AppVersionInfo），避免窗口标题里的版本号写死后忘记同步。
+            if (WindowVersionText != null)
+            {
+                WindowVersionText.Text = WpfApp1.AppVersionInfo.WindowTitleSuffix(
+                    System.Globalization.CultureInfo.CurrentUICulture.Name);
+            }
         }
 
         private void Border_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

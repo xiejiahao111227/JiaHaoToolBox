@@ -261,7 +261,7 @@ namespace WpfApp1
             // 检查是否选择了云解包方案
             if (sender is System.Windows.Controls.ComboBox comboBox && comboBox.SelectedItem is ComboBoxItem selectedItem)
             {
-                string selectedContent = selectedItem.Content?.ToString() ?? "";
+                string selectedContent = GetRawLocalizedContent(selectedItem) ?? "";
                 if (selectedContent == "云解包方案-从云端提取线刷文件")
                 {
                     // 当选择云解包方案时，显示提示信息
@@ -650,7 +650,7 @@ namespace WpfApp1
                 paragraph.Inlines.Add(new Run(tagMatch.Groups["tag"].Value)
                 {
                     Foreground = GetOugaFlashLogBrush("Purple"),
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
                 value = tagMatch.Groups["body"].Value;
             }
@@ -659,7 +659,7 @@ namespace WpfApp1
         paragraph.Inlines.Add(new Run(value)
         {
             Foreground = GetOugaFlashLogBrush(color),
-            FontWeight = emphasized ? FontWeights.Bold : FontWeights.Normal
+            FontWeight = emphasized ? WpfApp1.AppFontWeights.Bold : WpfApp1.AppFontWeights.Normal
         });
     }
 
@@ -3375,7 +3375,7 @@ namespace WpfApp1
                 resultRun = new Run($"{timeoutSeconds}s")
                 {
                     Foreground = GetOugaFlashLogBrush("Blue"),
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 };
                 paragraph.Inlines.Add(resultRun);
                 OugaFlashLogTextBox.Document.Blocks.Add(paragraph);
@@ -3393,7 +3393,7 @@ namespace WpfApp1
             {
                 resultRun.Text = result;
                 resultRun.Foreground = GetOugaFlashLogBrush(success ? "Green" : "Red");
-                resultRun.FontWeight = FontWeights.Bold;
+                resultRun.FontWeight = WpfApp1.AppFontWeights.Bold;
                 OugaFlashLogTextBox.ScrollToEnd();
             });
         }
@@ -3404,7 +3404,7 @@ namespace WpfApp1
             {
                 resultRun.Text = result;
                 resultRun.Foreground = GetOugaFlashLogBrush("Blue");
-                resultRun.FontWeight = FontWeights.SemiBold;
+                resultRun.FontWeight = WpfApp1.AppFontWeights.SemiBold;
                 OugaFlashLogTextBox.ScrollToEnd();
             });
         }
@@ -3535,7 +3535,7 @@ namespace WpfApp1
                 countdownRun = new Run($"{timeoutSeconds}s")
                 {
                     Foreground = GetOugaFlashLogBrush("Blue"),
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 };
                 paragraph.Inlines.Add(countdownRun);
                 OugaFlashLogTextBox.Document.Blocks.Add(paragraph);
@@ -3885,7 +3885,7 @@ namespace WpfApp1
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ShowInTaskbar = false,
                 Background = System.Windows.Media.Brushes.White,
-                FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI")
+                FontFamily = WpfApp1.AppTypography.UiFont
             };
 
             var root = new StackPanel
@@ -3896,7 +3896,7 @@ namespace WpfApp1
             {
                 Text = "识别到刷机包可能不完整",
                 FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(38, 49, 66)),
                 Margin = new Thickness(0, 0, 0, 12)
             });
@@ -7187,7 +7187,7 @@ namespace WpfApp1
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 ShowInTaskbar = false,
                 Background = System.Windows.Media.Brushes.White,
-                FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI")
+                FontFamily = WpfApp1.AppTypography.UiFont
             };
 
             var root = new System.Windows.Controls.StackPanel
@@ -7308,7 +7308,7 @@ namespace WpfApp1
             {
                 Text = "请选择本地固件包中的xbl.config.img文件：",
                 FontSize = 12,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(51, 65, 85)),
                 TextWrapping = TextWrapping.Wrap
             });
@@ -7450,7 +7450,7 @@ namespace WpfApp1
             {
                 Text = title,
                 FontSize = 13.5,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(51, 65, 85))
             });
             textPanel.Children.Add(new TextBlock
@@ -8930,7 +8930,7 @@ namespace WpfApp1
                     countdownRun = new Run("5s")
                     {
                         Foreground = GetOugaFlashLogBrush("Blue"),
-                        FontWeight = FontWeights.SemiBold
+                        FontWeight = WpfApp1.AppFontWeights.SemiBold
                     };
                     paragraph.Inlines.Add(countdownRun);
                     OugaFlashLogTextBox.Document.Blocks.Add(paragraph);
@@ -10915,7 +10915,7 @@ namespace WpfApp1
                     ResizeMode = ResizeMode.NoResize,
                     ShowInTaskbar = false,
                     Background = System.Windows.Media.Brushes.White,
-                    FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI")
+                    FontFamily = WpfApp1.AppTypography.UiFont
                 };
 
                 var rootGrid = new Grid
@@ -10931,7 +10931,7 @@ namespace WpfApp1
                 {
                     Text = title,
                     FontSize = 17,
-                    FontWeight = FontWeights.SemiBold,
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold,
                     Foreground = new SolidColorBrush(MediaColor.FromRgb(38, 49, 66)),
                     Margin = new Thickness(0, 0, 0, 6)
                 };
@@ -11280,51 +11280,11 @@ namespace WpfApp1
 
         private void OugaFlashButton_Click(object sender, RoutedEventArgs e)
         {
-            // 显示欧加刷写视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
+            ShowPage("OujiaFlashView");
 
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Visible;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 每次进入欧加线刷页时，统一恢复为全量包模式。
+            // Always restore the full-package mode when entering the Oujia flash page.
             ApplyOugaPackageModeSelection(useAfterSalesMode: false);
 
-            // 更新按钮状态
             UpdateButtonStates("OugaFlash");
         }
 

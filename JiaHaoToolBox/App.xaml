@@ -5,6 +5,9 @@
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
+            <!-- 全局界面字体：小米 MiSans（官方 OTF 原样内嵌在 Fonts/ 下，见 Fonts/MiSans-LICENSE.txt）。
+                 字重数值说明见 Platform/AppTypography.cs：正文 330 / 中等 380 / 半粗 520 / 粗体 630。 -->
+            <FontFamily x:Key="AppFontFamily">pack://application:,,,/JiaHaoToolBox;component/Fonts/#MiSans</FontFamily>
             <ResourceDictionary.MergedDictionaries>
                 <!-- 预转换好的矢量图标资源，必须在其它字典之前可用：窗口里的图标全部走 StaticResource -->
                 <ResourceDictionary Source="Icons.xaml"/>

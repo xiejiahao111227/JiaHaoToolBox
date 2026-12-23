@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 轻量回归测试：不引入第三方测试框架，直接用 dotnet 运行，验证优化中抽出的纯逻辑。
+       链接主工程源文件而不是复制一份，测试的就是应用实际编译的同一份实现。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- 测试代码会故意传 null / 空串验证容错；禁用可空分析以保持 C# 5 兼容（Add-Type 回归也要编译它）。 -->
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>OptimizationTests</AssemblyName>
+    <RootNamespace>OptimizationTests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\JiaHaoToolBox\Platform\ExecutableLocator.cs" Link="Platform\ExecutableLocator.cs" />
+    <Compile Include="..\..\JiaHaoToolBox\Platform\WindowsVersionInfo.cs" Link="Platform\WindowsVersionInfo.cs" />
+    <Compile Include="..\..\JiaHaoToolBox\Platform\AdbProbeParser.cs" Link="Platform\AdbProbeParser.cs" />
+  </ItemGroup>
+
+</Project>

@@ -133,7 +133,7 @@ namespace WpfApp1
                     paragraph.Inlines.Add(new Run(content[targetStart..(targetEnd + 1)])
                     {
                         Foreground = EdlLogActionBrush,
-                        FontWeight = FontWeights.SemiBold
+                        FontWeight = WpfApp1.AppFontWeights.SemiBold
                     });
                     if (targetEnd + 1 < content.Length)
                         paragraph.Inlines.Add(new Run(content[(targetEnd + 1)..]) { Foreground = EdlLogBodyBrush });
@@ -149,7 +149,7 @@ namespace WpfApp1
                     paragraph.Inlines.Add(new Run(content[..(tagEnd + 1)])
                     {
                         Foreground = EdlLogActionBrush,
-                        FontWeight = FontWeights.SemiBold
+                        FontWeight = WpfApp1.AppFontWeights.SemiBold
                     });
                     content = content[(tagEnd + 1)..];
                 }
@@ -177,7 +177,7 @@ namespace WpfApp1
                     ColumnWidth = 10000,
                     ColumnGap = 0,
                     TextAlignment = TextAlignment.Left,
-                    FontWeight = FontWeights.Normal,
+                    FontWeight = WpfApp1.AppFontWeights.Normal,
                     LineHeight = 19
                 };
             }
@@ -1944,7 +1944,7 @@ namespace WpfApp1
             {
                 Text = "设备启动槽位",
                 FontSize = 14,
-                FontWeight = FontWeights.Bold,
+                FontWeight = WpfApp1.AppFontWeights.Bold,
                 Margin = new Thickness(0, 0, 0, 10)
             });
 
@@ -1969,7 +1969,7 @@ namespace WpfApp1
             {
                 Text = "未读取",
                 FontSize = 20,
-                FontWeight = FontWeights.Bold,
+                FontWeight = WpfApp1.AppFontWeights.Bold,
                 Foreground = System.Windows.Media.Brushes.Gray,
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center
@@ -2267,7 +2267,7 @@ namespace WpfApp1
             {
                 Text = "此操作将清零所选 LUN 内所有分区的头部，并擦除主、备 GPT。此操作为高危操作，请提前备份重要分区！",
                 Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(210, 40, 40)),
-                FontWeight = FontWeights.Bold,
+                FontWeight = WpfApp1.AppFontWeights.Bold,
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 12)
             });
@@ -2282,7 +2282,7 @@ namespace WpfApp1
                     Tag = lun,
                     IsChecked = true,
                     Margin = new Thickness(0, 4, 0, 4),
-                    FontWeight = FontWeights.Bold
+                    FontWeight = WpfApp1.AppFontWeights.Bold
                 };
                 boxes.Add(box);
                 checkPanel.Children.Add(box);
@@ -2761,7 +2761,7 @@ namespace WpfApp1
                 ColumnWidth = 10000,
                 ColumnGap = 0,
                 TextAlignment = TextAlignment.Left,
-                FontWeight = FontWeights.Normal,
+                FontWeight = WpfApp1.AppFontWeights.Normal,
                 LineHeight = 19
             };
             if (EdlLogTextBox != null)
@@ -2781,7 +2781,7 @@ namespace WpfApp1
             title.Inlines.Add(new Run("设备版本信息")
             {
                 Foreground = EdlLogActionBrush,
-                FontWeight = FontWeights.SemiBold
+                FontWeight = WpfApp1.AppFontWeights.SemiBold
             });
             document.Blocks.Add(title);
 
@@ -2795,7 +2795,7 @@ namespace WpfApp1
                 device.Inlines.Add(new Run(deviceSummary)
                 {
                     Foreground = EdlLogActionBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
                 document.Blocks.Add(device);
             }
@@ -2846,7 +2846,7 @@ namespace WpfApp1
                 Margin = new Thickness(4, 4, 6, 4),
                 FontSize = 11,
                 Foreground = EdlLogSecondaryBrush,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 VerticalAlignment = VerticalAlignment.Top
             };
             Grid.SetColumn(labelText, 0);
@@ -2888,7 +2888,7 @@ namespace WpfApp1
             paragraph.Inlines.Add(new Run("读取完成")
             {
                 Foreground = EdlLogSuccessBrush,
-                FontWeight = FontWeights.SemiBold
+                FontWeight = WpfApp1.AppFontWeights.SemiBold
             });
             document.Blocks.Add(paragraph);
             _edlVersionInfoPanel = null;
@@ -2930,7 +2930,7 @@ namespace WpfApp1
             _edlPendingFlashParagraph.Inlines.Add(new Run(ok ? "OK" : "Error")
             {
                 Foreground = ok ? EdlLogSuccessBrush : EdlLogErrorBrush,
-                FontWeight = FontWeights.Bold
+                FontWeight = WpfApp1.AppFontWeights.Bold
             });
             _edlPendingFlashParagraph = null;
             _edlPendingFlashUsesArrowFormat = false;
@@ -2967,7 +2967,7 @@ namespace WpfApp1
             _edlPendingPortProbeParagraph.Inlines.Add(new Run(protocol)
             {
                 Foreground = brush,
-                FontWeight = FontWeights.SemiBold
+                FontWeight = WpfApp1.AppFontWeights.SemiBold
             });
             _edlPendingPortProbeParagraph = null;
         }
@@ -3211,7 +3211,7 @@ namespace WpfApp1
                 p.Inlines.Add(new Run("[Done] ")
                 {
                     Foreground = EdlLogSuccessBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
             }
             else if (isWarn)
@@ -3219,7 +3219,7 @@ namespace WpfApp1
                 p.Inlines.Add(new Run("[Warn] ")
                 {
                     Foreground = EdlLogWarningBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
             }
 
@@ -3242,7 +3242,7 @@ namespace WpfApp1
                 p.Inlines.Add(new Run(rawProgramSelection.Groups[2].Value)
                 {
                     Foreground = EdlLogActionBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
                 p.Inlines.Add(new Run(rawProgramSelection.Groups[3].Value) { Foreground = EdlLogBodyBrush });
             }
@@ -3252,13 +3252,13 @@ namespace WpfApp1
                 p.Inlines.Add(new Run(rawProgramFile.Groups[2].Value)
                 {
                     Foreground = EdlLogActionBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
                 p.Inlines.Add(new Run(rawProgramFile.Groups[3].Value) { Foreground = EdlLogBodyBrush });
                 p.Inlines.Add(new Run(rawProgramFile.Groups[4].Value)
                 {
                     Foreground = EdlLogActionBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
             }
             else if (rawProgramPatch.Success)
@@ -3267,7 +3267,7 @@ namespace WpfApp1
                 p.Inlines.Add(new Run(rawProgramPatch.Groups[2].Value)
                 {
                     Foreground = EdlLogActionBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
             }
             else if (normalized.StartsWith("设备连接：", StringComparison.OrdinalIgnoreCase))
@@ -3277,7 +3277,7 @@ namespace WpfApp1
                 p.Inlines.Add(new Run(mode)
                 {
                     Foreground = EdlLogActionBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
             }
             else if (normalized.StartsWith("LUN数量:", StringComparison.OrdinalIgnoreCase)
@@ -3291,7 +3291,7 @@ namespace WpfApp1
                 p.Inlines.Add(new Run(value)
                 {
                     Foreground = EdlLogActionBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
             }
             else if (normalized.StartsWith("使用端口 ", StringComparison.OrdinalIgnoreCase))
@@ -3301,7 +3301,7 @@ namespace WpfApp1
                 p.Inlines.Add(new Run(normalized[prefix.Length..])
                 {
                     Foreground = EdlLogInfoBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
             }
             else if (Regex.Match(
@@ -3317,13 +3317,13 @@ namespace WpfApp1
                 p.Inlines.Add(new Run(targetSlot)
                 {
                     Foreground = EdlLogActionBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
                 p.Inlines.Add(new Run(")... ") { Foreground = EdlLogBodyBrush });
                 p.Inlines.Add(new Run(status)
                 {
                     Foreground = status.Equals("OK", StringComparison.OrdinalIgnoreCase) ? EdlLogSuccessBrush : EdlLogErrorBrush,
-                    FontWeight = FontWeights.Bold
+                    FontWeight = WpfApp1.AppFontWeights.Bold
                 });
             }
             else if (Regex.Match(
@@ -3339,7 +3339,7 @@ namespace WpfApp1
                 p.Inlines.Add(new Run(status)
                 {
                     Foreground = ok ? EdlLogSuccessBrush : EdlLogErrorBrush,
-                    FontWeight = FontWeights.Bold
+                    FontWeight = WpfApp1.AppFontWeights.Bold
                 });
             }
             else
@@ -3351,7 +3351,7 @@ namespace WpfApp1
                     p.Inlines.Add(new Run(m.Groups[3].Value)
                     {
                         Foreground = m.Groups[3].Value == "已连接" ? EdlLogSuccessBrush : EdlLogErrorBrush,
-                        FontWeight = FontWeights.SemiBold
+                        FontWeight = WpfApp1.AppFontWeights.SemiBold
                     });
                 }
                 else if (isError)
@@ -3367,7 +3367,7 @@ namespace WpfApp1
                     p.Inlines.Add(new Run(normalized)
                     {
                         Foreground = EdlLogSuccessBrush,
-                        FontWeight = FontWeights.SemiBold
+                        FontWeight = WpfApp1.AppFontWeights.SemiBold
                     });
                 }
                 else if (isInfo)
@@ -3375,7 +3375,7 @@ namespace WpfApp1
                     p.Inlines.Add(new Run(normalized)
                     {
                         Foreground = EdlLogInfoBrush,
-                        FontWeight = FontWeights.SemiBold
+                        FontWeight = WpfApp1.AppFontWeights.SemiBold
                     });
                 }
                 else
@@ -4114,7 +4114,7 @@ namespace WpfApp1
             if (selectedItem == null)
                 return;
 
-            string selectedContent = selectedItem.Content?.ToString() ?? "";
+            string selectedContent = GetRawLocalizedContent(selectedItem) ?? "";
             if (EdlSendLoaderCheckBox != null)
                 EdlSendLoaderCheckBox.IsChecked = true;
 

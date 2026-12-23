@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-font="misans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘉豪工具箱 · MiSans 字体预览</title>
+<style>
+/* 与程序同源：小米官方 MiSans 四个 OTF 字样（Regular 330 / Medium 380 / Semibold 520 / Bold 630） */
+@font-face { font-family: "MiSans Preview"; src: url("%%FONT330%%") format("opentype"); font-weight: 330; font-style: normal; font-display: block; }
+@font-face { font-family: "MiSans Preview"; src: url("%%FONT380%%") format("opentype"); font-weight: 380; font-style: normal; font-display: block; }
+@font-face { font-family: "MiSans Preview"; src: url("%%FONT520%%") format("opentype"); font-weight: 520; font-style: normal; font-display: block; }
+@font-face { font-family: "MiSans Preview"; src: url("%%FONT630%%") format("opentype"); font-weight: 630; font-style: normal; font-display: block; }
+
+:root {
+  --bg-img: url("%%BG_LIGHT%%");
+  color-scheme: light;
+  --text: #17202b;
+  --text2: #55677a;
+  --text3: #7d8c9e;
+  --accent: #2e7cd6;
+  --accent-text: #1b5fb0;
+  --accent-soft: rgba(46,124,214,.13);
+  --accent-border: rgba(167,200,234,.6);
+  --surface: rgba(255,255,255,.42);
+  --surface-soft: rgba(255,255,255,.22);
+  --surface-strong: rgba(255,255,255,.66);
+  --border: rgba(255,255,255,.56);
+  --divider: rgba(23,32,43,.10);
+  --field: rgba(255,255,255,.48);
+  --nav: rgba(255,255,255,.30);
+  --titlebar: rgba(255,255,255,.20);
+  --win-border: rgba(255,255,255,.60);
+  --shadow: 0 18px 60px rgba(18,48,79,.22), 0 2px 10px rgba(18,48,79,.08);
+  --card-shadow: 0 6px 20px rgba(18,48,79,.08);
+  --primary: #2e7cd6;
+  --primary-hover: #2668b8;
+  --on-accent: #f7fbff;
+  --ok: #1a8f4a;
+  --warn: #c47607;
+  --danger: #c43d2a;
+  --mono: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+  --desktop-a: #dce9f8;
+  --desktop-b: #eef3f9;
+  --desktop-c: #cfe0f5;
+}
+html[data-theme="dark"] {
+  --bg-img: url("%%BG_DARK%%");
+  color-scheme: dark;
+  --text: #f2f6fc;
+  --text2: #a9bacb;
+  --text3: #7e8fa1;
+  --accent: #6fb4ff;
+  --accent-text: #9ccbff;
+  --accent-soft: rgba(111,180,255,.16);
+  --accent-border: rgba(168,204,240,.28);
+  --surface: rgba(255,255,255,.085);
+  --surface-soft: rgba(255,255,255,.045);
+  --surface-strong: rgba(255,255,255,.13);
+  --border: rgba(255,255,255,.17);
+  --divider: rgba(255,255,255,.10);
+  --field: rgba(7,17,28,.24);
+  --nav: rgba(255,255,255,.11);
+  --titlebar: rgba(255,255,255,.07);
+  --win-border: rgba(255,255,255,.20);
+  --shadow: 0 22px 70px rgba(0,0,0,.55), 0 2px 12px rgba(0,0,0,.3);
+  --card-shadow: 0 8px 24px rgba(0,0,0,.22);
+  --primary: #2a6fcc;
+  --primary-hover: #3f86de;
+  --on-accent: #f7fbff;
+  --ok: #65d38e;
+  --warn: #ffc35c;
+  --danger: #ff8a78;
+  --desktop-a: #0e1622;
+  --desktop-b: #182638;
+  --desktop-c: #0b111b;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  overflow: hidden;
+  font-family: "MiSans Preview", "Microsoft YaHei UI", sans-serif;
+  font-weight: 330;
+  font-size: 13px;
+  color: var(--text);
+  font-synthesis: none;
+  background:
+    radial-gradient(1100px 640px at 12% 8%, rgba(120,170,235,.32), transparent 62%),
+    radial-gradient(900px 600px at 88% 90%, rgba(146,200,240,.30), transparent 64%),
+    linear-gradient(135deg, var(--desktop-a), var(--desktop-b) 46%, var(--desktop-c));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  transition: background .25s ease;
+}
+html[data-font="yahei"] body { font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img { display: block; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-thumb { background: var(--accent-border); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.desktop { height: 100%; display: flex; align-items: center; justify-content: center; padding: 14px; }
+.app {
+  width: min(1220px, 97vw);
+  height: min(860px, 95vh);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--win-border);
+  background-image: var(--bg-img);
+  background-size: cover;
+  background-position: center center;
+  box-shadow: var(--shadow);
+}
+.app::before {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,0) 42%, rgba(255,255,255,.06));
+}
+html[data-theme="dark"] .app::before {
+  background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(0,0,0,0) 42%, rgba(0,0,0,.12));
+}
+
+/* ── 标题栏 ── */
+.titlebar {
+  position: relative; z-index: 2;
+  height: 42px; flex: 0 0 42px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 10px 0 16px;
+  background: var(--titlebar);
+  border-bottom: 1px solid var(--divider);
+}
+.brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.app-icon { width: 20px; height: 20px; border-radius: 5px; }
+.app-title { font-size: 15px; font-weight: 630; letter-spacing: .3px; }
+.preview-tag {
+  font-size: 11px; font-weight: 380; letter-spacing: .4px;
+  color: var(--accent-text);
+  padding: 2px 9px; border-radius: 20px;
+  background: var(--accent-soft); border: 1px solid var(--accent-border);
+}
+.titlebar-right { display: flex; align-items: center; gap: 8px; }
+.version-badge {
+  font-size: 11px; color: var(--text2); font-weight: 380;
+  padding: 2px 9px; border-radius: 8px; background: var(--surface-soft); border: 1px solid var(--border);
+}
+.win-btn {
+  width: 28px; height: 26px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--text2); display: grid; place-items: center; font-size: 14px; line-height: 1;
+}
+.win-btn:hover { background: var(--surface-strong); color: var(--text); }
+.win-btn.close:hover { background: #e04b4b; color: #fff; }
+
+/* ── 主体 ── */
+.body { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; gap: 10px; padding: 10px 12px 12px; }
+.sidebar {
+  flex: 0 0 188px; min-height: 0; display: flex; flex-direction: column;
+  border-radius: 16px; background: var(--nav); border: 1px solid var(--border);
+  box-shadow: var(--card-shadow); overflow: hidden;
+}
+.nav { flex: 1; overflow-y: auto; padding: 8px 7px 6px; display: flex; flex-direction: column; gap: 1px; }
+.nav-item {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 6px 9px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--text); font-size: 12.5px; font-weight: 380; text-align: left;
+  transition: background .15s ease, color .15s ease;
+  white-space: nowrap;
+}
+.nav-item img { width: 15px; height: 15px; object-fit: contain; flex: 0 0 15px; opacity: .92; }
+.nav-item:hover { background: var(--surface-soft); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 520; box-shadow: inset 2px 0 0 var(--accent); }
+.nav-item .nav-badge { margin-left: auto; font-size: 10px; padding: 1px 5px; border-radius: 6px; background: var(--surface-strong); color: var(--text2); font-weight: 380; }
+.side-foot { padding: 9px 12px 11px; border-top: 1px solid var(--divider); font-size: 10.5px; line-height: 1.65; color: var(--text2); font-weight: 330; }
+.side-foot b { color: var(--accent-text); font-weight: 520; }
+
+.page-host { flex: 1; min-width: 0; min-height: 0; position: relative; }
+.page { position: absolute; inset: 0; overflow-y: auto; padding: 4px 8px 18px 6px; display: none; }
+.page.active { display: block; animation: pageIn .28s cubic-bezier(.22,.8,.32,1) both; }
+@keyframes pageIn { from { opacity: .35; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 4px 4px 10px; }
+.page-head h1 { margin: 0; font-size: 21px; font-weight: 630; letter-spacing: .2px; }
+.page-head .sub { font-size: 11.5px; color: var(--text2); margin-top: 4px; font-weight: 330; }
+.page-head .hint-pill { font-size: 11px; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 20px; padding: 4px 10px; white-space: nowrap; font-weight: 380; }
+
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .88fr); gap: 11px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+.card {
+  position: relative; border-radius: 16px; padding: 13px 15px;
+  background: linear-gradient(135deg, var(--surface), var(--surface-soft));
+  border: 1px solid var(--border); box-shadow: var(--card-shadow);
+  backdrop-filter: blur(3px);
+}
+.card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 15px; font-weight: 630; }
+.card-title .mini { font-size: 10.5px; font-weight: 330; color: var(--text2); background: var(--surface-soft); border-radius: 10px; padding: 1px 7px; border: 1px solid var(--border); white-space: nowrap; }
+.mini-tag { font-size: 10.5px; font-weight: 380; color: var(--accent-text); background: var(--accent-soft); padding: 1px 7px; border-radius: 8px; }
+
+/* 设备信息 */
+.dev-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 1px; }
+.kv { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--divider); min-width: 0; }
+.kv:last-child { border-bottom: 0; }
+.kv .k { flex: 0 0 auto; font-weight: 520; color: var(--text); font-size: 12.5px; }
+.kv .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 520; font-size: 12.5px; color: var(--accent-text); }
+.kv.wide { grid-column: 1 / -1; }
+.kv.wide .v { color: var(--text); font-weight: 380; }
+.v.ok { color: var(--ok); } .v.warn { color: var(--warn); } .v.danger { color: var(--danger); } .v.pink { color: #e0568a; } .v.orange { color: #f08a24; } .v.cyan { color: #1b9bb5; }
+html[data-theme="dark"] .v.pink { color: #ff8fbd; } html[data-theme="dark"] .v.orange { color: #ffb366; } html[data-theme="dark"] .v.cyan { color: #72d7e8; }
+
+/* 电池 & 存储 */
+.ring-row { display: flex; align-items: center; gap: 15px; }
+.ring { --p: 50; width: 84px; height: 84px; flex: 0 0 84px; border-radius: 50%; display: grid; place-items: center; position: relative; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-strong) 0); }
+.ring::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: var(--ring-inner, rgba(255,255,255,.72)); border: 1px solid var(--border); }
+html[data-theme="dark"] .ring::after { background: rgba(18,28,42,.85); }
+.ring .num { position: relative; z-index: 1; font-size: 19px; font-weight: 630; }
+.ring.small { width: 70px; height: 70px; flex-basis: 70px; }
+.ring.small .num { font-size: 15px; }
+.ring-text { min-width: 0; }
+.ring-text .big { font-size: 14px; font-weight: 520; }
+.ring-text .small { font-size: 11.5px; color: var(--text2); margin-top: 4px; line-height: 1.65; }
+.mem-row { display: flex; gap: 16px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--divider); }
+.mem-item { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--text2); }
+.mem-item b { color: var(--text); font-weight: 520; }
+
+/* 按钮 */
+.btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.btn {
+  height: 31px; padding: 0 11px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  border-radius: 9px; border: 1px solid var(--border);
+  background: var(--accent-soft); color: var(--accent-text);
+  font-size: 12.5px; font-weight: 520; white-space: nowrap;
+  transition: background .16s ease, color .16s ease, transform .12s ease, border-color .16s ease;
+}
+.btn:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--primary); color: var(--on-accent); border-color: transparent; }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn.ghost { background: var(--surface-soft); color: var(--text); }
+.btn.small { height: 27px; padding: 0 9px; font-size: 11.5px; border-radius: 8px; }
+.btn.danger { background: rgba(220,60,50,.12); color: var(--danger); }
+
+/* 表单 */
+.field-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px dashed var(--divider); }
+.field-row:last-child { border-bottom: 0; }
+.field-row .label { font-size: 12.5px; font-weight: 380; }
+.field-row .label small { display: block; margin-top: 3px; color: var(--text2); font-size: 10.5px; font-weight: 330; line-height: 1.55; }
+input[type="text"], select {
+  height: 31px; border-radius: 9px; border: 1px solid var(--border); background: var(--field);
+  padding: 0 10px; font-size: 12px; color: var(--text); outline: none; min-width: 0;
+}
+input[type="text"]:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+select option { color: #17202b; background: #fff; }
+
+/* 开关 */
+.switch { width: 42px; height: 23px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-strong); position: relative; padding: 0; flex: 0 0 42px; transition: background .18s ease; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .18s ease; }
+.switch.on { background: var(--accent); border-color: transparent; }
+.switch.on::after { transform: translateX(19px); }
+
+/* 字体对照 / 字重 */
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.compare-box { border-radius: 12px; padding: 11px 12px; background: var(--surface-soft); border: 1px solid var(--border); min-width: 0; }
+.compare-box.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.compare-box h4 { margin: 0 0 6px; font-size: 12px; font-weight: 520; color: var(--text2); display: flex; justify-content: space-between; align-items: center; }
+.compare-box h4 em { font-style: normal; font-size: 10px; font-weight: 330; color: var(--text2); }
+.compare-box p { margin: 0; font-size: 13px; line-height: 1.75; }
+.compare-box .yahei { font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+.compare-box .sample-big { font-size: 22px; font-weight: 630; margin-bottom: 4px; display: block; }
+.weight-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
+.weight-chip { border-radius: 11px; background: var(--surface-soft); border: 1px solid var(--border); padding: 9px 10px; text-align: center; }
+.weight-chip .w { font-size: 21px; line-height: 1.25; }
+.weight-chip .n { font-size: 10.5px; color: var(--text2); margin-top: 3px; }
+.w330 { font-weight: 330; } .w380 { font-weight: 380; } .w520 { font-weight: 520; } .w630 { font-weight: 630; }
+
+/* 关于 */
+.about-title { font-size: 23px; font-weight: 630; margin: 0 0 4px; }
+.about-lead { font-size: 13px; color: var(--text2); line-height: 1.85; margin: 0 0 10px; }
+.tag-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag { font-size: 11.5px; font-weight: 380; color: var(--text); background: var(--surface-soft); border: 1px solid var(--border); border-radius: 8px; padding: 4px 9px; }
+.tag.accent { color: var(--accent-text); background: var(--accent-soft); border-color: var(--accent-border); font-weight: 520; }
+.about-text { font-size: 12.5px; line-height: 1.85; color: var(--text); margin: 0; font-weight: 330; }
+.about-text + .about-text { margin-top: 6px; }
+.divider { height: 1px; background: var(--divider); margin: 11px 0; }
+
+/* 日志 / 通用页 */
+pre.log {
+  margin: 0; padding: 10px 12px; border-radius: 11px; background: var(--field); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.75; white-space: pre-wrap; color: var(--text); overflow-x: auto;
+}
+.note { font-size: 11.5px; color: var(--text2); line-height: 1.75; }
+.big-sample { font-size: 28px; font-weight: 630; letter-spacing: .3px; margin: 2px 0 4px; }
+.medium-sample { font-size: 17px; font-weight: 520; margin: 0 0 8px; }
+.body-sample { font-size: 13.5px; line-height: 1.85; margin: 0; max-width: 64ch; }
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.stat { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px; }
+.stat b { display: block; font-size: 19px; font-weight: 630; color: var(--accent-text); line-height: 1.3; }
+.stat span { font-size: 11px; color: var(--text2); }
+
+/* 提示条 */
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 14px); z-index: 99;
+  background: rgba(23,32,43,.92); color: #fff; font-size: 12px; font-weight: 380;
+  padding: 8px 15px; border-radius: 20px; opacity: 0; pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.footnote { margin-top: 10px; font-size: 10.5px; color: var(--text2); line-height: 1.7; }
+.link { color: var(--accent-text); text-decoration: none; border-bottom: 1px dashed var(--accent-border); }
+.link:hover { border-bottom-style: solid; }
+
+@media (max-width: 980px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .sidebar { flex-basis: 168px; }
+  .dev-grid { grid-template-columns: 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="desktop">
+  <div class="app" id="app">
+    <header class="titlebar">
+      <div class="brand">
+        <img class="app-icon" src="%%APP_ICON%%" alt="">
+        <span class="app-title">嘉豪工具箱</span>
+        <span class="preview-tag">MiSans 字体预览 · 界面示意（非真实主窗口）</span>
+      </div>
+      <div class="titlebar-right">
+        <button class="win-btn" id="themeQuickBtn" title="切换浅色 / 深色液态玻璃主题" onclick="toggleTheme()">&#x263E;</button>
+        <span class="version-badge">正式版 V1.8.0 · 本地预览</span>
+        <button class="win-btn" title="最小化（预览示意）" onclick="toast('这是网页预览窗口，不是实际的主程序窗口')">&#x2013;</button>
+        <button class="win-btn" title="最大化（预览示意）" onclick="toast('这是网页预览窗口，不是实际的主程序窗口')">&#x25A1;</button>
+        <button class="win-btn close" title="关闭预览" onclick="toast('关闭这个浏览器窗口即可退出预览')">&#x2715;</button>
+      </div>
+    </header>
+
+    <div class="body">
+      <aside class="sidebar">
+        <nav class="nav" id="nav" aria-label="功能导航"></nav>
+        <div class="side-foot">
+          <b>MiSans</b> 真实字体 + 应用主题素材<br>
+          界面为重新绘制的示意图，布局/设备数据/页面内容并非真实运行截图。
+        </div>
+      </aside>
+
+      <main class="page-host" id="pageHost">
+        <!-- 主页 -->
+        <section class="page active" id="page-home">
+          <div class="page-head">
+            <div>
+              <h1>主页</h1>
+              <div class="sub">设备状态识别、重启、槽位切换与无线调试入口</div>
+            </div>
+            <span class="hint-pill">演示数据 · 仅展示 MiSans 界面效果</span>
+          </div>
+          <div class="grid-2">
+            <div class="col">
+              <div class="card">
+                <div class="card-title"><span>设备信息</span><span class="mini">真实页面 · MiSans 字体示例</span></div>
+                <div class="dev-grid">
+                  <div class="kv"><span class="k">设备状态:</span><span class="v ok">已连接</span></div>
+                  <div class="kv"><span class="k">A/B分区:</span><span class="v ok">A槽位</span></div>
+                  <div class="kv"><span class="k">连接类型:</span><span class="v">系统</span></div>
+                  <div class="kv"><span class="k">CPU厂家:</span><span class="v">高通骁龙</span></div>
+                  <div class="kv"><span class="k">设备序列号:</span><span class="v orange">3a7f9c21</span></div>
+                  <div class="kv"><span class="k">CPU代号:</span><span class="v">SM8750</span></div>
+                  <div class="kv"><span class="k">设备名称:</span><span class="v">Xiaomi 15 Pro</span></div>
+                  <div class="kv"><span class="k">CPU名称:</span><span class="v danger">骁龙8至尊版</span></div>
+                  <div class="kv"><span class="k">设备代号:</span><span class="v orange">haotian</span></div>
+                  <div class="kv"><span class="k">SELinux:</span><span class="v">严格模式</span></div>
+                  <div class="kv"><span class="k">安卓版本:</span><span class="v cyan">15</span></div>
+                  <div class="kv"><span class="k">解锁状态:</span><span class="v pink">已解锁</span></div>
+                  <div class="kv wide"><span class="k">操作系统:</span><span class="v">Windows 11 Pro for Workstations 26H2 (Build 26300.10253)</span></div>
+                  <div class="kv"><span class="k">版本信息:</span><span class="v">OS2.0.260.0.VOCCNXM</span></div>
+                  <div class="kv"><span class="k">内核版本:</span><span class="v">6.6.30-android15-8</span></div>
+                  <div class="kv"><span class="k">构建日期:</span><span class="v orange">2026-09-20</span></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span>快捷重启</span><span class="mini-tag">MiSans 520</span></div>
+                <div class="btn-row">
+                  <button class="btn" onclick="previewAction('重启到系统')">系统</button>
+                  <button class="btn" onclick="previewAction('重启到 Fastboot')">Fastboot</button>
+                  <button class="btn" onclick="previewAction('重启到 FastbootD')">FastbootD</button>
+                  <button class="btn" onclick="previewAction('重启到 Recovery')">Recovery</button>
+                  <button class="btn" onclick="previewAction('重启到 9008(EDL)')">9008(EDL)</button>
+                  <button class="btn ghost" onclick="previewAction('刷新设备')">刷新设备</button>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; margin-top:10px;">
+                  <span class="note">手敲重启命令</span>
+                  <select style="flex:1;" aria-label="重启命令"><option>reboot</option><option>reboot bootloader</option><option>reboot recovery</option><option>reboot edl</option></select>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span>快捷工具</span><span class="mini">无线调试 · 切换槽位</span></div>
+                <div class="btn-row">
+                  <button class="btn" onclick="previewAction('打开无线调试')">无线调试</button>
+                  <button class="btn" onclick="previewAction('切换 A/B 槽位')">切换槽位</button>
+                  <button class="btn ghost" onclick="previewAction('保存设备信息')">保存设备信息</button>
+                  <button class="btn ghost" onclick="go('ToolSettings')">查看字体设置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="col">
+              <div class="card">
+                <div class="card-title"><span>电池状态</span><span class="mini-tag">MiSans 630 数字</span></div>
+                <div class="ring-row">
+                  <div class="ring" style="--p:82"><span class="num">82%</span></div>
+                  <div class="ring-text">
+                    <div class="big">正在充电 · 34.2 °C</div>
+                    <div class="small">电池健康状态良好<br>充电功率约 45 W</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span>存储与内存</span><span class="mini-tag">圆环读数</span></div>
+                <div class="ring-row">
+                  <div class="ring small" style="--p:36"><span class="num">36%</span></div>
+                  <div class="ring-text">
+                    <div class="big">内部存储</div>
+                    <div class="small">186.4 GB / 512 GB 已使用</div>
+                  </div>
+                </div>
+                <div class="mem-row">
+                  <div class="mem-item"><div class="ring small" style="--p:61; width:48px; height:48px; flex-basis:48px;"><span class="num" style="font-size:11px;">61%</span></div><div><b>运行内存</b><br>9.8 GB / 16 GB</div></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span>设备检测</span><span class="mini">开关与下拉框</span></div>
+                <div class="field-row"><div class="label">设备检测</div><button class="switch on" onclick="toggleSwitch(this)" aria-label="设备检测"></button></div>
+                <div class="field-row"><div class="label">工具自检</div><button class="switch on" onclick="toggleSwitch(this)" aria-label="工具自检"></button></div>
+                <div class="field-row"><div class="label">多设备</div><button class="switch on" onclick="toggleSwitch(this)" aria-label="多设备"></button></div>
+                <div class="field-row"><div class="label">选择设备</div><select style="width:150px;" aria-label="选择设备"><option>3a7f9c21 (ADB)</option></select></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 工具设置 -->
+        <section class="page" id="page-ToolSettings">
+          <div class="page-head">
+            <div>
+              <h1>工具设置</h1>
+              <div class="sub">深色模式、动效与界面字体对照 —— 在真实应用中这些开关会立即生效并落盘</div>
+            </div>
+            <span class="hint-pill">可点击切换主题 / 字体对照</span>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>界面字体对照</span><span class="mini">同一段文字，右边是原来的微软雅黑 UI</span></div>
+            <div class="compare-grid">
+              <div class="compare-box active">
+                <h4><span>MiSans（当前）</span><em>Regular 330 · Medium 380 · Semibold 520 · Bold 630</em></h4>
+                <span class="sample-big">嘉豪工具箱 · 刷机与设备管理</span>
+                <p>把手机连接到电脑，自动识别设备型号、系统版本与分区信息；支持 ADB 与 Fastboot 下的分区读取、写入、擦除和设备重启。</p>
+              </div>
+              <div class="compare-box">
+                <h4><span>微软雅黑 UI（原界面字体）</span><em>Windows 自带</em></h4>
+                <div class="yahei">
+                  <span class="sample-big">嘉豪工具箱 · 刷机与设备管理</span>
+                  <p>把手机连接到电脑，自动识别设备型号、系统版本与分区信息；支持 ADB 与 Fastboot 下的分区读取、写入、擦除和设备重启。</p>
+                </div>
+              </div>
+            </div>
+            <div class="weight-row">
+              <div class="weight-chip"><div class="w w330">嘉豪工具箱 Aa 123</div><div class="n">Regular · 330 · 正文</div></div>
+              <div class="weight-chip"><div class="w w380">嘉豪工具箱 Aa 123</div><div class="n">Medium · 380 · 按钮/说明</div></div>
+              <div class="weight-chip"><div class="w w520">嘉豪工具箱 Aa 123</div><div class="n">Semibold · 520 · 小标题</div></div>
+              <div class="weight-chip"><div class="w w630">嘉豪工具箱 Aa 123</div><div class="n">Bold · 630 · 大标题/数字</div></div>
+            </div>
+            <div class="field-row" style="margin-top:8px;">
+              <div class="label">整页切换到微软雅黑 UI 进行对比<small>仅影响这个预览窗口；真实应用已全局改用 MiSans</small></div>
+              <button class="btn" id="fontToggleBtn" onclick="toggleCompareFont()">切换到微软雅黑 UI</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:11px;">
+            <div class="card">
+              <div class="card-title"><span>外观与动效</span><span class="mini">可在真实应用设置页调整</span></div>
+              <div class="field-row"><div class="label">深色模式<small>点击切换浅色 / 深色液态玻璃主题</small></div><button class="switch" id="themeSwitch" onclick="toggleTheme()" aria-label="深色模式"></button></div>
+              <div class="field-row"><div class="label">动效总开关</div><button class="switch on" onclick="toggleSwitch(this)"></button></div>
+              <div class="field-row"><div class="label">按钮弹性与悬停抬升</div><button class="switch on" onclick="toggleSwitch(this)"></button></div>
+              <div class="field-row"><div class="label">页面切换入场</div><button class="switch on" onclick="toggleSwitch(this)"></button></div>
+              <div class="field-row"><div class="label">进度条流光</div><button class="switch on" onclick="toggleSwitch(this)"></button></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>字体信息</span><span class="mini">MiSans 许可已署名</span></div>
+              <p class="about-text">应用内嵌 4 个官方 OTF 字样，未修改字体文件。正文默认 330，按钮/说明 380，小标题 520，大标题与数字 630。</p>
+              <div class="divider"></div>
+              <p class="about-text">图标字体保留 <span style="font-weight:520;">Segoe MDL2 Assets</span>；日志和文件列表保留 <span style="font-family: var(--mono); font-size: 12px;">Cascadia Mono / Consolas</span>。系统 MessageBox、系统文件对话框不受应用字体控制。</p>
+              <div class="footnote">许可原文与署名：<a class="link" href="../JiaHaoToolBox/Fonts/MiSans-LICENSE.txt" target="_blank" rel="noreferrer">Fonts/MiSans-LICENSE.txt</a> ｜ 关于页「技术栈与开源致谢」</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 关于 -->
+        <section class="page" id="page-AboutTool">
+          <div class="page-head">
+            <div>
+              <h1>关于</h1>
+              <div class="sub">关于本工具、许可证、上游归属与开源致谢</div>
+            </div>
+            <span class="hint-pill">MiSans 署名位于开源致谢</span>
+          </div>
+          <div class="grid-2">
+            <div class="col">
+              <div class="card">
+                <div class="card-title"><span>关于本工具</span><span class="mini">MiSans 630 / 380</span></div>
+                <div class="about-title">嘉豪工具箱</div>
+                <p class="about-lead">面向 Android 设备的 ADB / Fastboot 刷机与设备管理工具箱。</p>
+                <div class="divider"></div>
+                <p class="about-text">本项目是基于开源项目“紫罗兰工具箱（VioletToolBox）”修改而来的衍生版本，其原始作者为 泡菜（Smart-Paocai）。</p>
+                <p class="about-text">原始项目地址：github.com/Smart-Paocai/VioletToolBox</p>
+                <p class="about-text">本分支版本 正式版 V1.8.0，代码基线为上游 V3.7-260814-R56（已同步上游 2026-11-11 修订）。</p>
+              </div>
+              <div class="card">
+                <div class="card-title"><span>许可证</span></div>
+                <p class="about-text">本程序为自由软件，依据 GNU General Public License v3.0（或更高版本）条款分发，并随附完整源代码。再分发或发布修改版时，须一并公开源代码并保留上述来源归属。</p>
+                <p class="about-text">完整条款见项目根目录下的 LICENSE 文件。</p>
+              </div>
+            </div>
+            <div class="col">
+              <div class="card">
+                <div class="card-title"><span>技术栈与开源致谢</span><span class="mini-tag">本次新增 MiSans 署名</span></div>
+                <div class="tag-wrap">
+                  <span class="tag">C#</span><span class="tag">.NET 8</span><span class="tag">WPF</span><span class="tag">HandyControl</span>
+                  <span class="tag">7-Zip</span><span class="tag">Android SDK Platform-Tools</span><span class="tag">Bouncy Castle</span><span class="tag">Magisk</span>
+                  <span class="tag accent">MiSans（小米字体）</span><span class="tag">Newtonsoft.Json</span><span class="tag">Scrcpy</span><span class="tag">SharpVectors</span><span class="tag">ZstdSharp</span>
+                </div>
+                <div class="divider"></div>
+                <p class="about-text"><b style="font-weight:520;">界面字体使用 MiSans（小米科技有限责任公司）。</b>字体文件按官方《MiSans 字体知识产权许可协议》原样内嵌、未作任何修改；完整条款见仓库 Fonts/MiSans-LICENSE.txt。</p>
+                <div class="footnote">MiSans 来自小米 HyperOS 官方字体页：hyperos.mi.com/font。许可要求“在软件中特别注明使用了 MiSans 字体”，此处即应用内署名。</div>
+              </div>
+              <div class="card">
+                <div class="card-title"><span>字体排版示例</span><span class="mini">当前 UI 全部使用 MiSans</span></div>
+                <div class="big-sample">标题 Heading 630</div>
+                <div class="medium-sample">小标题 Subheading 520</div>
+                <p class="body-sample">正文 Body 330：ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789，以及中文标点：“引号”、（括号）、《书名号》、顿号、分号；感叹号！问号？</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 通用功能页 -->
+        <section class="page" id="page-generic">
+          <div class="page-head">
+            <div>
+              <h1 id="genericTitle">基本刷入</h1>
+              <div class="sub" id="genericSub">真实应用中的功能页面；本预览用于展示 MiSans 在这些页面中的字体效果。</div>
+            </div>
+            <span class="hint-pill">仅字体预览 · 不执行实际操作</span>
+          </div>
+          <div class="grid-2">
+            <div class="col">
+              <div class="card">
+                <div class="card-title"><span id="genericCardTitle">操作面板</span><span class="mini-tag">示例控件</span></div>
+                <div class="field-row"><div class="label">镜像文件<small>选择 boot / init_boot / vbmeta 等镜像</small></div><div style="display:flex; gap:6px;"><input type="text" style="width:155px;" placeholder="请选择镜像文件" aria-label="镜像文件"><button class="btn small" onclick="previewAction('选择镜像文件')">浏览…</button></div></div>
+                <div class="field-row"><div class="label">目标分区<small>实际界面会显示分区名与容量</small></div><select style="width:160px;" aria-label="目标分区"><option>boot_a</option><option>boot_b</option><option>init_boot_a</option><option>vendor_boot_a</option></select></div>
+                <div class="field-row"><div class="label">校验镜像哈希<small>刷入前确认文件完整性</small></div><button class="switch on" onclick="toggleSwitch(this)"></button></div>
+                <div class="btn-row" style="margin-top:10px;">
+                  <button class="btn primary" onclick="previewAction('开始刷入')">开始刷入</button>
+                  <button class="btn" onclick="previewAction('校验镜像')">校验镜像</button>
+                  <button class="btn ghost" onclick="previewAction('查看刷写日志')">查看日志</button>
+                  <button class="btn danger" onclick="previewAction('回滚到原分区')">回滚</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title"><span>刷写日志（等宽区域保持 Cascadia Mono / Consolas）</span><span class="mini">真实日志控件</span></div>
+                <pre class="log">[20:00:01] 信息: 已选择镜像 boot_a.img（96.0 MB）
+[20:00:02] 检查: 目标分区 boot_a / 128.0 MB，容量充足
+[20:00:03] 开始: 正在刷入 boot_a …
+[20:00:07] 成功: 已写入 boot_a，SHA-256 校验通过
+[20:00:07] 完成: 耗时 5.2 秒，设备即将重启</pre>
+                <div class="footnote">中文会按回退字体渲染；等宽区域刻意保留 Cascadia Mono / Consolas，便于对齐刷机输出。</div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="card">
+                <div class="card-title"><span>字体层级示例</span><span class="mini">MiSans 330 / 380 / 520 / 630</span></div>
+                <div class="big-sample">状态与提示</div>
+                <div class="medium-sample">中等字重 380 / 520 小标题</div>
+                <p class="body-sample">MiSans 字形简洁、笔画清晰，在 11–13 px 的小字号下依然容易辨认。界面里的状态文本、按钮、表格与提示信息都能保持统一的视觉节奏。</p>
+                <div class="stat-row">
+                  <div class="stat"><b>19</b><span>功能页面</span></div>
+                  <div class="stat"><b>4</b><span>内嵌字重</span></div>
+                  <div class="stat"><b>26.3</b><span>MB 字体资源</span></div>
+                  <div class="stat"><b>32/32</b><span>回归测试</span></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title"><span>说明</span></div>
+                <p class="about-text">这是为保证你能先看到字体效果而制作的<b style="font-weight:520;">本地交互预览页</b>，使用了应用相同的 MiSans 字体文件、主题背景图与配色。它不会连接手机、读取设备或执行刷机。</p>
+                <p class="about-text">本机 Smart App Control 拦截了未签名的本地构建产物，因此真正的 <span style="font-family:var(--mono); font-size:12px;">JiaHaoToolBox.exe</span> 暂时无法在这台机器上启动；换到允许运行的环境（或在 VS 里按 F5）即可查看真实界面。</p>
+                <div class="footnote">提示：左侧任意功能项都可以点开，看不同页面标题与示例文字；右上角和「工具设置」里可以切换浅色/深色主题。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ICONS = {
+  "主页": "%%ICON_home%%",
+  "投屏": "%%ICON_screen-mirror%%",
+  "基本刷入": "%%ICON_lightning%%",
+  "可视刷写": "%%ICON_adb%%",
+  "欧加线刷": "%%ICON_wrench%%",
+  "EDL刷写": "%%ICON_snapdragon%%",
+  "降级助手": "%%ICON_coloros%%",
+  "模块专区": "%%ICON_puzzle%%",
+  "断点续传": "%%ICON_download%%",
+  "文件传输": "%%ICON_file-transfer%%",
+  "脱机修补": "%%ICON_Auto%%",
+  "应用管理": "%%ICON_app%%",
+  "安卓通用": "%%ICON_android%%",
+  "Payload": "%%ICON_image-file%%",
+  "备份助手": "%%ICON_backup%%",
+  "下载专区": "%%ICON_download%%",
+  "Rom专区": "%%ICON_cloud-download%%",
+  "工具设置": "%%ICON_wrench%%",
+  "关于": "%%ICON_about%%"
+};
+const NAV = [
+  { id: "Home", label: "主页", page: "home" },
+  { id: "ScreenMirror", label: "投屏", page: "generic", sub: "scrcpy 投屏、电源键 / 息屏 / 亮屏与自定义分辨率" },
+  { id: "BasicFlash", label: "基本刷入", page: "generic", sub: "boot / init_boot 等镜像刷入、解锁与回锁、设备格式化、FRP 擦除" },
+  { id: "FastbootVisualization", label: "可视刷写", page: "generic", sub: "ADB 与 Fastboot 下读取分区表，分区可视化读 / 写 / 擦" },
+  { id: "OugaFlash", label: "欧加线刷", page: "generic", sub: "欧加机型线刷包解包与刷入" },
+  { id: "EdlFlash", label: "EDL刷写", page: "generic", sub: "9008 分区读写、分区全选、分区搜索、设备管理器入口" },
+  { id: "ColorOSAssistant", label: "降级助手", page: "generic", sub: "ColorOS 降级流程辅助" },
+  { id: "HiddenEnvironment", label: "模块专区", page: "generic", sub: "隐藏环境 / 模块管理" },
+  { id: "VioletDownload", label: "断点续传", page: "generic", sub: "aria2c 断点续传下载" },
+  { id: "SystemZone", label: "文件传输", page: "generic", sub: "设备与电脑间文件推拉、内部存储浏览" },
+  { id: "Autoroot", label: "脱机修补", page: "generic", sub: "Magisk 脱机修补（含保留 AVB2.0 / dm-verity、自动识别 KMI 等）" },
+  { id: "AppManagement", label: "应用管理", page: "generic", sub: "应用列表、冻结 / 解冻、APK 提取与卸载" },
+  { id: "AndroidGeneral", label: "安卓通用", page: "generic", sub: "通用安卓工具集" },
+  { id: "Payload", label: "Payload", page: "generic", sub: "payload.bin 解包" },
+  { id: "BackupAssistant", label: "备份助手", page: "generic", sub: "分区与数据备份、照片 / 视频 / 通讯录备份" },
+  { id: "DownloadZone", label: "下载专区", page: "generic", sub: "磁贴式资源目录，常用驱动直链" },
+  { id: "RomDownload", label: "Rom专区", page: "generic", sub: "镜像下载、Rom 获取、联想查包" },
+  { id: "ToolSettings", label: "工具设置", page: "ToolSettings" },
+  { id: "AboutTool", label: "关于", page: "AboutTool" }
+];
+const navEl = document.getElementById("nav");
+let currentId = "Home";
+let toastTimer = null;
+function buildNav() {
+  navEl.innerHTML = "";
+  NAV.forEach(item => {
+    const b = document.createElement("button");
+    b.className = "nav-item" + (item.id === currentId ? " active" : "");
+    b.dataset.id = item.id;
+    b.type = "button";
+    const img = document.createElement("img");
+    img.src = ICONS[item.label] || "";
+    img.alt = "";
+    const span = document.createElement("span");
+    span.textContent = item.label;
+    b.appendChild(img); b.appendChild(span);
+    b.addEventListener("click", () => go(item.id));
+    navEl.appendChild(b);
+  });
+}
+function go(id) {
+  const item = NAV.find(x => x.id === id);
+  if (!item) return;
+  currentId = id;
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  if (item.page === "generic") {
+    document.getElementById("genericTitle").textContent = item.label;
+    document.getElementById("genericSub").textContent = item.sub || "";
+    document.getElementById("genericCardTitle").textContent = item.label + " · 操作面板";
+    document.getElementById("page-generic").classList.add("active");
+  } else {
+    const page = document.getElementById("page-" + item.page);
+    if (page) page.classList.add("active");
+  }
+}
+function toast(text) {
+  const t = document.getElementById("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1900);
+}
+function previewAction(name) { toast("「" + name + "」是预览示意，不会执行实际操作"); }
+function toggleSwitch(el) { el.classList.toggle("on"); }
+function toggleTheme() {
+  const root = document.documentElement;
+  const dark = root.dataset.theme !== "dark";
+  root.dataset.theme = dark ? "dark" : "light";
+  document.getElementById("themeSwitch").classList.toggle("on", dark);
+  const quickBtn = document.getElementById("themeQuickBtn");
+  if (quickBtn) quickBtn.textContent = dark ? "\u2600" : "\u263E";
+  toast(dark ? "已切换到深色液态玻璃主题" : "已切换到浅色液态玻璃主题");
+}
+function toggleCompareFont() {
+  const root = document.documentElement;
+  const yahei = root.dataset.font !== "yahei";
+  root.dataset.font = yahei ? "yahei" : "misans";
+  document.getElementById("fontToggleBtn").textContent = yahei ? "切换回 MiSans" : "切换到微软雅黑 UI";
+  toast(yahei ? "整页已切换到微软雅黑 UI（对比模式）" : "整页已切换回 MiSans");
+}
+buildNav();
+// 支持便于验证/分享的深链参数：?page=ToolSettings&theme=dark&font=yahei
+const params = new URLSearchParams(location.search);
+if (params.get("theme") === "dark") {
+  document.documentElement.dataset.theme = "dark";
+  document.getElementById("themeSwitch").classList.add("on");
+  document.getElementById("themeQuickBtn").textContent = "\u2600";
+}
+if (params.get("font") === "yahei") {
+  document.documentElement.dataset.font = "yahei";
+  document.getElementById("fontToggleBtn").textContent = "切换回 MiSans";
+}
+const wantedPage = params.get("page");
+if (wantedPage && NAV.some(x => x.id === wantedPage)) { go(wantedPage); }
+window.addEventListener("keydown", (e) => {
+  if (e.key === "F11") return;
+});
+</script>
+</body>
+</html>

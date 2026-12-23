@@ -7,7 +7,8 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="White"
-        FontFamily="Microsoft YaHei UI"
+        FontFamily="{StaticResource AppFontFamily}"
+        FontWeight="330"
         ShowInTaskbar="False">
     <Window.Resources>
         <Style x:Key="DialogButtonStyle" TargetType="Button">
@@ -15,7 +16,7 @@
             <Setter Property="MinWidth" Value="92" />
             <Setter Property="Padding" Value="16,0" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontWeight" Value="380" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Template">
@@ -52,7 +53,7 @@
 
         <TextBlock Text="设备 Super 容量与云端定义不一致"
                    FontSize="17"
-                   FontWeight="SemiBold"
+                   FontWeight="520"
                    Foreground="#FF263142" />
 
         <Border Grid.Row="1"
@@ -77,7 +78,7 @@
                 <TextBlock x:Name="DeviceText"
                            Grid.Column="1"
                            Foreground="#FF334155"
-                           FontWeight="SemiBold"
+                           FontWeight="520"
                            TextWrapping="Wrap"
                            Margin="0,0,0,9" />
 

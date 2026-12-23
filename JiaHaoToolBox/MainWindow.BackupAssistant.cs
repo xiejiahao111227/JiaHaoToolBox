@@ -53,63 +53,11 @@ namespace WpfApp1
 
         private void BackupAssistantButton_Click(object sender, RoutedEventArgs e)
         {
-            HideAllViews();
-            var backupAssistantView = this.FindName("BackupAssistantView") as WpfGrid;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Visible;
-
-            try
-            {
-                var method = this.GetType().GetMethod("UpdateButtonStates", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                method?.Invoke(this, new object[] { "BackupAssistant" });
-                
-                var field = this.GetType().GetField("currentView", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                field?.SetValue(this, "BackupAssistant");
-            }
-            catch { }
-            
+            ShowPage("BackupAssistantView");
+            UpdateButtonStates("BackupAssistant");
             _ = LoadPhonePhotoListAsync();
         }
 
-        private void HideAllViews()
-        {
-            var homeView = this.FindName("HomeView") as WpfGrid;
-            var screenMirrorView = this.FindName("ScreenMirrorView") as WpfGrid;
-            var basicFlashView = this.FindName("BasicFlashView") as WpfGrid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as WpfGrid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as WpfGrid;
-            var downloadView = this.FindName("DownloadView") as WpfGrid;
-            var aboutToolView = this.FindName("AboutToolView") as WpfGrid;
-            var systemZoneView = this.FindName("SystemZoneView") as WpfGrid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as WpfGrid;
-            var autorootView = this.FindName("AutorootView") as WpfGrid;
-            var appManagementView = this.FindName("AppManagementView") as WpfGrid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as WpfGrid;
-            var payloadView = this.FindName("PayloadView") as WpfGrid;
-            var romDownloadView = this.FindName("RomDownloadview") as WpfGrid;
-            var edlFlashView = this.FindName("EdlFlashView") as WpfGrid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as WpfGrid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as WpfGrid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as WpfGrid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-        }
 
         private void BtnLoadImages_Click(object sender, RoutedEventArgs e)
         {
@@ -1735,7 +1683,7 @@ namespace WpfApp1
                 {
                     Text = contact.Name,
                     FontSize = 16,
-                    FontWeight = FontWeights.Bold,
+                    FontWeight = WpfApp1.AppFontWeights.Bold,
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 System.Windows.Controls.Grid.SetRow(nameText, 0);

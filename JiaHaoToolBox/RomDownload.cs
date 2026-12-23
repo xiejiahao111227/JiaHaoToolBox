@@ -594,6 +594,7 @@ namespace WpfApp1
         private string _activeRomSelectSeries = string.Empty;
         private readonly Dictionary<string, Dictionary<string, RomDeviceConfig>> _romSelectDeviceConfigsBySeriesKey = new Dictionary<string, Dictionary<string, RomDeviceConfig>>(StringComparer.OrdinalIgnoreCase);
         private Dictionary<string, List<string>> _romSelectLinksByVersionName = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        private Dictionary<string, List<RomApiLinkOption>> _romSelectLinkOptionsByVersionName = new Dictionary<string, List<RomApiLinkOption>>(StringComparer.OrdinalIgnoreCase);
         private Dictionary<string, RomItemConfig> _romSelectItemsByVersionName = new Dictionary<string, RomItemConfig>(StringComparer.OrdinalIgnoreCase);
         private string _lenovoQueryResolvedDownloadUrl = string.Empty;
         private string _lenovoQueryLastSummaryText = string.Empty;
@@ -634,7 +635,7 @@ namespace WpfApp1
                 paragraph.Inlines.Add(new Run(match.Value)
                 {
                     Foreground = linkBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 });
 
                 currentIndex = match.Index + match.Length;
@@ -842,8 +843,16 @@ namespace WpfApp1
         private sealed class RomApiDownloadLinkResponse
         {
             public List<string> Links { get; set; } = new List<string>();
+            public List<RomApiLinkOption> LinkOptions { get; set; } = new List<RomApiLinkOption>();
             public Dictionary<string, string> RequestHeaders { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             public string ResolveRoute { get; set; } = string.Empty;
+        }
+
+        private sealed class RomApiLinkOption
+        {
+            public string Label { get; set; } = string.Empty;
+            public string Url { get; set; } = string.Empty;
+            public bool IsPrimary { get; set; }
         }
 
         private static string ToRomApiPackageType(string? packageType)
@@ -1023,6 +1032,59 @@ namespace WpfApp1
                 .ToList();
 
             return archiveLinks.Count > 0 ? archiveLinks : cleaned;
+        }
+
+        private static bool IsXiaomiRomBrand(string? brand)
+        {
+            return string.Equals(brand, "Xiaomi", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(brand, "Redmi", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string FormatRomLinkOutput(
+            string? brand,
+            IReadOnlyList<string> links,
+            IReadOnlyList<RomApiLinkOption>? linkOptions)
+        {
+            if (!IsXiaomiRomBrand(brand))
+            {
+                return string.Join(Environment.NewLine, links);
+            }
+
+            var lines = new List<string>();
+            for (var index = 0; index < links.Count; index++)
+            {
+                var link = CleanLink(links[index]);
+                if (string.IsNullOrWhiteSpace(link)) continue;
+
+                var option = linkOptions?.FirstOrDefault(candidate =>
+                    string.Equals(CleanLink(candidate.Url), link, StringComparison.OrdinalIgnoreCase));
+                var label = option?.Label?.Trim();
+                if (string.IsNullOrWhiteSpace(label))
+                {
+                    label = "线路二";
+                }
+
+                lines.Add($"{label}：{link}");
+            }
+
+            return string.Join(Environment.NewLine, lines);
+        }
+
+        private static string GetPrimaryRomLink(
+            IReadOnlyList<string> links,
+            IReadOnlyList<RomApiLinkOption>? linkOptions)
+        {
+            var primary = linkOptions?
+                .FirstOrDefault(option => option.IsPrimary && !string.IsNullOrWhiteSpace(option.Url))?
+                .Url;
+            primary = CleanLink(primary ?? string.Empty);
+            if (!string.IsNullOrWhiteSpace(primary) &&
+                links.Any(link => string.Equals(CleanLink(link), primary, StringComparison.OrdinalIgnoreCase)))
+            {
+                return primary;
+            }
+
+            return links.Count > 0 ? CleanLink(links[0]) : string.Empty;
         }
 
         private static string? TryGetString(JsonElement el, string name)
@@ -2189,12 +2251,13 @@ namespace WpfApp1
                 _romSelectUiUpdating = wasUpdating;
             }
             _romSelectLinksByVersionName.Clear();
+            _romSelectLinkOptionsByVersionName.Clear();
             _romSelectItemsByVersionName.Clear();
         }
 
         private static string? GetSelectedComboBoxItemText(System.Windows.Controls.ComboBox? comboBox)
         {
-            return (comboBox?.SelectedItem as System.Windows.Controls.ComboBoxItem)?.Content?.ToString();
+            return GetRawLocalizedContent(comboBox?.SelectedItem as System.Windows.Controls.ComboBoxItem);
         }
 
         private string GetSelectedRomSelectPackageType()
@@ -2372,6 +2435,7 @@ namespace WpfApp1
                 _romSelectUiUpdating = wasUpdating;
             }
             _romSelectLinksByVersionName.Clear();
+            _romSelectLinkOptionsByVersionName.Clear();
             _romSelectItemsByVersionName.Clear();
         }
 
@@ -2466,6 +2530,7 @@ namespace WpfApp1
             {
                 RomSelectVersionComboBox.Items.Clear();
                 _romSelectLinksByVersionName.Clear();
+                _romSelectLinkOptionsByVersionName.Clear();
                 _romSelectItemsByVersionName.Clear();
                 foreach (var item in deviceConfig.Items)
                 {
@@ -2557,7 +2622,7 @@ namespace WpfApp1
                     Item = item,
                     Index = index,
                     Text = item is ComboBoxItem comboBoxItem
-                        ? comboBoxItem.Content?.ToString() ?? string.Empty
+                        ? GetRawLocalizedContent(comboBoxItem) ?? string.Empty
                         : item?.ToString() ?? string.Empty
                 })
                 .OrderBy(entry => entry.Text, RomVersionDisplayComparer)
@@ -2577,9 +2642,9 @@ namespace WpfApp1
             if (string.IsNullOrWhiteSpace(device)) return;
             var packageType = GetSelectedRomSelectPackageType();
             if (string.IsNullOrWhiteSpace(packageType)) packageType = _activeRomSelectPackageType;
-            var brand = (RomSelectBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomSelectBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(brand)) brand = _activeRomSelectBrand;
-            var series = (RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var series = GetRawLocalizedContent(RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(series)) series = _activeRomSelectSeries;
             if (string.IsNullOrWhiteSpace(packageType) || string.IsNullOrWhiteSpace(brand) || string.IsNullOrWhiteSpace(series)) return;
 
@@ -2662,7 +2727,7 @@ namespace WpfApp1
         {
             if (RomSelectBrandComboBox == null || RomSelectSeriesComboBox == null) return;
 
-            var brand = (RomSelectBrandComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomSelectBrandComboBox.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(brand)) return;
 
             var packageType = GetSelectedRomSelectPackageType();
@@ -2671,7 +2736,7 @@ namespace WpfApp1
                 : GetRomSelectSeriesNames(packageType, brand).ToList();
 
             cancellationToken.ThrowIfCancellationRequested();
-            var currentBrand = (RomSelectBrandComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var currentBrand = GetRawLocalizedContent(RomSelectBrandComboBox.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (!string.Equals(currentBrand, brand, StringComparison.OrdinalIgnoreCase) ||
                 !string.Equals(GetSelectedRomSelectPackageType(), packageType, StringComparison.OrdinalIgnoreCase))
             {
@@ -2774,7 +2839,7 @@ namespace WpfApp1
 
         private void RefreshSelectedLinksFromCurrentVersion()
         {
-            var version = (RomVersionComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            var version = GetRawLocalizedContent(RomVersionComboBox?.SelectedItem as ComboBoxItem);
             if (string.IsNullOrWhiteSpace(version))
             {
                 _selectedRomDownloadLinks.Clear();
@@ -2784,7 +2849,7 @@ namespace WpfApp1
 
             if (_romDownloadItemsByVersionName.TryGetValue(version, out var item) && item != null)
             {
-                var brand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? _activeRomDownloadBrand;
+                var brand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? _activeRomDownloadBrand;
                 _selectedRomDownloadLinks = PreferRomArchiveLinks(RomSelectPackageTypeFull, brand, item.DownloadLinks ?? new List<string>());
                 _selectedRomDownloadHeaders = item.RequestHeaders != null
                     ? new Dictionary<string, string>(item.RequestHeaders, StringComparer.OrdinalIgnoreCase)
@@ -2792,7 +2857,7 @@ namespace WpfApp1
             }
             else if (_romDownloadLinksByVersionName.TryGetValue(version, out var links) && links != null)
             {
-                var brand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? _activeRomDownloadBrand;
+                var brand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? _activeRomDownloadBrand;
                 _selectedRomDownloadLinks = PreferRomArchiveLinks(RomSelectPackageTypeFull, brand, links);
                 _selectedRomDownloadHeaders.Clear();
             }
@@ -2807,8 +2872,8 @@ namespace WpfApp1
         {
             if (string.IsNullOrWhiteSpace(device)) return;
 
-            var brand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
-            var series = (RomSeriesComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
+            var series = GetRawLocalizedContent(RomSeriesComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(brand)) brand = _activeRomDownloadBrand;
             if (string.IsNullOrWhiteSpace(series)) series = _activeRomDownloadSeries;
             if (!string.IsNullOrWhiteSpace(brand) &&
@@ -2850,7 +2915,7 @@ namespace WpfApp1
         {
             if (_romDownloadUiUpdating) return;
 
-            var series = (RomSeriesComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            var series = GetRawLocalizedContent(RomSeriesComboBox?.SelectedItem as ComboBoxItem);
             if (string.IsNullOrWhiteSpace(series)) return;
 
             _romConfigLoadCts?.Cancel();
@@ -2860,7 +2925,7 @@ namespace WpfApp1
 
             try
             {
-                var brand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+                var brand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(brand))
                 {
                     ClearRomDeviceAndVersion();
@@ -2930,7 +2995,7 @@ namespace WpfApp1
         {
             if (_romDownloadUiUpdating) return;
 
-            var device = (RomDeviceComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            var device = GetRawLocalizedContent(RomDeviceComboBox?.SelectedItem as ComboBoxItem);
             if (string.IsNullOrWhiteSpace(device)) return;
 
             _ = LoadDeviceVersionsAndLogAsync(device);
@@ -2946,7 +3011,7 @@ namespace WpfApp1
         {
             if (RomSeriesComboBox == null) return;
 
-            var selectedContent = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            var selectedContent = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem);
             if (string.IsNullOrWhiteSpace(selectedContent)) return;
 
             var seriesNames = UseRomBackendApi
@@ -2954,7 +3019,7 @@ namespace WpfApp1
                 : GetRomDownloadSeriesNames(selectedContent).ToList();
 
             cancellationToken.ThrowIfCancellationRequested();
-            var currentBrand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var currentBrand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (!string.Equals(currentBrand, selectedContent, StringComparison.OrdinalIgnoreCase))
             {
                 return;
@@ -2987,7 +3052,7 @@ namespace WpfApp1
         {
             if (_romDownloadUiUpdating) return;
 
-            var brand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(brand)) return;
 
             _romBrandSeriesLoadCts?.Cancel();
@@ -3014,7 +3079,7 @@ namespace WpfApp1
             }
             catch (Exception ex)
             {
-                var currentBrand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+                var currentBrand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
                 if (cancellationToken.IsCancellationRequested ||
                     !string.Equals(currentBrand, brand, StringComparison.OrdinalIgnoreCase))
                 {
@@ -3032,7 +3097,7 @@ namespace WpfApp1
         {
             if (_romSelectUiUpdating) return;
 
-            var brand = (RomSelectBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomSelectBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(brand)) return;
 
             _romSelectBrandSeriesLoadCts?.Cancel();
@@ -3052,7 +3117,7 @@ namespace WpfApp1
             }
             catch (Exception ex)
             {
-                var currentBrand = (RomSelectBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+                var currentBrand = GetRawLocalizedContent(RomSelectBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
                 if (cancellationToken.IsCancellationRequested ||
                     !string.Equals(currentBrand, brand, StringComparison.OrdinalIgnoreCase))
                 {
@@ -3071,8 +3136,8 @@ namespace WpfApp1
             if (_romSelectUiUpdating) return;
             
             // 保存当前选择
-            var currentBrand = (RomSelectBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
-            var currentSeries = (RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var currentBrand = GetRawLocalizedContent(RomSelectBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
+            var currentSeries = GetRawLocalizedContent(RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             
             // 获取新的包类型
             var packageType = GetSelectedRomSelectPackageType();
@@ -3126,8 +3191,8 @@ namespace WpfApp1
             if (_romSelectUiUpdating) return;
 
             var packageType = GetSelectedRomSelectPackageType();
-            var brand = (RomSelectBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
-            var series = (RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomSelectBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
+            var series = GetRawLocalizedContent(RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(brand) || string.IsNullOrWhiteSpace(series)) return;
 
             if (!TryGetRomSelectSeriesUrl(packageType, brand, series, out var url))
@@ -3173,7 +3238,7 @@ namespace WpfApp1
         {
             if (_romSelectUiUpdating) return;
 
-            var device = (RomSelectDeviceComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            var device = GetRawLocalizedContent(RomSelectDeviceComboBox?.SelectedItem as ComboBoxItem);
             if (string.IsNullOrWhiteSpace(device)) return;
             _ = LoadRomSelectDeviceVersionsAsync(device);
             UpdateRomSelectParsedLinkDisplay();
@@ -3219,7 +3284,9 @@ namespace WpfApp1
                 }
                 else
                 {
-                    SetRomSelectOutput(string.Join(Environment.NewLine, links));
+                    var versionName = GetRawLocalizedContent(RomSelectVersionComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
+                    _romSelectLinkOptionsByVersionName.TryGetValue(versionName, out var linkOptions);
+                    SetRomSelectOutput(FormatRomLinkOutput(_activeRomSelectBrand, links, linkOptions));
                 }
             }
             catch (Exception ex)
@@ -3284,7 +3351,7 @@ namespace WpfApp1
 
         private Dictionary<string, string> GetSelectedRomSelectRequestHeaders()
         {
-            var version = (RomSelectVersionComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var version = GetRawLocalizedContent(RomSelectVersionComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(version)) return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
             if (_romSelectItemsByVersionName.TryGetValue(version, out var item) &&
@@ -3306,10 +3373,10 @@ namespace WpfApp1
         private IReadOnlyList<string> GetSelectedRomSelectDownloadLinks()
         {
             var packageType = GetSelectedRomSelectPackageType();
-            var brand = (RomSelectBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
-            var series = (RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
-            var device = (RomSelectDeviceComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
-            var version = (RomSelectVersionComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomSelectBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
+            var series = GetRawLocalizedContent(RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
+            var device = GetRawLocalizedContent(RomSelectDeviceComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
+            var version = GetRawLocalizedContent(RomSelectVersionComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
 
             if (string.IsNullOrWhiteSpace(brand) ||
                 string.IsNullOrWhiteSpace(series) ||
@@ -3359,11 +3426,12 @@ namespace WpfApp1
         private async void RomSelectCopyLinksButton_Click(object sender, RoutedEventArgs e)
         {
             var links = GetSelectedRomSelectDownloadLinks();
-            var versionName = (RomSelectVersionComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var versionName = GetRawLocalizedContent(RomSelectVersionComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
+            _romSelectLinkOptionsByVersionName.TryGetValue(versionName, out var linkOptions);
             var packageType = ToRomApiPackageType(GetSelectedRomSelectPackageType());
-            var brand = (RomSelectBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? _activeRomSelectBrand;
-            var series = (RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? _activeRomSelectSeries;
-            var device = (RomSelectDeviceComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomSelectBrandComboBox?.SelectedItem as ComboBoxItem) ?? _activeRomSelectBrand;
+            var series = GetRawLocalizedContent(RomSelectSeriesComboBox?.SelectedItem as ComboBoxItem) ?? _activeRomSelectSeries;
+            var device = GetRawLocalizedContent(RomSelectDeviceComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             bool refreshC16Link = UseRomBackendApi &&
                                   IsC16Brand(brand) &&
                                   device.StartsWith("[C16动态解析]", StringComparison.OrdinalIgnoreCase);
@@ -3387,6 +3455,7 @@ namespace WpfApp1
 
                         var response = await FetchRomApiDownloadLinksAsync(packageType, brand, series, device, versionName, CancellationToken.None).ConfigureAwait(true);
                         links = PreferRomArchiveLinks(packageType, brand, response.Links);
+                        linkOptions = response.LinkOptions ?? new List<RomApiLinkOption>();
                         if (links.Count > 0)
                         {
                             var routeDisplayName = GetRomResolveRouteDisplayName(response.ResolveRoute);
@@ -3398,10 +3467,12 @@ namespace WpfApp1
                             if (refreshC16Link)
                             {
                                 _romSelectLinksByVersionName.Remove(versionName);
+                                _romSelectLinkOptionsByVersionName.Remove(versionName);
                             }
                             else
                             {
                                 _romSelectLinksByVersionName[versionName] = links.ToList();
+                                _romSelectLinkOptionsByVersionName[versionName] = linkOptions.ToList();
                             }
                         }
                     }
@@ -3493,14 +3564,26 @@ namespace WpfApp1
 
             if (links.Count > 0)
             {
-                SetRomSelectOutput(string.Join(Environment.NewLine, links), "成功");
+                SetRomSelectOutput(FormatRomLinkOutput(brand, links, linkOptions), "成功");
             }
 
             try
             {
-                string linksText = string.Join(Environment.NewLine, links);
+                var copyPrimaryOnly = IsXiaomiRomBrand(brand);
+                string linksText = copyPrimaryOnly
+                    ? GetPrimaryRomLink(links, linkOptions)
+                    : string.Join(Environment.NewLine, links);
+                var copiedRecommended = copyPrimaryOnly &&
+                    linkOptions?.Any(option => option.IsPrimary &&
+                        string.Equals(CleanLink(option.Url), linksText, StringComparison.OrdinalIgnoreCase)) == true;
                 System.Windows.Clipboard.SetText(linksText);
-                AppendRomDownloadLog("警告", "已复制下载链接到剪切板，请复制链接到下载器下载");
+                AppendRomDownloadLog(
+                    "警告",
+                    copyPrimaryOnly
+                        ? copiedRecommended
+                            ? "已复制线路一链接到剪切板，请复制链接到下载器下载"
+                            : "已复制线路二链接到剪切板，请复制链接到下载器下载"
+                        : "已复制下载链接到剪切板，请复制链接到下载器下载");
             }
             catch (Exception ex)
             {
@@ -3725,7 +3808,7 @@ namespace WpfApp1
                 return;
             }
 
-            string presetModelName = CleanLink(selectedItem.Content?.ToString());
+            string presetModelName = CleanLink(GetRawLocalizedContent(selectedItem));
             string mtm = CleanLink(selectedItem.Tag?.ToString()).ToUpperInvariant();
             if (string.IsNullOrWhiteSpace(presetModelName) || string.IsNullOrWhiteSpace(mtm))
             {
@@ -3858,7 +3941,7 @@ namespace WpfApp1
                 return null;
             }
 
-            string deviceName = (RomDeviceComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            string deviceName = GetRawLocalizedContent(RomDeviceComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             string deviceCode = string.Empty;
             string otaVersion = string.Empty;
 
@@ -3942,7 +4025,7 @@ namespace WpfApp1
                 return null;
             }
 
-            string deviceName = (RomSelectDeviceComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            string deviceName = GetRawLocalizedContent(RomSelectDeviceComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             string deviceCode = string.Empty;
             string otaVersion = string.Empty;
 
@@ -4017,7 +4100,7 @@ namespace WpfApp1
             if ((deviceConfig.Items == null || deviceConfig.Items.Count == 0) &&
                 !IsC16NativeDevice(deviceConfig.Device ?? string.Empty)) return;
 
-            var brand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(brand)) brand = _activeRomDownloadBrand;
             if (!IsC16Brand(brand)) return;
             if (_c16Records == null || _c16Records.Count == 0) return;
@@ -4071,7 +4154,7 @@ namespace WpfApp1
             if ((deviceConfig.Items == null || deviceConfig.Items.Count == 0) &&
                 !IsC16NativeDevice(deviceConfig.Device ?? string.Empty)) return;
 
-            var brand = (RomSelectBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+            var brand = GetRawLocalizedContent(RomSelectBrandComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
             if (string.IsNullOrWhiteSpace(brand)) brand = _activeRomSelectBrand;
             if (!IsC16Brand(brand)) return;
             if (_c16Records == null || _c16Records.Count == 0) return;
@@ -4081,7 +4164,7 @@ namespace WpfApp1
             var existingNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var item in RomSelectVersionComboBox.Items.OfType<ComboBoxItem>())
             {
-                var name = item.Content?.ToString();
+                var name = GetRawLocalizedContent(item);
                 if (string.IsNullOrWhiteSpace(name)) continue;
                 existingNames.Add(name.Trim());
             }
@@ -4126,49 +4209,10 @@ namespace WpfApp1
 
         private async void RomDownloadButton_Click(object sender, RoutedEventArgs e)
         {
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Visible;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
+            ShowPage("RomDownloadview");
 
             UpdateButtonStates("RomDownload");
 
-            currentView = "RomDownload";
 
             // 只在首次加载时刷新选项，避免每次切换都重置内容
             if (RomBrandComboBox?.Items.Count == 0)
@@ -4287,9 +4331,9 @@ namespace WpfApp1
 
                 if (UseRomBackendApi && _selectedRomDownloadLinks.Count == 0)
                 {
-                    var brand = (RomBrandComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? _activeRomDownloadBrand;
-                    var series = (RomSeriesComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? _activeRomDownloadSeries;
-                    var device = (RomDeviceComboBox?.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? string.Empty;
+                    var brand = GetRawLocalizedContent(RomBrandComboBox?.SelectedItem as ComboBoxItem) ?? _activeRomDownloadBrand;
+                    var series = GetRawLocalizedContent(RomSeriesComboBox?.SelectedItem as ComboBoxItem) ?? _activeRomDownloadSeries;
+                    var device = GetRawLocalizedContent(RomDeviceComboBox?.SelectedItem as ComboBoxItem) ?? string.Empty;
                     var response = await FetchRomApiDownloadLinksAsync(RomApiPackageTypeFull, brand, series, device, versionName, CancellationToken.None).ConfigureAwait(true);
                     _selectedRomDownloadLinks = PreferRomArchiveLinks(RomApiPackageTypeFull, brand, response.Links);
                     var routeDisplayName = GetRomResolveRouteDisplayName(response.ResolveRoute);

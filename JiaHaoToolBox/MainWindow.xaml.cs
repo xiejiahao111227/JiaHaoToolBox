@@ -177,7 +177,7 @@ namespace WpfApp1
                 paragraph.Inlines.Add(new Run(message)
                 {
                     Foreground = style.Brush,
-                    FontWeight = style.IsEmphasized ? FontWeights.SemiBold : FontWeights.Normal
+                    FontWeight = style.IsEmphasized ? WpfApp1.AppFontWeights.SemiBold : WpfApp1.AppFontWeights.Normal
                 });
                 Document.Blocks.Add(paragraph);
             }
@@ -284,10 +284,15 @@ namespace WpfApp1
         private const double CircleCircumference = 471.239;
         public double StrokeThickness => 12;
         private double CircumferenceUnits => CircleCircumference / StrokeThickness;
-        public DoubleCollection StorageDashArray => new DoubleCollection { CircumferenceUnits * (_storageUsage / 100), CircumferenceUnits * (1 - _storageUsage / 100) };
-        public DoubleCollection MemoryDashArray => new DoubleCollection { CircumferenceUnits * (_memoryUsage / 100), CircumferenceUnits * (1 - _memory_usage_safe) };
+        // 两个仪表都用同一套 0–100 夹取，避免 df 百分比异常时画出越界/负长度的圆弧。
+        public DoubleCollection StorageDashArray => BuildDashArray(_storageUsage);
+        public DoubleCollection MemoryDashArray => BuildDashArray(_memoryUsage);
 
-        private double _memory_usage_safe => Math.Max(0, Math.Min(100, _memoryUsage));
+        private DoubleCollection BuildDashArray(double usagePercent)
+        {
+            double usage = Math.Max(0, Math.Min(100, usagePercent));
+            return new DoubleCollection { CircumferenceUnits * (usage / 100), CircumferenceUnits * (1 - usage / 100) };
+        }
 
         public void SetTotalMemory(double gb)
         {
@@ -331,6 +336,7 @@ namespace WpfApp1
         }
         private StorageViewModel _storageViewModel;
         private DispatcherTimer? _storageTimer;
+        private bool _storageRefreshInProgress;
         public event PropertyChangedEventHandler PropertyChanged;
 
         private void CopyTextBlockContent(object sender, MouseButtonEventArgs e)
@@ -920,6 +926,22 @@ namespace WpfApp1
             });
         }
 
+        // 仅返回当前选中的 ADB 设备序列号；没有选中 ADB 设备（或选中的是 Fastboot 设备）时返回空串。
+        private string GetSelectedAdbDeviceSerial()
+        {
+            return Dispatcher.Invoke(() =>
+            {
+                string selectedText = MultiDeviceComboBox.SelectedItem as string ?? string.Empty;
+                const string adbSuffix = " (ADB)";
+                if (!selectedText.EndsWith(adbSuffix, StringComparison.Ordinal))
+                {
+                    return string.Empty;
+                }
+
+                return selectedText.Substring(0, selectedText.Length - adbSuffix.Length).Trim();
+            });
+        }
+
         private bool isAllPartitionsSelected;
         public bool IsAllPartitionsSelected
         {
@@ -1014,45 +1036,8 @@ namespace WpfApp1
             InitializeAutorootPaths();
 
             // 初始化时显示首页视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("HomeView", animate: false);
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Visible;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-            
             UpdateButtonStates("Home");
             // 自动启动更新程序
             StartUpdateProgram();
@@ -1131,22 +1116,34 @@ namespace WpfApp1
                 return;
             }
 
+            // 上一次刷新还没结束时直接跳过，避免 adb 响应慢时每 10 秒叠一次调用。
+            if (_storageRefreshInProgress)
+            {
+                return;
+            }
+
+            // 存储/内存卡片只对 ADB 在线设备有意义：没有选中 ADB 设备（或选中的是 Fastboot）
+            // 时直接跳过，省掉每 10 秒一次必然失败的 adb 子进程。
+            string selectedSerial = GetSelectedAdbDeviceSerial();
+            if (string.IsNullOrEmpty(selectedSerial))
+            {
+                return;
+            }
+
+            _storageRefreshInProgress = true;
             try
             {
                 string adbPath = GetToolPath("adb.exe");
-                if (string.IsNullOrEmpty(adbPath))
+                if (string.IsNullOrEmpty(adbPath) || !File.Exists(adbPath))
                 {
                     if (!silent) ShowMessage("未找到adb.exe");
                     return;
                 }
 
-                string selectedSerial = GetSelectedDeviceSerial();
-                string serialArg = string.IsNullOrEmpty(selectedSerial) ? string.Empty : $"-s {selectedSerial} ";
+                string serialArg = $"-s {selectedSerial} ";
 
-                var memTask = GetCommandOutput(adbPath, serialArg + "shell cat /proc/meminfo");
-                var dfhTask = GetCommandOutput(adbPath, serialArg + "shell df -h");
-                var mem = await memTask;
-                var dfh = await dfhTask;
+                // 内存与磁盘信息合并成一次 shell 调用（每 10 秒一次，原来固定两个 adb 进程）
+                (string mem, string dfh) = await GetStorageSnapshotAsync(adbPath, serialArg);
 
                 if (!IsDeviceDetectionCycleCurrent(detectionVersion))
                 {
@@ -1263,6 +1260,10 @@ namespace WpfApp1
             }
             catch
             {
+            }
+            finally
+            {
+                _storageRefreshInProgress = false;
             }
         }
 
@@ -1794,192 +1795,32 @@ namespace WpfApp1
         private void HomeButton_Click(object sender, RoutedEventArgs e)
         {
             // 显示主页视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("HomeView");
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Visible;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 更新按钮状态
             UpdateButtonStates("Home");
         }
 
         private void ScreenMirrorButton_Click(object sender, RoutedEventArgs e)
         {
             // 显示投屏视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("ScreenMirrorView");
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Visible;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 更新按钮状态
             UpdateButtonStates("ScreenMirror");
         }
 
         private void BasicFlashButton_Click(object sender, RoutedEventArgs e)
         {
             // 显示基本刷入视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("BasicFlashView");
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Visible;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 更新按钮状态
             UpdateButtonStates("BasicFlash");
         }
 
         private void FastbootVisualizationButton_Click(object sender, RoutedEventArgs e)
         {
             // 显示Fastboot可视化视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("FastbootVisualizationView");
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Visible;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 更新按钮状态
             UpdateButtonStates("FastbootVisualization");
 
             // 检查设备连接状态并更新分区操作按钮状态
@@ -1988,196 +1829,33 @@ namespace WpfApp1
 
         private void DownloadZoneButton_Click(object sender, RoutedEventArgs e)
         {
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
-
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Visible;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
+            ShowPage("DownloadView");
 
             UpdateButtonStates("DownloadZone");
 
-            currentView = "DownloadZone";
 
         }
 
         private void VioletDownloadButton_Click(object sender, RoutedEventArgs e)
         {
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
-
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Visible;
+            ShowPage("VioletDownloadView");
 
             UpdateButtonStates("VioletDownload");
-            currentView = "VioletDownload";
         }
 
         private void AboutToolButton_Click(object sender, RoutedEventArgs e)
         {
             // 显示关于工具视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("AboutToolView");
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Visible;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 更新按钮状态
             UpdateButtonStates("AboutTool");
 
         }
 
         private void AutorootButton_Click(object sender, RoutedEventArgs e)
         {
-            // 显示一键ROOT视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
-
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Visible;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
+            ShowPage("AutorootView");
             EnsureAndRefreshAutorootTrafficUsage();
-
-            // 更新按钮状态
             UpdateButtonStates("Autoroot");
         }
 
@@ -3270,7 +2948,7 @@ namespace WpfApp1
             paragraph.Inlines.Add(new System.Windows.Documents.Run(message)
             {
                 Foreground = new System.Windows.Media.SolidColorBrush(accentColor),
-                FontWeight = FontWeights.Bold
+                FontWeight = WpfApp1.AppFontWeights.Bold
             });
 
             richTextBox.Document.Blocks.Add(paragraph);
@@ -3625,48 +3303,8 @@ namespace WpfApp1
         private async void SystemZoneButton_Click(object sender, RoutedEventArgs e)
         {
             // 显示系统专区视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("SystemZoneView");
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Visible;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 更新按钮状态
             UpdateButtonStates("SystemZone");
 
             // 本次程序运行中只在首次打开文件传输页时读取默认内部存储。
@@ -3688,152 +3326,30 @@ namespace WpfApp1
         private void AppManagementButton_Click(object sender, RoutedEventArgs e)
         {
             // 显示应用管理视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("AppManagementView");
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Visible;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 更新按钮状态
             UpdateButtonStates("AppManagement");
 
             // 更新当前界面状态
-            currentView = "AppManagement";
 
         }
 
         private void AndroidGeneralButton_Click(object sender, RoutedEventArgs e)
         {
             // 显示安卓常用视图，隐藏其他视图
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
+            ShowPage("AndroidGeneralView");
 
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Visible;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Collapsed;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
-
-            // 更新按钮状态
             UpdateButtonStates("AndroidGeneral");
 
             // 更新当前界面状态
-            currentView = "AndroidGeneral";
 
         }
 
         private void EdlFlashButton_Click(object sender, RoutedEventArgs e)
         {
-            var homeView = this.FindName("HomeView") as Grid;
-            var toolSettingsView = this.FindName("ToolSettingsView") as Grid;
-            if (toolSettingsView != null) toolSettingsView.Visibility = Visibility.Collapsed;
-
-            var screenMirrorView = this.FindName("ScreenMirrorView") as Grid;
-            var basicFlashView = this.FindName("BasicFlashView") as Grid;
-            var fastbootVisualizationView = this.FindName("FastbootVisualizationView") as Grid;
-            var hiddenEnvironmentView = this.FindName("HiddenEnvironmentView") as Grid;
-            var downloadView = this.FindName("DownloadView") as Grid;
-            var aboutToolView = this.FindName("AboutToolView") as Grid;
-            var systemZoneView = this.FindName("SystemZoneView") as Grid;
-            var oujiaFlashView = this.FindName("OujiaFlashView") as Grid;
-            var autorootView = this.FindName("AutorootView") as Grid;
-            var appManagementView = this.FindName("AppManagementView") as Grid;
-            var androidGeneralView = this.FindName("AndroidGeneralView") as Grid;
-            var payloadView = this.FindName("PayloadView") as Grid;
-            var romDownloadView = this.FindName("RomDownloadview") as Grid;
-            var edlFlashView = this.FindName("EdlFlashView") as Grid;
-            var colorOSAssistantView = this.FindName("ColorOSAssistantView") as Grid;
-            var backupAssistantView = this.FindName("BackupAssistantView") as Grid;
-            var violetDownloadView = this.FindName("VioletDownloadView") as Grid;
-
-            if (homeView != null) homeView.Visibility = Visibility.Collapsed;
-            if (screenMirrorView != null) screenMirrorView.Visibility = Visibility.Collapsed;
-            if (basicFlashView != null) basicFlashView.Visibility = Visibility.Collapsed;
-            if (fastbootVisualizationView != null) fastbootVisualizationView.Visibility = Visibility.Collapsed;
-            if (hiddenEnvironmentView != null) hiddenEnvironmentView.Visibility = Visibility.Collapsed;
-            if (downloadView != null) downloadView.Visibility = Visibility.Collapsed;
-            if (aboutToolView != null) aboutToolView.Visibility = Visibility.Collapsed;
-            if (systemZoneView != null) systemZoneView.Visibility = Visibility.Collapsed;
-            if (oujiaFlashView != null) oujiaFlashView.Visibility = Visibility.Collapsed;
-            if (autorootView != null) autorootView.Visibility = Visibility.Collapsed;
-            if (appManagementView != null) appManagementView.Visibility = Visibility.Collapsed;
-            if (androidGeneralView != null) androidGeneralView.Visibility = Visibility.Collapsed;
-            if (payloadView != null) payloadView.Visibility = Visibility.Collapsed;
-            if (romDownloadView != null) romDownloadView.Visibility = Visibility.Collapsed;
-            if (edlFlashView != null) edlFlashView.Visibility = Visibility.Visible;
-            if (colorOSAssistantView != null) colorOSAssistantView.Visibility = Visibility.Collapsed;
-            if (backupAssistantView != null) backupAssistantView.Visibility = Visibility.Collapsed;
-            if (violetDownloadView != null) violetDownloadView.Visibility = Visibility.Collapsed;
+            ShowPage("EdlFlashView");
 
             UpdateButtonStates("EdlFlash");
-            currentView = "EdlFlash";
             Dispatcher.BeginInvoke(
                 new Action(StartEdlCloudLoaderRefresh),
                 System.Windows.Threading.DispatcherPriority.Background);
@@ -5141,7 +4657,7 @@ namespace WpfApp1
                 ResizeMode = ResizeMode.NoResize,
                 ShowInTaskbar = false,
                 Background = System.Windows.Media.Brushes.White,
-                FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI")
+                FontFamily = WpfApp1.AppTypography.UiFont
             };
 
             var root = new System.Windows.Controls.Grid
@@ -5157,7 +4673,7 @@ namespace WpfApp1
             {
                 Text = "请确认本次槽位切换",
                 FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(38, 49, 66))
             });
             headingPanel.Children.Add(new TextBlock
@@ -5202,7 +4718,7 @@ namespace WpfApp1
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 Margin = new Thickness(0, 5, 0, 0),
                 FontSize = 16,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(51, 65, 85))
             });
             System.Windows.Controls.Grid.SetColumn(currentPanel, 0);
@@ -5237,7 +4753,7 @@ namespace WpfApp1
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 Margin = new Thickness(0, 5, 0, 0),
                 FontSize = 16,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(124, 58, 237))
             });
             System.Windows.Controls.Grid.SetColumn(targetPanel, 2);
@@ -5323,7 +4839,7 @@ namespace WpfApp1
                 ResizeMode = ResizeMode.NoResize,
                 ShowInTaskbar = false,
                 Background = System.Windows.Media.Brushes.White,
-                FontFamily = new System.Windows.Media.FontFamily("Microsoft YaHei UI")
+                FontFamily = WpfApp1.AppTypography.UiFont
             };
 
             var root = new System.Windows.Controls.StackPanel
@@ -5334,7 +4850,7 @@ namespace WpfApp1
             {
                 Text = succeeded ? "槽位切换成功" : "槽位切换未完成",
                 FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(38, 49, 66))
             });
 
@@ -5345,7 +4861,7 @@ namespace WpfApp1
                 {
                     HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                     FontSize = 16,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 };
                 slotTransition.Inlines.Add(new System.Windows.Documents.Run(currentSlotText)
                 {
@@ -6499,28 +6015,8 @@ namespace WpfApp1
                     }
                 }
                 
-                // 额外尝试使用wmic命令终止进程
-                try
-                {
-                    ProcessStartInfo wmicInfo = new ProcessStartInfo
-                    {
-                        FileName = "wmic",
-                        Arguments = "process where \"name like '%scrcpy%'\" delete",
-                        UseShellExecute = false,
-                        CreateNoWindow = true,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true
-                    };
-                    
-                    using (Process? wmicProcess = Process.Start(wmicInfo))
-                    {
-                        wmicProcess?.WaitForExit(5000);
-                    }
-                }
-                catch
-                {
-                }
-                
+                // 不再尝试 wmic 兜底：Windows 11 24H2 起系统已移除 wmic，上面三条 taskkill
+                // （含 scrcpy* 通配）已覆盖 scrcpy 主进程与 server，避免每次停止投屏都白起一个失败进程。
                 AppendToLogTextBox($"[{DateTime.Now:HH:mm:ss}] scrcpy投屏已停止\n");
                 ShowMessage("投屏已停止");
             }
@@ -6964,9 +6460,9 @@ namespace WpfApp1
                     return;
                 }
 
-                string platform = ((ComboBoxItem)OcdtSizeComboBox.SelectedItem).Content.ToString();
+                string platform = GetRawLocalizedContent((ComboBoxItem)OcdtSizeComboBox.SelectedItem) ?? "";
                 string size = platform == "联发科" ? "8mb" : "128kb";
-                string variant = ((ComboBoxItem)OcdtVariantComboBox.SelectedItem).Content.ToString();
+                string variant = GetRawLocalizedContent((ComboBoxItem)OcdtVariantComboBox.SelectedItem) ?? "";
 
                 // 弹出文件夹选择对话框让用户选择保存的目录
                 using (var folderDialog = new System.Windows.Forms.FolderBrowserDialog())
@@ -7572,7 +7068,7 @@ namespace WpfApp1
                     status = "未连接";
                     connectionType = "--";
                     
-                    string windowsVersion = await GetWindowsVersionAsync();
+                    string windowsVersion = WindowsVersionInfo.DisplayName;
                     if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
                     if (HasDeviceInfoChanged(status, connectionType, "--", "--", "--", "--", "--", "--", "--", "--", "--", "--", windowsVersion))
                     {
@@ -7613,7 +7109,7 @@ namespace WpfApp1
                         DeviceSerials.Clear();
                     });
                     
-                    string windowsVersion = await GetWindowsVersionAsync();
+                    string windowsVersion = WindowsVersionInfo.DisplayName;
                     if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
                     if (HasDeviceInfoChanged(status, connectionType, "--", "--", "--", "--", "--", "--", "--", "--", "--", "--", windowsVersion))
                     {
@@ -7665,7 +7161,7 @@ namespace WpfApp1
                     if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
 
                     // 保存当前选中的设备序列号
-                    string currentSelectedSerial = MultiDeviceComboBox.SelectedItem as string;
+                    string currentSelectedSerial = MultiDeviceComboBox.SelectedItem as string ?? string.Empty;
                     
                     DeviceSerials.Clear();
                     foreach (var serial in allDeviceSerials)
@@ -7714,36 +7210,53 @@ namespace WpfApp1
                         }
                     }
                     
-                    // 并行获取设备信息（使用-s参数指定设备）
-                    var deviceModelTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.product.model");
-                    var deviceCodeTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.product.device");
-                    var androidVersionTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.build.version.release");
-                    var unlockStatusTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.boot.unlocked");
-                    var flashLockedTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.boot.flash.locked");
-                    var slotSuffixTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.boot.slot_suffix");
-                    var selinuxStatusTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell getenforce");
-                    var kernelVersionTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell uname -r");
-                    var cpuInfoTask = GetCommandOutput(adbPath, $"-s {deviceSerial} shell cat /proc/cpuinfo");
-                    
-                    // 等待所有任务完成
-                    var deviceInfoResults = await Task.WhenAll(
-                        deviceModelTask, deviceCodeTask, androidVersionTask, 
-                        unlockStatusTask, slotSuffixTask, selinuxStatusTask, kernelVersionTask, flashLockedTask, cpuInfoTask
-                    );
+                    // 合并探测：一次 adb shell 取回全部 getprop 与 boot_id，替代原先 9 个并发 adb 进程。
+                    // 解析失败（老设备 shell 不支持组合命令等）时回退到逐个 getprop，行为与旧版一致。
+                    AdbProbeParser.PropProbeResult propProbe = await GetDevicePropProbeAsync(adbPath, deviceSerial);
                     if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
-                    
-                    string deviceModel = deviceInfoResults[0];
-                    string deviceCode = deviceInfoResults[1];
-                    string androidVersion = deviceInfoResults[2];
-                    string unlockStatus = deviceInfoResults[3];
-                    string slotSuffix = deviceInfoResults[4];
-                    string selinuxStatus = deviceInfoResults[5];
-                    string kernelVersion = deviceInfoResults[6];
-                    string flashLocked = deviceInfoResults[7];
-                    string cpuInfo = deviceInfoResults[8];
 
-                    string procVersion = await GetCommandOutput(adbPath, $"-s {deviceSerial} shell cat /proc/version");
+                    string deviceModel;
+                    string deviceCode;
+                    string androidVersion;
+                    string unlockStatus;
+                    string flashLocked;
+                    string slotSuffix;
+                    if (propProbe.IsValid)
+                    {
+                        deviceModel = propProbe.Get("ro.product.model");
+                        deviceCode = propProbe.Get("ro.product.device");
+                        androidVersion = propProbe.Get("ro.build.version.release");
+                        unlockStatus = propProbe.Get("ro.boot.unlocked");
+                        flashLocked = propProbe.Get("ro.boot.flash.locked");
+                        slotSuffix = propProbe.Get("ro.boot.slot_suffix");
+                    }
+                    else
+                    {
+                        var fallbackResults = await Task.WhenAll(
+                            GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.product.model"),
+                            GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.product.device"),
+                            GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.build.version.release"),
+                            GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.boot.unlocked"),
+                            GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.boot.flash.locked"),
+                            GetCommandOutput(adbPath, $"-s {deviceSerial} shell getprop ro.boot.slot_suffix"));
+                        if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
+                        deviceModel = fallbackResults[0];
+                        deviceCode = fallbackResults[1];
+                        androidVersion = fallbackResults[2];
+                        unlockStatus = fallbackResults[3];
+                        flashLocked = fallbackResults[4];
+                        slotSuffix = fallbackResults[5];
+                    }
+
+                    // SELinux / 内核 / /proc/version / cpuinfo 按“设备 + 开机批次”缓存：换机或重启后才重查
+                    AdbProbeParser.StaticInfoResult staticInfo = await GetStaticDeviceInfoAsync(
+                        adbPath, deviceSerial, propProbe.BootId);
                     if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
+
+                    string selinuxStatus = staticInfo.SelinuxStatus;
+                    string kernelVersion = staticInfo.KernelRelease;
+                    string cpuInfo = staticInfo.CpuInfo;
+                    string procVersion = staticInfo.ProcVersion;
 
                     string buildDate = ExtractBuildDateFromProcVersion(procVersion).Trim();
                     if (string.IsNullOrEmpty(buildDate)) buildDate = "--";
@@ -7837,7 +7350,7 @@ namespace WpfApp1
                     string trimmedAndroidVersion = androidVersion.Trim();
                     string trimmedKernelVersion = kernelVersion.Trim();
                     
-                    string windowsVersion = await GetWindowsVersionAsync();
+                    string windowsVersion = WindowsVersionInfo.DisplayName;
                     if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
                     if (HasDeviceInfoChanged(status, connectionType, deviceSerial, trimmedModel, trimmedCode, trimmedAndroidVersion, unlockText, slotText, selinuxText, trimmedKernelVersion, cpuManufacturer, cpuCodeName, windowsVersion))
                     {
@@ -7923,7 +7436,7 @@ namespace WpfApp1
                     status = "已连接";
                     connectionType = "Fastboot";
                     
-                    string windowsVersion = await GetWindowsVersionAsync();
+                    string windowsVersion = WindowsVersionInfo.DisplayName;
                     if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
                     if (HasDeviceInfoChanged(status, connectionType, deviceSerial, productName, productName, "--", unlockText, slotText, "--", "--", "--", "--", windowsVersion))
                     {
@@ -7958,7 +7471,7 @@ namespace WpfApp1
                 status = $"检测失败: {ex.Message}";
                 connectionType = "错误";
                 
-                string windowsVersion = await GetWindowsVersionAsync();
+                string windowsVersion = WindowsVersionInfo.DisplayName;
                 if (!IsDeviceDetectionCycleCurrent(detectionVersion)) return;
                 if (HasDeviceInfoChanged(status, connectionType, "--", "--", "--", "--", "--", "--", "--", "--", "--", "--", windowsVersion))
                 {
@@ -8313,7 +7826,12 @@ namespace WpfApp1
                         UseShellExecute = false,
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
-                        CreateNoWindow = true
+                        CreateNoWindow = true,
+                        // adb / fastboot 的输出统一为 UTF-8。
+                        // 不显式指定时 .NET 会按系统 OEM 代码页（中文 Windows 为 GBK/936）解码，
+                        // 导致设备返回的中文属性值（如 ro.build.version.incremental）显示为乱码。
+                        StandardOutputEncoding = new UTF8Encoding(false),
+                        StandardErrorEncoding = new UTF8Encoding(false)
                     }
                 };
                 process.Start();
@@ -8353,44 +7871,54 @@ namespace WpfApp1
             }
         }
 
+        // 已解析到的工具路径（只缓存成功结果，运行中补装 platform-tools 后仍能重新发现）
+        private readonly ConcurrentDictionary<string, string> _resolvedToolPaths = new(StringComparer.OrdinalIgnoreCase);
+
         private string GetToolPath(string toolName)
         {
-            // 可能的路径列表，按优先级排序
-            var possiblePaths = new List<string>
+            if (string.IsNullOrWhiteSpace(toolName))
             {
-                // 1. 应用程序同目录下的platform-tools（最高优先级）
-                Path.Combine(Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? "", "platform-tools", toolName),
-                
-                // 2. 应用程序目录下的platform-tools
-                Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "platform-tools", toolName),
-                
-                // 3. 应用程序上级目录的platform-tools
-                Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)?.FullName ?? "", "platform-tools", toolName),
-                
-                // 4. 解决方案根目录的platform-tools
-                Path.Combine(Directory.GetParent(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory)?.FullName ?? "")?.FullName ?? "", "platform-tools", toolName),
-                
-                // 5. 系统PATH中的工具
-                toolName,
-                
-                // 6. Android SDK默认路径
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Android", "Sdk", "platform-tools", toolName),
-                
-                // 7. 用户目录下的Android SDK
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "Local", "Android", "Sdk", "platform-tools", toolName)
-            };
+                return toolName;
+            }
 
-            // 检查每个可能的路径
-            foreach (var path in possiblePaths)
+            if (_resolvedToolPaths.TryGetValue(toolName, out string? cached) && File.Exists(cached))
             {
-                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                return cached;
+            }
+
+            string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            string? parentDirectory = Directory.GetParent(appDirectory)?.FullName;
+            string? solutionDirectory = parentDirectory == null ? null : Directory.GetParent(parentDirectory)?.FullName;
+            string assemblyDirectory = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location) ?? appDirectory;
+
+            // 按优先级：程序同目录 → 应用目录 → 上级目录 → 解决方案根目录 → 系统 PATH → Android SDK 默认位置
+            var toolDirectories = new List<string>();
+            foreach (string? root in new[] { assemblyDirectory, appDirectory, parentDirectory, solutionDirectory })
+            {
+                if (!string.IsNullOrWhiteSpace(root))
                 {
-                    return path;
+                    toolDirectories.Add(Path.Combine(root, "platform-tools"));
                 }
             }
 
-            // 如果都找不到，返回工具名（让系统在PATH中查找）
-            return toolName;
+            toolDirectories.Add(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Android", "Sdk", "platform-tools"));
+            toolDirectories.Add(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                "AppData", "Local", "Android", "Sdk", "platform-tools"));
+
+            // ExecutableLocator 会真正遍历 PATH 的各个目录；原实现把裸工具名交给 File.Exists，
+            // 只会在当前工作目录里找，PATH 中安装的 adb / fastboot 永远发现不了。
+            string resolved = ExecutableLocator.ResolveToolPath(
+                toolName, toolDirectories, Environment.GetEnvironmentVariable("PATH") ?? string.Empty);
+            if (!string.Equals(resolved, toolName, StringComparison.Ordinal) && File.Exists(resolved))
+            {
+                _resolvedToolPaths[toolName] = resolved;
+            }
+
+            // 未找到时保持原约定：返回工具名，交给调用方或系统 PATH 兜底
+            return resolved;
         }
 
         // 根据 dumpsys battery 输出更新电池控件
@@ -9596,13 +9124,13 @@ namespace WpfApp1
             {
                 // 获取ComboBox中选择的命令
                 if (UnlockBLComboBox.SelectedItem is not ComboBoxItem selectedItem ||
-                    string.IsNullOrWhiteSpace(selectedItem.Content?.ToString()))
+                    string.IsNullOrWhiteSpace(GetRawLocalizedContent(selectedItem)))
                 {
                     LogSimpleStatus("请先选择要执行的命令...");
                     return;
                 }
 
-                string selectedCommand = selectedItem.Content.ToString()!;
+                string selectedCommand = GetRawLocalizedContent(selectedItem)!;
                  
                 // 先检测设备连接
                 string fastbootPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "platform-tools", "fastboot.exe");
@@ -9698,7 +9226,7 @@ namespace WpfApp1
                 string selectedPartition = "boot";
                 if (PartitionComboBox.SelectedItem is ComboBoxItem selectedItem)
                 {
-                    selectedPartition = selectedItem.Content?.ToString() ?? "boot";
+                    selectedPartition = GetRawLocalizedContent(selectedItem) ?? "boot";
                 }
 
                 var imageInfo = new FileInfo(bootFilePath);
@@ -10419,7 +9947,7 @@ namespace WpfApp1
                 paragraph.Inlines.Add(new Run(message)
                 {
                     Foreground = messageBrush,
-                    FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal
+                    FontWeight = bold ? WpfApp1.AppFontWeights.SemiBold : WpfApp1.AppFontWeights.Normal
                 });
                 FlashLogTextBox.Document.Blocks.Add(paragraph);
                 FlashLogTextBox.ScrollToEnd();
@@ -10505,7 +10033,7 @@ namespace WpfApp1
                 _flashCountdownRun = new Run(message)
                 {
                     Foreground = FlashLogWaitingBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 };
                 paragraph.Inlines.Add(_flashCountdownRun);
                 FlashLogTextBox.Document.Blocks.Add(paragraph);
@@ -10539,7 +10067,7 @@ namespace WpfApp1
                 _flashNativeProgressRun = new Run(message)
                 {
                     Foreground = FlashLogInfoBrush,
-                    FontWeight = FontWeights.SemiBold
+                    FontWeight = WpfApp1.AppFontWeights.SemiBold
                 };
                 paragraph.Inlines.Add(_flashNativeProgressTimeRun);
                 paragraph.Inlines.Add(_flashNativeProgressRun);
@@ -11966,7 +11494,7 @@ namespace WpfApp1
             {
                 Text = "请选择本次刷写方式",
                 FontSize = 17,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(38, 49, 66)),
                 Margin = new Thickness(0, 0, 0, 5)
             });
@@ -11984,7 +11512,7 @@ namespace WpfApp1
                 IsChecked = true,
                 Content = "传统模式",
                 FontSize = 14,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(51, 65, 85))
             };
             var traditionalCard = CreateXiaomiFlashModeCard(
@@ -11999,7 +11527,7 @@ namespace WpfApp1
                 IsEnabled = slotAModeAvailable,
                 Content = "Slot_A 模式",
                 FontSize = 14,
-                FontWeight = FontWeights.SemiBold,
+                FontWeight = WpfApp1.AppFontWeights.SemiBold,
                 Foreground = new SolidColorBrush(MediaColor.FromRgb(124, 58, 237)),
                 ToolTip = slotAModeReason
             };
@@ -12724,76 +12252,14 @@ namespace WpfApp1
         
         private string GetFastbootPath()
         {
-            try
-            {
-                string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
-                // 优先使用flash文件夹中的fastboot.exe
-                string fastbootPath = Path.Combine(appDirectory, "platform-tools", "fastboot.exe");
-                
-                if (File.Exists(fastbootPath))
-                {
-                    return fastbootPath;
-                }
-                
-                // 尝试其他可能的路径
-                string[] possiblePaths = {
-                    Path.Combine(appDirectory, "platform-tools", "fastboot.exe"),
-                    Path.Combine(appDirectory, "fastboot.exe"),
-                    "fastboot.exe" // 系统PATH中的fastboot
-                };
-                
-                foreach (string path in possiblePaths)
-                {
-                    if (File.Exists(path))
-                    {
-                        return path;
-                    }
-                }
-                
-                return "fastboot"; // 假设在系统PATH中
-            }
-            catch
-            {
-                return "fastboot";
-            }
+            // 统一走 GetToolPath：原先这里另写了一套查找逻辑，且同样不会真正遍历 PATH。
+            return GetToolPath("fastboot.exe");
         }
         
         private string GetAdbPath()
         {
-            try
-            {
-                string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
-                string adbPath = Path.Combine(appDirectory, "platform-tools", "adb.exe");
-                
-                if (File.Exists(adbPath))
-                {
-                    return adbPath;
-                }
-                
-                // 尝试其他可能的路径
-                string[] possiblePaths = {
-                    Path.Combine(appDirectory, "adb.exe"),
-                    Path.Combine(appDirectory, "tools", "adb.exe"),
-                    "adb.exe" // 系统PATH中的adb
-                };
-                
-                foreach (string path in possiblePaths)
-                {
-                    if (File.Exists(path))
-                    {
-                        return path;
-                    }
-                }
-                
-                // 如果都找不到，仍然使用程序目录中的adb.exe路径
-                return Path.Combine(appDirectory, "platform-tools", "adb.exe");
-            }
-            catch
-            {
-                // 异常情况下也返回程序目录中的adb.exe路径
-                string appDirectory = AppDomain.CurrentDomain.BaseDirectory;
-                return Path.Combine(appDirectory, "platform-tools", "adb.exe");
-            }
+            // 统一走 GetToolPath：原先这里另写了一套查找逻辑，且同样不会真正遍历 PATH。
+            return GetToolPath("adb.exe");
         }
         
         private List<PartitionInfo> ParseAdbPartitionInfo(string adbOutput)
@@ -14097,67 +13563,6 @@ public partial class MainWindow : Window
         };
         
         return cpuMapping.TryGetValue(cpuCode, out string cpuName) ? cpuName : "未知";
-    }
-    
-    private async Task<string> GetWindowsVersionAsync()
-    {
-        try
-        {
-            string wmicPath = "wmic";
-            var processStartInfo = new ProcessStartInfo
-            {
-                FileName = wmicPath,
-                Arguments = "os get Caption,OSArchitecture,Version /format:csv",
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                StandardOutputEncoding = System.Text.Encoding.UTF8
-            };
-            
-            using (var process = new Process { StartInfo = processStartInfo })
-            {
-                process.Start();
-                string output = await process.StandardOutput.ReadToEndAsync();
-                await process.WaitForExitAsync();
-                
-                if (process.ExitCode == 0 && !string.IsNullOrEmpty(output))
-                {
-                    var lines = output.Split('\n', StringSplitOptions.RemoveEmptyEntries);
-                    foreach (var line in lines)
-                    {
-                        if (line.Contains("Microsoft Windows") && line.Contains(","))
-                        {
-                            var parts = line.Split(',');
-                            if (parts.Length >= 4)
-                            {
-                                string caption = parts[1]?.Trim();
-                                string architecture = parts[2]?.Trim();
-                                string version = parts[3]?.Trim();
-                                
-                                if (!string.IsNullOrEmpty(caption))
-                                {
-                                    // 提取Windows版本号，去掉中文后缀（专业版、旗舰版等）
-                                    var match = System.Text.RegularExpressions.Regex.Match(caption, @"Windows\s+(\d+(?:\.\d+)?)");
-                                    if (match.Success)
-                                    {
-                                        return $"Windows {match.Groups[1].Value}";
-                                    }
-                                    // 如果无法匹配到版本号，返回原始caption
-                                    return caption;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"获取Windows版本失败: {ex.Message}");
-        }
-        
-        return "--";
     }
     
     // 传入文件到手机按钮点击事件
@@ -17816,12 +17221,7 @@ public partial class MainWindow : Window
             }
 
             // 检测是否勾选“排除敏感文件”
-            bool excludeSensitive = false;
-            var genBtn = this.FindName("GenerateFlashScriptButton") as System.Windows.Controls.Button;
-            var parentGrid = genBtn?.Parent as System.Windows.Controls.Grid;
-            var sensitiveCb = parentGrid?.Children.OfType<System.Windows.Controls.CheckBox>()
-                .FirstOrDefault(cb => (cb.Content?.ToString() ?? string.Empty) == "排除敏感文件");
-            if (sensitiveCb?.IsChecked == true) excludeSensitive = true;
+            bool excludeSensitive = ExcludeSensitiveFlashScriptCheckBox.IsChecked == true;
 
             if (excludeSensitive)
             {
@@ -18004,9 +17404,8 @@ public partial class MainWindow : Window
                 }
             }
 
-            var grid = (sender as System.Windows.Controls.Button)?.Parent as System.Windows.Controls.Grid;
-            bool needWipe = grid?.Children.OfType<System.Windows.Controls.CheckBox>().FirstOrDefault(cb => (cb.Content?.ToString() ?? string.Empty) == "清除数据")?.IsChecked == true;
-            bool needReboot = grid?.Children.OfType<System.Windows.Controls.CheckBox>().FirstOrDefault(cb => (cb.Content?.ToString() ?? string.Empty) == "自动重启")?.IsChecked == true;
+            bool needWipe = ConvertFlashWipeCheckBox.IsChecked == true;
+            bool needReboot = ConvertFlashRebootCheckBox.IsChecked == true;
 
             if (needWipe)
             {
@@ -19958,7 +19357,7 @@ public partial class MainWindow : Window
                     paragraph.Inlines.Add(new Run(text)
                     {
                         Foreground = GetFastbootMessageBrush(color),
-                        FontWeight = emphasized ? FontWeights.SemiBold : FontWeights.Normal
+                        FontWeight = emphasized ? WpfApp1.AppFontWeights.SemiBold : WpfApp1.AppFontWeights.Normal
                     });
                 }
 
@@ -19985,7 +19384,7 @@ public partial class MainWindow : Window
                     line.Inlines.Add(new Run(label)
                     {
                         Foreground = labelBrush,
-                        FontWeight = FontWeights.SemiBold
+                        FontWeight = WpfApp1.AppFontWeights.SemiBold
                     });
                     line.Inlines.Add(new Run(string.IsNullOrWhiteSpace(value) ? "--" : value)
                     {
@@ -20031,7 +19430,7 @@ public partial class MainWindow : Window
                     paragraph.Inlines.Add(new Run("[Fastboot] ")
                     {
                         Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(220, 38, 38)),
-                        FontWeight = FontWeights.SemiBold
+                        FontWeight = WpfApp1.AppFontWeights.SemiBold
                     });
                     paragraph.Inlines.Add(new Run(errorLine)
                     {
@@ -20132,7 +19531,7 @@ public partial class MainWindow : Window
             paragraph.Inlines.Add(new Run($"[{operation}] ")
             {
                 Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(124, 58, 237)),
-                FontWeight = FontWeights.SemiBold
+                FontWeight = WpfApp1.AppFontWeights.SemiBold
             });
             paragraph.Inlines.Add(new Run(title) { Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(51, 65, 85)) });
             paragraph.Inlines.Add(new Run(" ...")
@@ -20199,7 +19598,7 @@ public partial class MainWindow : Window
             paragraph.Inlines.Add(new Run($"[{operation}] ")
             {
                 Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(124, 58, 237)),
-                FontWeight = FontWeights.SemiBold
+                FontWeight = WpfApp1.AppFontWeights.SemiBold
             });
             paragraph.Inlines.Add(new Run(title) { Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(51, 65, 85)) });
             paragraph.Inlines.Add(new Run(success ? " ...OK" : " ...Error")
@@ -20207,7 +19606,7 @@ public partial class MainWindow : Window
                 Foreground = new SolidColorBrush(success
                     ? System.Windows.Media.Color.FromRgb(22, 163, 74)
                     : System.Windows.Media.Color.FromRgb(220, 38, 38)),
-                FontWeight = FontWeights.Bold
+                FontWeight = WpfApp1.AppFontWeights.Bold
             });
         }
 
@@ -20403,7 +19802,7 @@ public partial class MainWindow : Window
             var selectedItem = comboBox.SelectedItem as ComboBoxItem;
             if (selectedItem == null) return;
 
-            string selectedCommand = selectedItem.Content?.ToString() ?? "";
+            string selectedCommand = GetRawLocalizedContent(selectedItem) ?? "";
 
             // 如果选择的是默认项，不执行任何操作
             if (selectedCommand == "更多重启指令↓")
@@ -20576,7 +19975,7 @@ public partial class MainWindow : Window
                         paragraph.Inlines.Add(new System.Windows.Documents.Run("OK")
                         {
                             Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(35, 155, 109)),
-                            FontWeight = FontWeights.SemiBold
+                            FontWeight = WpfApp1.AppFontWeights.SemiBold
                         });
                     }
                     else if (separator > 0 && separator < 24)
@@ -20584,7 +19983,7 @@ public partial class MainWindow : Window
                         paragraph.Inlines.Add(new System.Windows.Documents.Run(message[..(separator + 1)] + " ")
                         {
                             Foreground = messageBrush,
-                            FontWeight = FontWeights.SemiBold
+                            FontWeight = WpfApp1.AppFontWeights.SemiBold
                         });
                         paragraph.Inlines.Add(new System.Windows.Documents.Run(message[(separator + 1)..].TrimStart())
                         {
@@ -20596,7 +19995,7 @@ public partial class MainWindow : Window
                         paragraph.Inlines.Add(new System.Windows.Documents.Run(message)
                         {
                             Foreground = messageBrush,
-                            FontWeight = normalized == "red" ? FontWeights.SemiBold : FontWeights.Normal
+                            FontWeight = normalized == "red" ? WpfApp1.AppFontWeights.SemiBold : WpfApp1.AppFontWeights.Normal
                         });
                     }
 
@@ -20675,7 +20074,7 @@ public partial class MainWindow : Window
             paragraph.Inlines.Add(new System.Windows.Documents.Run(title)
             {
                 Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(71, 85, 105)),
-                FontWeight = FontWeights.SemiBold
+                FontWeight = WpfApp1.AppFontWeights.SemiBold
             });
             if (!string.IsNullOrWhiteSpace(detail))
             {
@@ -21688,7 +21087,7 @@ public partial class MainWindow : Window
                 if (foreground != null)
                 {
                     run.Foreground = foreground;
-                    run.FontWeight = FontWeights.Bold;
+                    run.FontWeight = WpfApp1.AppFontWeights.Bold;
                 }
                 para.Inlines.Add(run);
                 SuperPackLogRichTextBox.ScrollToEnd();

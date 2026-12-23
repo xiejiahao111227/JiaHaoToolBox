@@ -386,3 +386,17 @@ FodyWeavers.xsd
 setup/files.wxs
 tools/shots/
 *.log
+
+# ── 嘉豪工具箱特有的忽略项 ─────────────────────────────────────────────
+# MiSans 字体原件：许可协议禁止单独再分发字体软件，仓库只保留许可文本，
+# 字体由 tools/get-misans-fonts.ps1 从官方地址获取（安装包内的字体是程序集内嵌资源）。
+JiaHaoToolBox/Fonts/*.otf
+
+# 预览页生成产物（约 34.5 MB，内嵌字体）：模板与生成脚本入库，产物不入库
+preview/misans-preview.html
+preview/screenshots/
+
+# 打包中间产物
+setup/files.wxs
+out/
+publish/

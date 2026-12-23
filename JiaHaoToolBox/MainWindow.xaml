@@ -1,4 +1,4 @@
-﻿<Window
+<Window
 	x:Class="WpfApp1.MainWindow" 
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
 	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
@@ -18,7 +18,9 @@
 	TextOptions.TextFormattingMode="Display"
 	TextOptions.TextRenderingMode="ClearType"
 	RenderOptions.BitmapScalingMode="HighQuality"
-	mc:Ignorable="d">
+	mc:Ignorable="d"
+	FontFamily="{StaticResource AppFontFamily}"
+	FontWeight="330">
     <FrameworkElement.Resources>
         <ResourceDictionary>
             <!-- 侧边栏改为常驻展开后共 22 行，收紧行高才能在一屏内显示全部模块 -->
@@ -69,9 +71,9 @@
                    BasedOn="{StaticResource {x:Type Button}}">
                 <Setter Property="Height" Value="32"/>
                 <Setter Property="Padding" Value="10,0"/>
-                <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                 <Setter Property="FontSize" Value="12"/>
-                <Setter Property="FontWeight" Value="Medium"/>
+                <Setter Property="FontWeight" Value="380"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                 <Setter Property="Template">
@@ -226,7 +228,7 @@
                 <Setter Property="hc:BorderElement.CornerRadius" Value="{DynamicResource GlassRadius16}"/>
                 <Setter Property="Effect" Value="{DynamicResource GlassShadow}"/>
                 <Setter Property="FontSize" Value="16"/>
-                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="FontWeight" Value="630"/>
                 <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                 <Setter Property="Template">
                     <Setter.Value>
@@ -428,9 +430,9 @@
 						HorizontalAlignment="Left"
 						VerticalAlignment="Top"
 						Foreground="{DynamicResource GlassTextPrimary}"
-						FontWeight="Bold"
+						FontWeight="630"
 						FontSize="18"
-                        Height="22" Margin="10,6,0,0" FontFamily="Segoe UI Variable Display">
+                        Height="22" Margin="10,6,0,0" FontFamily="{StaticResource AppFontFamily}">
                         <Run Text="嘉豪工具箱"/>
                         </TextBlock>
                         <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}"
@@ -439,7 +441,7 @@
                             Foreground="{DynamicResource GlassTextPrimary}"
                             BorderThickness="0"
                             FontSize="18"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Cursor="Hand"
                             Click="CloseButton_Click" Margin="201,2,10,2" Grid.Column="1">
                             <Button.Content>
@@ -481,7 +483,7 @@
                             Foreground="{DynamicResource GlassTextPrimary}"
                             BorderThickness="0"
                             FontSize="16"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Cursor="Hand"
                             Click="MinimizeButton_Click" Margin="177,2,34,2" Grid.Column="1">
                             <Button.Content>
@@ -544,7 +546,7 @@
                                          Foreground="{DynamicResource GlassTextPrimary}"
                                          ItemContainerStyle="{StaticResource NavTopItemStyle}"
                                          Margin="0,4,0,4"
-                                         FontFamily="Microsoft YaHei UI"
+                                         FontFamily="{StaticResource AppFontFamily}"
                                          FontSize="13"
                                          SelectionChanged="SideMenu_SelectionChanged"
                                          Cursor="">
@@ -749,7 +751,7 @@
                                 </Style>
                                 <Style x:Key="HomePanelTitleStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="16"/>
-                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="FontWeight" Value="630"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Style>
                                 <Style x:Key="HomePanelSubtitleStyle" TargetType="TextBlock">
@@ -766,7 +768,7 @@
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
                                     <Setter Property="BorderThickness" Value="1"/>
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Cursor" Value="Hand"/>
                                     <Setter Property="Template">
                                         <Setter.Value>
@@ -921,47 +923,47 @@
                                                         <RowDefinition Height="Auto" />
                                                         <RowDefinition Height="Auto" />
                                                     </Grid.RowDefinitions>
-                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="设备状态:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="DeviceStatusText" Grid.Row="0" Grid.Column="1" Text="检测中..." VerticalAlignment="Center" Foreground="#FF4CAF50" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="A/B分区:" FontWeight="Bold" VerticalAlignment="Center" Margin="12,5,10,5" />
-                                                    <TextBlock x:Name="ABPartitionText" Grid.Row="0" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="#FF8BC34A" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="设备状态:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="DeviceStatusText" Grid.Row="0" Grid.Column="1" Text="检测中..." VerticalAlignment="Center" Foreground="#FF4CAF50" FontWeight="630" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="0" Grid.Column="2" Text="A/B分区:" FontWeight="630" VerticalAlignment="Center" Margin="12,5,10,5" />
+                                                    <TextBlock x:Name="ABPartitionText" Grid.Row="0" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="#FF8BC34A" FontWeight="630" TextTrimming="CharacterEllipsis" />
 
-                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="连接类型:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="ConnectionTypeText" Grid.Row="1" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="CPU厂家:" FontWeight="Bold" VerticalAlignment="Center" Margin="12,5,10,5" />
-                                                    <TextBlock x:Name="CpuManufacturerText" Grid.Row="1" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="连接类型:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="ConnectionTypeText" Grid.Row="1" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="630" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="1" Grid.Column="2" Text="CPU厂家:" FontWeight="630" VerticalAlignment="Center" Margin="12,5,10,5" />
+                                                    <TextBlock x:Name="CpuManufacturerText" Grid.Row="1" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="630" TextTrimming="CharacterEllipsis" />
 
-                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="设备序列号:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="DeviceSerialText" Grid.Row="2" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FFFF5722" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="CPU代号:" FontWeight="Bold" VerticalAlignment="Center" Margin="12,5,10,5" />
-                                                    <TextBlock x:Name="CpuCodeNameText" Grid.Row="2" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="设备序列号:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="DeviceSerialText" Grid.Row="2" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FFFF5722" FontWeight="630" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="2" Grid.Column="2" Text="CPU代号:" FontWeight="630" VerticalAlignment="Center" Margin="12,5,10,5" />
+                                                    <TextBlock x:Name="CpuCodeNameText" Grid.Row="2" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="630" TextTrimming="CharacterEllipsis" />
 
-                                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="设备名称:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="DeviceModelText" Grid.Row="3" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="CPU名称:" FontWeight="Bold" VerticalAlignment="Center" Margin="12,5,10,5" />
-                                                    <TextBlock x:Name="CpuNameText" Grid.Row="3" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="#FFF92D18" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="设备名称:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="DeviceModelText" Grid.Row="3" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="630" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="3" Grid.Column="2" Text="CPU名称:" FontWeight="630" VerticalAlignment="Center" Margin="12,5,10,5" />
+                                                    <TextBlock x:Name="CpuNameText" Grid.Row="3" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="#FFF92D18" FontWeight="630" TextTrimming="CharacterEllipsis" />
 
-                                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="设备代号:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="DeviceCodeText" Grid.Row="4" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FFFF9800" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Row="4" Grid.Column="2" Text="操作系统:" FontWeight="Bold" VerticalAlignment="Center" Margin="12,5,10,5" />
-                                                    <TextBlock x:Name="WindowsVersionText" Grid.Row="4" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="#FF009688" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="设备代号:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="DeviceCodeText" Grid.Row="4" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FFFF9800" FontWeight="630" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="4" Grid.Column="2" Text="操作系统:" FontWeight="630" VerticalAlignment="Center" Margin="12,5,10,5" />
+                                                    <TextBlock x:Name="WindowsVersionText" Grid.Row="4" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="#FF009688" FontWeight="630" TextTrimming="CharacterEllipsis" />
 
-                                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="安卓版本:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="AndroidVersionText" Grid.Row="5" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FF00BCD4" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Row="5" Grid.Column="2" Text="SELinux:" FontWeight="Bold" VerticalAlignment="Center" Margin="12,5,10,5" />
-                                                    <TextBlock x:Name="SelinuxStatusText" Grid.Row="5" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="安卓版本:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="AndroidVersionText" Grid.Row="5" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FF00BCD4" FontWeight="630" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="5" Grid.Column="2" Text="SELinux:" FontWeight="630" VerticalAlignment="Center" Margin="12,5,10,5" />
+                                                    <TextBlock x:Name="SelinuxStatusText" Grid.Row="5" Grid.Column="3" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="630" TextTrimming="CharacterEllipsis" />
 
-                                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="解锁状态:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="UnlockStatusText" Grid.Row="6" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FFE91E63" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="解锁状态:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="UnlockStatusText" Grid.Row="6" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FFE91E63" FontWeight="630" TextTrimming="CharacterEllipsis" />
 
-                                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="版本信息:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="VersionInfoText" Grid.Row="7" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="Bold" TextTrimming="CharacterEllipsis" Grid.ColumnSpan="3" />
+                                                    <TextBlock Grid.Row="7" Grid.Column="0" Text="版本信息:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="VersionInfoText" Grid.Row="7" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="{DynamicResource GlassAccentText}" FontWeight="630" TextTrimming="CharacterEllipsis" Grid.ColumnSpan="3" />
 
-                                                    <TextBlock Grid.Row="8" Grid.Column="0" Text="内核版本:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="KernelVersionText" Grid.Row="8" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FF795548" FontWeight="Bold" TextTrimming="CharacterEllipsis" Grid.ColumnSpan="3" />
+                                                    <TextBlock Grid.Row="8" Grid.Column="0" Text="内核版本:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="KernelVersionText" Grid.Row="8" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FF795548" FontWeight="630" TextTrimming="CharacterEllipsis" Grid.ColumnSpan="3" />
 
-                                                    <TextBlock Grid.Row="9" Grid.Column="0" Text="构建日期:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,5,10,5" />
-                                                    <TextBlock x:Name="BuildDateText" Grid.Row="9" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FFF15D17" FontWeight="Bold" TextTrimming="CharacterEllipsis" Grid.ColumnSpan="3" />
+                                                    <TextBlock Grid.Row="9" Grid.Column="0" Text="构建日期:" FontWeight="630" VerticalAlignment="Center" Margin="0,5,10,5" />
+                                                    <TextBlock x:Name="BuildDateText" Grid.Row="9" Grid.Column="1" Text="--" VerticalAlignment="Center" Foreground="#FFF15D17" FontWeight="630" TextTrimming="CharacterEllipsis" Grid.ColumnSpan="3" />
                                                 </Grid>
                                             </StackPanel>
                                         </Border>
@@ -1007,11 +1009,11 @@
                                                                         </Ellipse.RenderTransform>
                                                                     </Ellipse>
                                                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                                        <TextBlock Text="{Binding StorageUsage, StringFormat={}{0:F1}%}" HorizontalAlignment="Center" FontSize="24" FontWeight="Bold" Foreground="#1E90FF"/>
+                                                                        <TextBlock Text="{Binding StorageUsage, StringFormat={}{0:F1}%}" HorizontalAlignment="Center" FontSize="24" FontWeight="630" Foreground="#1E90FF"/>
                                                                         <TextBlock Text="{Binding StorageText}" HorizontalAlignment="Center" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" Margin="0,5,0,0"/>
                                                                     </StackPanel>
                                                                 </Grid>
-                                                                <TextBlock Text="内部存储" HorizontalAlignment="Center" FontSize="18" FontWeight="SemiBold" Margin="0,14,0,0" Foreground="{DynamicResource GlassTextSecondary}"/>
+                                                                <TextBlock Text="内部存储" HorizontalAlignment="Center" FontSize="18" FontWeight="520" Margin="0,14,0,0" Foreground="{DynamicResource GlassTextSecondary}"/>
                                                             </StackPanel>
                                                             <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                                                                 <Grid Width="150" Height="150">
@@ -1022,11 +1024,11 @@
                                                                         </Ellipse.RenderTransform>
                                                                     </Ellipse>
                                                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                                        <TextBlock Text="{Binding MemoryUsage, StringFormat={}{0:F1}%}" HorizontalAlignment="Center" FontSize="24" FontWeight="Bold" Foreground="#1E90FF"/>
+                                                                        <TextBlock Text="{Binding MemoryUsage, StringFormat={}{0:F1}%}" HorizontalAlignment="Center" FontSize="24" FontWeight="630" Foreground="#1E90FF"/>
                                                                         <TextBlock Text="{Binding MemoryText}" HorizontalAlignment="Center" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" Margin="0,5,0,0"/>
                                                                     </StackPanel>
                                                                 </Grid>
-                                                                <TextBlock Text="运行内存" HorizontalAlignment="Center" FontSize="18" FontWeight="SemiBold" Margin="0,14,0,0" Foreground="{DynamicResource GlassTextSecondary}"/>
+                                                                <TextBlock Text="运行内存" HorizontalAlignment="Center" FontSize="18" FontWeight="520" Margin="0,14,0,0" Foreground="{DynamicResource GlassTextSecondary}"/>
                                                             </StackPanel>
                                                         </Grid>
                                                     </Viewbox>
@@ -1137,7 +1139,7 @@
                                                             <RowDefinition Height="Auto" />
                                                         </Grid.RowDefinitions>
 
-                                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="设备检测" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,4,0,4"/>
+                                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="设备检测" FontSize="14" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,4,0,4"/>
                                                         <ToggleButton hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="DeviceDetectionToggle"
                                                                       Grid.Row="0"
                                                                       Grid.Column="1"
@@ -1147,10 +1149,10 @@
                                                                       Margin="12,4,0,4"
                                                                       ToolTip="开启后持续检测 ADB 与 Fastboot 设备"/>
 
-                                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="工具自检" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,6,0,4"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="工具自检" FontSize="14" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,6,0,4"/>
                                                         <ToggleButton hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="ToolSelfCheckToggle" Grid.Row="1" Grid.Column="1" Style="{StaticResource HomeSwitchStyle}" Click="ToolSelfCheckToggle_Click" Checked="ToolSelfCheckToggle_Checked" Margin="12,6,0,4"/>
 
-                                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="多设备" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,6,0,4"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="多设备" FontSize="14" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,6,0,4"/>
                                                         <ToggleButton hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="MultiDeviceDetectionToggle" Grid.Row="2" Grid.Column="1" Style="{StaticResource HomeSwitchStyle}" IsChecked="True" Margin="12,6,0,4"/>
 
                                                         <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,8,0,0" VerticalAlignment="Center">
@@ -1168,11 +1170,11 @@
                                                 </Border>
 
                                                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                    <TextBlock Text="保存设备信息" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource GlassAccentText}" Cursor="Hand" PreviewMouseLeftButtonDown="SaveDeviceInfoText_PreviewMouseLeftButtonDown"/>
+                                                    <TextBlock Text="保存设备信息" FontSize="13" FontWeight="630" Foreground="{DynamicResource GlassAccentText}" Cursor="Hand" PreviewMouseLeftButtonDown="SaveDeviceInfoText_PreviewMouseLeftButtonDown"/>
                                                     <TextBlock Text="  |  " FontSize="13" Foreground="{DynamicResource GlassTextSecondary}"/>
                                                     <TextBlock x:Name="LinkGuideTextBlock"
                                                                FontSize="13"
-                                                               FontWeight="Bold"
+                                                               FontWeight="630"
                                                                Foreground="#FFFF3400"
                                                                Cursor="Hand"
                                                                ToolTip="打开上游项目原作者站教程（violettool.top）"
@@ -1192,7 +1194,7 @@
                                                     <TextBlock x:Name="ConnectionGuideTextBlock"
                                                                Text="连接指南"
                                                                FontSize="13"
-                                                               FontWeight="Bold"
+                                                               FontWeight="630"
                                                                Foreground="{DynamicResource GlassAccentText}"
                                                                Cursor="Hand"
                                                                ToolTip="打开上游项目原作者站的设备连接指南"
@@ -1212,7 +1214,7 @@
                                                     <TextBlock x:Name="Usb3PatchTextBlock"
                                                                Text="USB3.0补丁"
                                                                FontSize="13"
-                                                               FontWeight="Bold"
+                                                               FontWeight="630"
                                                                Foreground="{DynamicResource GlassAccentText}"
                                                                Cursor="Hand"
                                                                ToolTip="以管理员权限运行 USB 3.0 兼容性补丁"
@@ -1248,7 +1250,7 @@
                                 </Style>
                                 <Style x:Key="AutorootPanelTitleStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="16"/>
-                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="FontWeight" Value="630"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Style>
                                 <Style x:Key="AutorootPanelSubtitleStyle" TargetType="TextBlock">
@@ -1258,7 +1260,7 @@
                                 </Style>
                                 <Style x:Key="AutorootFieldLabelStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="VerticalAlignment" Value="Center"/>
                                 </Style>
@@ -1277,7 +1279,7 @@
                                     <Setter Property="Foreground" Value="White"/>
                                     <Setter Property="BorderThickness" Value="0"/>
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Cursor" Value="Hand"/>
                                     <Setter Property="Template">
                                         <Setter.Value>
@@ -1562,7 +1564,7 @@
                                                              Height="36"
                                                              Background="{DynamicResource GlassField}"
                                                              FontSize="12"
-                                                             FontWeight="Normal"
+                                                             FontWeight="330"
                                                              IsEnabled="{Binding IsChecked, ElementName=OfflinePatchModeRadioButton}"/>
                                                         <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="btnSelectMagisk"
                                                             Grid.Column="4"
@@ -1591,7 +1593,7 @@
                                                              Height="36"
                                                              Background="{DynamicResource GlassField}"
                                                              FontSize="12"
-                                                             FontWeight="Normal"
+                                                             FontWeight="330"
                                                              IsReadOnly="True"
                                                              IsEnabled="{Binding IsChecked, ElementName=OfflinePatchModeRadioButton}"
                                                              TextChanged="txtBootPath_TextChanged"/>
@@ -1706,12 +1708,12 @@
                                                         <Run Text="使用本功能将消耗服务器流量"/>
                                                         <Run Text="≈10MB/次"
                                                              Foreground="{DynamicResource GlassAccentText}"
-                                                             FontWeight="SemiBold"/>
+                                                             FontWeight="520"/>
                                                         <Run Text="，您当前已消耗"/>
                                                         <Run x:Name="AutorootTrafficUsedRun"
                                                              Text="0MB流量."
                                                              Foreground="#FF28A745"
-                                                             FontWeight="Bold"/>
+                                                             FontWeight="630"/>
                                                         <Run Text="   "/>
                                                         <Hyperlink Click="LinkTutorial_Click"
                                                                    ToolTip="打开上游项目官网 violettool.top，含刷机教程与常见问题">上游官网</Hyperlink>
@@ -1760,14 +1762,14 @@
                                                                                                Margin="8,0,0,0"
                                                                                                FontSize="12"
                                                                                                Foreground="{DynamicResource GlassTextPrimary}"
-                                                                                               FontWeight="Medium"/>
+                                                                                               FontWeight="380"/>
                                                                                     <TextBlock Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0}%}"
                                                                                                HorizontalAlignment="Right"
                                                                                                VerticalAlignment="Center"
                                                                                                Margin="0,0,8,0"
                                                                                                FontSize="12"
                                                                                                Foreground="{DynamicResource GlassTextPrimary}"
-                                                                                               FontWeight="Medium"/>
+                                                                                               FontWeight="380"/>
                                                                                 </Grid>
                                                                             </Border>
                                                                         </ControlTemplate>
@@ -1801,7 +1803,7 @@
                                                              Height="36"
                                                              Background="{DynamicResource GlassField}"
                                                              FontSize="12"
-                                                             FontWeight="Normal"/>
+                                                             FontWeight="330"/>
                                                     <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" Grid.Column="4"
                                                             Click="GkiSelectBootButton_Click"
                                                             Style="{StaticResource AutorootSelectButtonStyle}" Height="36">
@@ -1827,7 +1829,7 @@
                                                              Height="36"
                                                              Background="{DynamicResource GlassField}"
                                                              FontSize="12"
-                                                             FontWeight="Normal"/>
+                                                             FontWeight="330"/>
                                                     <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" Grid.Column="4"
                                                             Click="SelectAnykernel3Button_Click"
                                                             Style="{StaticResource AutorootSelectButtonStyle}" Height="36">
@@ -1893,7 +1895,7 @@
                                                              IsReadOnly="True"
                                                              VerticalScrollBarVisibility="Auto"
                                                              HorizontalScrollBarVisibility="Auto"
-                                                             FontFamily="Microsoft YaHei UI"
+                                                             FontFamily="{StaticResource AppFontFamily}"
              FontSize="12"
              Padding="10" TextChanged="txtLog_TextChanged">
                                                     <RichTextBox.Document>
@@ -2173,7 +2175,7 @@
                                                 <StackPanel Background="Transparent" Margin="0" Width="451" HorizontalAlignment="Left">
                                                     <StackPanel Margin="0">
                                                         <!-- 屏幕操作 GroupBox -->
-                                                        <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header="屏幕操作" Background="{DynamicResource GlassSurfaceSoft}" Margin="0,0,0,8" Padding="12" BorderThickness="1" BorderBrush="{DynamicResource GlassSurfaceBorder}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource GlassTextPrimary}" Width="432" HorizontalAlignment="Left">
+                                                        <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header="屏幕操作" Background="{DynamicResource GlassSurfaceSoft}" Margin="0,0,0,8" Padding="12" BorderThickness="1" BorderBrush="{DynamicResource GlassSurfaceBorder}" FontSize="16" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" Width="432" HorizontalAlignment="Left">
                                                             <GroupBox.Style>
                                                                 <Style TargetType="GroupBox">
                                                                     <Setter Property="Template">
@@ -2217,7 +2219,7 @@
                                                                 FontSize="14"
                                                                 Width="95"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2261,7 +2263,7 @@
                                                                 FontSize="14"
                                                                 Width="92"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2305,7 +2307,7 @@
                                                                 FontSize="14"
                                                                 Width="95"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2349,7 +2351,7 @@
                                                                 FontSize="14"
                                                                 Width="95"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2390,7 +2392,7 @@
                                                         </GroupBox>
 
                                                         <!-- 按键模拟 GroupBox -->
-                                                        <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header="按键模拟" Background="{DynamicResource GlassSurfaceSoft}" Margin="0,0,0,8" Padding="12" BorderThickness="1" BorderBrush="{DynamicResource GlassSurfaceBorder}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource GlassTextPrimary}" Width="434" HorizontalAlignment="Left">
+                                                        <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header="按键模拟" Background="{DynamicResource GlassSurfaceSoft}" Margin="0,0,0,8" Padding="12" BorderThickness="1" BorderBrush="{DynamicResource GlassSurfaceBorder}" FontSize="16" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" Width="434" HorizontalAlignment="Left">
                                                             <GroupBox.Style>
                                                                 <Style TargetType="GroupBox">
                                                                     <Setter Property="Template">
@@ -2466,7 +2468,7 @@
                                                                 FontSize="14"
                                                                 Width="95"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2508,7 +2510,7 @@
                                                                                                 FontSize="14"
                                                                                                 Width="95"
                                                                                                 Height="32"
-                                                                                                FontFamily="Segoe UI"
+                                                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                                                 BorderThickness="1"
                                                                                                 VerticalAlignment="Top"
@@ -2559,7 +2561,7 @@
                                                         FontSize="14"
                                                         Width="95"
                                                         Height="32"
-                                                        FontFamily="Segoe UI"
+                                                        FontFamily="{StaticResource AppFontFamily}"
                                                         BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                         BorderThickness="1"
                                                         VerticalAlignment="Top"
@@ -2610,7 +2612,7 @@
                                                                 FontSize="14"
                                                                 Width="95"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2686,7 +2688,7 @@
                                                             </WrapPanel>
                                                         </GroupBox>
                                                         <!-- 音量调节 GroupBox -->
-                                                        <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header="音量调节" Background="{DynamicResource GlassSurfaceSoft}" Margin="0" Padding="12" BorderThickness="1" BorderBrush="{DynamicResource GlassSurfaceBorder}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource GlassTextPrimary}" HorizontalAlignment="Left" Width="432">
+                                                        <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header="音量调节" Background="{DynamicResource GlassSurfaceSoft}" Margin="0" Padding="12" BorderThickness="1" BorderBrush="{DynamicResource GlassSurfaceBorder}" FontSize="16" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" HorizontalAlignment="Left" Width="432">
                                                             <GroupBox.Style>
                                                                 <Style TargetType="GroupBox">
                                                                     <Setter Property="Template">
@@ -2730,7 +2732,7 @@
                                                                 FontSize="14"
                                                                 Width="95"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2768,7 +2770,7 @@
                                                                 FontSize="14"
                                                                 Width="95"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2806,7 +2808,7 @@
                                                                 FontSize="14"
                                                                 Width="95"
                                                                 Height="32"
-                                                                FontFamily="Segoe UI"
+                                                                FontFamily="{StaticResource AppFontFamily}"
                                                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                                 BorderThickness="1"
                                                                 VerticalAlignment="Top"
@@ -2855,7 +2857,7 @@
                                                   BorderThickness="1"
                                                   BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                                   FontSize="16"
-                                                  FontWeight="Bold"
+                                                  FontWeight="630"
                                                   Foreground="{DynamicResource GlassTextPrimary}" Grid.RowSpan="2">
                                                 <GroupBox.Style>
                                                     <Style TargetType="GroupBox">
@@ -2935,7 +2937,7 @@
                                                     <!-- 投屏窗口大小选项 -->
                                                     <TextBlock Text="投屏窗口大小" 
                                                            FontSize="14" 
-                                                           FontWeight="Bold" 
+                                                           FontWeight="630" 
                                                            Margin="0,15,0,8"
                                                            Foreground="#555"/>
 
@@ -3002,7 +3004,7 @@
                                                 Background="{DynamicResource GlassButtonPrimary}"
                                                 Foreground="{DynamicResource GlassOnAccent}"
                                                 FontSize="13"
-                                                FontWeight="SemiBold"
+                                                FontWeight="520"
                                                 Height="40"
                                                 Width="122"
                                                 BorderThickness="0"
@@ -3039,7 +3041,7 @@
                                                 Background="#FFFFB2A1"
                                                 Foreground="#FFFFFFFF"
                                                 FontSize="13"
-                                                FontWeight="SemiBold"
+                                                FontWeight="520"
                                                 Height="40"
                                                 Width="122"
                                                 BorderThickness="0"
@@ -3096,7 +3098,7 @@
                                             <Border Grid.Row="2" Grid.ColumnSpan="2" BorderBrush="{DynamicResource GlassSurfaceBorder}" BorderThickness="1" CornerRadius="{DynamicResource GlassRadius14}" Background="{DynamicResource GlassSurfaceSoft}" Margin="2,12,0,0" Padding="14">
                                                 <StackPanel HorizontalAlignment="Left">
                                                     <Canvas Margin="0,0,0,10" Height="24">
-                                                        <TextBlock Canvas.Left="0" Canvas.Top="0" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource GlassTextPrimary}" Width="169"><Run Text=" "/><Run Text="投屏"/><Run Language="zh-cn" Text="参数调节"/></TextBlock>
+                                                        <TextBlock Canvas.Left="0" Canvas.Top="0" FontSize="16" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" Width="169"><Run Text=" "/><Run Text="投屏"/><Run Language="zh-cn" Text="参数调节"/></TextBlock>
                                                     </Canvas>
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,10">
                                                         <TextBlock FontSize="14" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,0,10,0" Width="88"><Run Language="zh-cn" Text=" "/><Run Text="屏幕清晰度"/></TextBlock>
@@ -3114,7 +3116,7 @@
                                             <!-- 投屏标题调节 -->
                                             <Border Grid.Row="3" Grid.Column="0" BorderBrush="{DynamicResource GlassSurfaceBorder}" BorderThickness="1" CornerRadius="{DynamicResource GlassRadius14}" Background="{DynamicResource GlassSurfaceSoft}" Margin="2,8,12,0" Padding="14" Height="231" VerticalAlignment="Top" Width="432">
                                                 <StackPanel>
-                                                    <TextBlock Text="投屏标题调节" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource GlassTextPrimary}" Margin="0,0,0,10"/>
+                                                    <TextBlock Text="投屏标题调节" FontSize="16" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" Margin="0,0,0,10"/>
                                                     <WrapPanel ItemWidth="126" ItemHeight="30">
                                                         <CheckBox x:Name="MirrorTitleShowDeviceNameCheckBox" Content="设备名称" IsChecked="True" Margin="0,0,18,10" Checked="MirrorTitleOptionCheckBox_Changed" Unchecked="MirrorTitleOptionCheckBox_Changed"/>
                                                         <CheckBox x:Name="MirrorTitleShowSlotCheckBox" Content="启动槽位" IsChecked="True" Margin="0,0,18,10" Checked="MirrorTitleOptionCheckBox_Changed" Unchecked="MirrorTitleOptionCheckBox_Changed"/>
@@ -3136,7 +3138,7 @@
                                                         <RowDefinition Height="Auto"/>
                                                         <RowDefinition Height="*"/>
                                                     </Grid.RowDefinitions>
-                                                    <TextBlock Text="投屏日志" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource GlassTextPrimary}" Margin="0,0,0,10"/>
+                                                    <TextBlock Text="投屏日志" FontSize="16" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" Margin="0,0,0,10"/>
                                                     <TextBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}"
                                                         Grid.Row="1"
                                                         Name="ScreenMirrorLogTextBox"
@@ -3181,7 +3183,7 @@
                                 </Style>
                                 <Style x:Key="BasicFlashTitleStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="16"/>
-                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="FontWeight" Value="630"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Style>
                                 <Style x:Key="BasicFlashSubtitleStyle" TargetType="TextBlock">
@@ -3192,7 +3194,7 @@
                                 </Style>
                                 <Style x:Key="BasicFlashLabelStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="Margin" Value="0,0,0,6"/>
                                 </Style>
@@ -3209,7 +3211,7 @@
                                     <Setter Property="Height" Value="27"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassField}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="TextWrapping" Value="NoWrap"/>
                                     <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                 </Style>
@@ -3338,7 +3340,7 @@
                                     <Setter Property="Foreground" Value="White"/>
                                     <Setter Property="BorderThickness" Value="0"/>
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Cursor" Value="Hand"/>
                                     <Setter Property="Template">
                                         <Setter.Value>
@@ -3448,7 +3450,7 @@
                                                          Height="36"
                                                          Background="{DynamicResource GlassField}"
                                                          FontSize="12"
-                                                         FontWeight="Normal"
+                                                         FontWeight="330"
                                                          TextChanged="BootFilePathTextBox_TextChanged" Width="154" />
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
@@ -3552,7 +3554,7 @@
                                                          Height="36"
                                                          Background="{DynamicResource GlassField}"
                                                          FontSize="12"
-                                                         FontWeight="Normal"
+                                                         FontWeight="330"
                                                          TextChanged="XiaomiFlashScriptPathTextBox_TextChanged" Width="327" />
                                                     <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="SelectXiaomiFlashScriptButton"
                                                         Grid.Column="2"
@@ -3726,14 +3728,14 @@
                                                                                    Margin="8,0,0,0"
                                                                                    FontSize="12"
                                                                                    Foreground="{DynamicResource GlassTextPrimary}"
-                                                                                   FontWeight="Medium"/>
+                                                                                   FontWeight="380"/>
                                                                             <TextBlock Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0}%}"
                                                                                    HorizontalAlignment="Right"
                                                                                    VerticalAlignment="Center"
                                                                                    Margin="0,0,8,0"
                                                                                    FontSize="12"
                                                                                    Foreground="{DynamicResource GlassTextPrimary}"
-                                                                                   FontWeight="Medium"/>
+                                                                                   FontWeight="380"/>
                                                                         </Grid>
                                                                     </Border>
                                                                 </ControlTemplate>
@@ -3760,9 +3762,9 @@
                                     
                                     <Setter Property="BorderThickness" Value="1"/>
                                     
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Padding" Value="10"/>
                                 </Style>
 
@@ -3801,7 +3803,7 @@
                                 <Style x:Key="FastbootOptionCheckBoxStyle"
                                        TargetType="{x:Type CheckBox}"
                                        BasedOn="{StaticResource {x:Type CheckBox}}">
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="11.5"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="VerticalAlignment" Value="Center"/>
@@ -3812,7 +3814,7 @@
                                     <Setter Property="Height" Value="32"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassHeader}"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="BorderThickness" Value="0,0,0,1"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
                                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -3925,7 +3927,7 @@
                                                  Grid.Column="0"
                                                  Text="flash_all*.bat 或 rawprogram*.xml"
                                                  VerticalContentAlignment="Center"
-                                                 FontFamily="Microsoft YaHei UI"
+                                                 FontFamily="{StaticResource AppFontFamily}"
                                                  FontSize="12"
                                                  Padding="9,0"
                                                  BorderBrush="{DynamicResource GlassSurfaceBorder}"
@@ -3935,7 +3937,7 @@
                                                  Height="32"
                                                  TextChanged="FlashBatTextBox_TextChanged"
                                                  GotKeyboardFocus="FlashBatTextBox_GotKeyboardFocus"
-                                                 FontWeight="Normal"/>
+                                                 FontWeight="330"/>
                                         <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="SelectFlashBatButton"
                                                 Grid.Column="2"
                                                 Click="SelectFlashBatButton_Click"
@@ -4041,9 +4043,9 @@
                                                    Margin="336,8,0,0"
                                                    HorizontalAlignment="Left"
                                                    VerticalAlignment="Top"
-                                                   FontFamily="Microsoft YaHei UI"
+                                                   FontFamily="{StaticResource AppFontFamily}"
                                                    FontSize="10.5"
-                                                   FontWeight="Medium"
+                                                   FontWeight="380"
                                                    Foreground="{DynamicResource GlassTextSecondary}"
                                                    Text="已选 0/0 · 0 B"
                                                    Tag="已选择 0 / 0  |  总计 0 B"
@@ -4056,7 +4058,7 @@
                                                   HeadersVisibility="Column"
                                                   Foreground="{DynamicResource GlassTextPrimary}"
                                                   Background="{DynamicResource GlassSurfaceSoft}"
-                                                  FontFamily="Microsoft YaHei UI"
+                                                  FontFamily="{StaticResource AppFontFamily}"
                                                   FontSize="12"
                                                   IsSynchronizedWithCurrentItem="True"
                                                   RowHeight="29"
@@ -4356,7 +4358,7 @@
                                           HorizontalContentAlignment="Stretch"
                                           VerticalContentAlignment="Stretch" Margin="-5,0,0,0">
                                     <Grid Background="{DynamicResource GlassSurfaceSoft}">
-                                        <RichTextBox x:Name="FastbootLogTextBox" IsReadOnly="True" Background="{DynamicResource GlassSurfaceSoft}" BorderThickness="0" Padding="7,7" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" FontFamily="Cascadia Mono,Microsoft YaHei UI,Consolas" FontSize="11.75" FontWeight="Normal" Foreground="{DynamicResource GlassTextPrimary}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" TextChanged="FastbootLogTextBox_TextChanged_3" Margin="0,-5,0,0">
+                                        <RichTextBox x:Name="FastbootLogTextBox" IsReadOnly="True" Background="{DynamicResource GlassSurfaceSoft}" BorderThickness="0" Padding="7,7" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" FontFamily="Cascadia Mono,Microsoft YaHei UI,Consolas" FontSize="11.75" FontWeight="330" Foreground="{DynamicResource GlassTextPrimary}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" TextChanged="FastbootLogTextBox_TextChanged_3" Margin="0,-5,0,0">
                                             <FlowDocument PagePadding="0" ColumnWidth="10000" ColumnGap="0" TextAlignment="Left" LineHeight="19"/>
                                         </RichTextBox>
                                     </Grid>
@@ -4435,7 +4437,7 @@
                                                                            Margin="8,0,0,0"
                                                                            FontSize="12"
                                                                            Foreground="{DynamicResource GlassTextPrimary}"
-                                                                           FontWeight="Medium"/>
+                                                                           FontWeight="380"/>
                                                             <TextBlock x:Name="ProgressText" 
                                                                            Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0}%}" 
                                                                            HorizontalAlignment="Right" 
@@ -4443,7 +4445,7 @@
                                                                            Margin="0,0,8,0"
                                                                            FontSize="12" 
                                                                            Foreground="{DynamicResource GlassTextPrimary}" 
-                                                                           FontWeight="Medium"/>
+                                                                           FontWeight="380"/>
                                                         </Grid>
                                                     </Border>
                                                 </ControlTemplate>
@@ -4476,17 +4478,17 @@
                                     
                                     <Setter Property="BorderThickness" Value="1"/>
                                     
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Padding" Value="10"/>
                                 </Style>
                                 <Style x:Key="HiddenEnvironmentCheckBoxStyle"
                                        TargetType="{x:Type CheckBox}"
                                        BasedOn="{StaticResource {x:Type CheckBox}}">
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="11.5"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="Cursor" Value="Hand"/>
                                 </Style>
@@ -4494,7 +4496,7 @@
                                        TargetType="{x:Type CheckBox}"
                                        BasedOn="{StaticResource HiddenEnvironmentCheckBoxStyle}">
                                     <Setter Property="FontSize" Value="12.5"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                 </Style>
                             </Grid.Resources>
                             <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header=""
@@ -4514,7 +4516,7 @@
                                              VerticalContentAlignment="Stretch"
                                              FontFamily="Cascadia Mono,Microsoft YaHei UI,Consolas"
                                              FontSize="11.75"
-                                             FontWeight="Normal"
+                                             FontWeight="330"
                                              Foreground="{DynamicResource GlassTextPrimary}"
                                              VerticalScrollBarVisibility="Auto"
                                              HorizontalScrollBarVisibility="Disabled"
@@ -4532,7 +4534,7 @@
                                       Margin="0,0,368,465">
                                 <TextBlock HorizontalAlignment="Left" TextWrapping="Wrap" Text="资料目录：" VerticalAlignment="Top" FontSize="12" Margin="0,7,0,0"/>
                             </GroupBox>
-                            <TextBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="HiddenRootZipPathTextBox" HorizontalAlignment="Left" Margin="76,12,0,0" TextWrapping="NoWrap" Text="请选择隐藏环境资源包7z文件" VerticalAlignment="Top" VerticalContentAlignment="Center" Padding="9,0" Width="292" Height="32" FontFamily="Microsoft YaHei UI" FontSize="12" Background="{DynamicResource GlassField}" BorderBrush="{DynamicResource GlassSurfaceBorder}" BorderThickness="1" Foreground="{DynamicResource GlassTextSecondary}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                            <TextBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="HiddenRootZipPathTextBox" HorizontalAlignment="Left" Margin="76,12,0,0" TextWrapping="NoWrap" Text="请选择隐藏环境资源包7z文件" VerticalAlignment="Top" VerticalContentAlignment="Center" Padding="9,0" Width="292" Height="32" FontFamily="{StaticResource AppFontFamily}" FontSize="12" Background="{DynamicResource GlassField}" BorderBrush="{DynamicResource GlassSurfaceBorder}" BorderThickness="1" Foreground="{DynamicResource GlassTextSecondary}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                             <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="SelectHiddenRootZipButton" HorizontalAlignment="Left" Margin="375,13,0,0" VerticalAlignment="Top" Width="84" Click="SelectHiddenRootZipButton_Click" Style="{StaticResource FastbootPrimaryButtonStyle}" BorderBrush="{DynamicResource GlassSurfaceBorder}" Background="{DynamicResource GlassButtonPrimary}">
                                 <Button.Content>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
@@ -4541,10 +4543,10 @@
                                     </StackPanel>
                                 </Button.Content>
                             </Button>
-                            <TextBlock Margin="17,56,0,0" TextWrapping="Wrap" VerticalAlignment="Top" HorizontalAlignment="Left" Width="97" FontFamily="Microsoft YaHei UI" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}"><Run Text="隐藏方案"/><Run Language="zh-cn" Text="："/></TextBlock>
+                            <TextBlock Margin="17,56,0,0" TextWrapping="Wrap" VerticalAlignment="Top" HorizontalAlignment="Left" Width="97" FontFamily="{StaticResource AppFontFamily}" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}"><Run Text="隐藏方案"/><Run Language="zh-cn" Text="："/></TextBlock>
                             <CheckBox x:Name="MagiskAlpha28104CheckBox" Content="Magisk Alpha方案  支持版本：28101~28104" HorizontalAlignment="Left" Margin="76,55,0,0" VerticalAlignment="Top" RenderTransformOrigin="0.304,0.51" Width="334" Style="{StaticResource HiddenEnvironmentSchemeCheckBoxStyle}" Checked="HiddenRootScheme_Checked"/>
                             <CheckBox x:Name="MagiskAlpha29000CheckBox" Content="Magisk Alpha方案  支持版本：29000~最新" HorizontalAlignment="Left" Margin="76,83,0,0" VerticalAlignment="Top" Width="327" Style="{StaticResource HiddenEnvironmentSchemeCheckBoxStyle}" Checked="HiddenRootScheme_Checked"/>
-                            <CheckBox x:Name="SUkiSULKMCheckBox" Content="SUkiSU LKM方案  支持版本：≥4.0 （KernelSU适用≥3.0）" HorizontalAlignment="Left" Margin="76,112,0,0" VerticalAlignment="Top" Width="398" Style="{StaticResource HiddenEnvironmentSchemeCheckBoxStyle}" Checked="HiddenRootScheme_Checked"/>
+                            <CheckBox x:Name="SUkiSULKMCheckBox" Content="SUkiSU LKM方案  支持版本：≥4.1 （KernelSU适用≥3.2）【新】" HorizontalAlignment="Left" Margin="76,112,0,0" VerticalAlignment="Top" Width="398" Style="{StaticResource HiddenEnvironmentSchemeCheckBoxStyle}" Checked="HiddenRootScheme_Checked"/>
                             <CheckBox x:Name="SUkiSUGKICheckBox" Content="SUkiSU GKI/Built-in方案  支持版本：≥3.18" HorizontalAlignment="Left" Margin="76,138,0,0" VerticalAlignment="Top" Width="362" Style="{StaticResource HiddenEnvironmentSchemeCheckBoxStyle}" Checked="HiddenRootScheme_Checked"/>
                             <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="StartHiddenRootButton" HorizontalAlignment="Left" Margin="15,166,0,0" VerticalAlignment="Top" Width="154" Click="StartHiddenRootButton_Click" Style="{StaticResource FastbootPrimaryButtonStyle}" Background="{DynamicResource GlassButtonPrimary}" BorderBrush="{DynamicResource GlassAccentBorder}">
                                 <Button.Content>
@@ -4553,7 +4555,7 @@
                                     </StackPanel>
                                 </Button.Content>
                             </Button>
-                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="DownloadHiddenPackageButton" Content="下载隐藏环境资源包V6.0" HorizontalAlignment="Left" Margin="283,166,0,0" VerticalAlignment="Top" Width="177" Click="DownloadHiddenPackageButton_Click" Style="{StaticResource FastbootSecondaryButtonStyle}"/>
+                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="DownloadHiddenPackageButton" Content="下载隐藏环境资源包V7.0" HorizontalAlignment="Left" Margin="283,166,0,0" VerticalAlignment="Top" Width="177" Click="DownloadHiddenPackageButton_Click" Style="{StaticResource FastbootSecondaryButtonStyle}"/>
                             <ProgressBar x:Name="HiddenRootProgressBar"
                                          HorizontalAlignment="Left"
                                          VerticalAlignment="Top"
@@ -4597,7 +4599,7 @@
                                                                        Margin="8,0,0,0"
                                                                        FontSize="12"
                                                                        Foreground="{DynamicResource GlassTextPrimary}"
-                                                                       FontWeight="Medium" />
+                                                                       FontWeight="380" />
                                                             <TextBlock x:Name="ProgressText"
                                                                        Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0}%}"
                                                                        HorizontalAlignment="Right"
@@ -4605,7 +4607,7 @@
                                                                        Margin="0,0,8,0"
                                                                        FontSize="12"
                                                                        Foreground="{DynamicResource GlassTextPrimary}"
-                                                                       FontWeight="Medium" />
+                                                                       FontWeight="380" />
                                                         </Grid>
                                                     </Border>
                                                 </ControlTemplate>
@@ -4614,41 +4616,42 @@
                                     </Style>
                                 </ProgressBar.Style>
                             </ProgressBar>
-                            <TextBlock HorizontalAlignment="Left" Margin="44,204,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="415" FontFamily="Microsoft YaHei UI" FontSize="11.5" Foreground="#FFD97706"><Run Text="本功能"/><Run Text="建议线刷后"/><Run Text="搭配KernelSU"/><Run Text="使用"/><Run Text="，"/><Run Text="本界面"/><Run Text="特别"/><Run Language="zh-cn" Text="鸣谢"/><Run Text="@王听"/><Run Text=" "/><Run Text="@月饼"/><Run Text=" 开发"/></TextBlock>
+                            <TextBlock HorizontalAlignment="Left" Margin="44,204,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="415" FontFamily="{StaticResource AppFontFamily}" FontSize="11.5" Foreground="#FFD97706"><Run Text="本功能建议线刷后搭配KernelSU使用，本界面特别鸣谢@王听 @月饼 开发"/></TextBlock>
                             <CheckBox x:Name="InstallZip6CheckBox" Content="额外安装LSP" HorizontalAlignment="Left" Margin="176,166,0,0" VerticalAlignment="Top" Width="104" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}"/>
                             <CheckBox x:Name="AddRescueModuleCheckBox" Content="添加救砖模块" HorizontalAlignment="Left" Margin="176,184,0,0" VerticalAlignment="Top" Width="104" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}"/>
                             <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header="快捷安装"
                                       Style="{StaticResource FastbootCardGroupBoxStyle}"
                                       Padding="6"
                                       Margin="0,261,368,0"
-                                      Height="110"
+                                      Height="86"
                                       VerticalAlignment="Top">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="*"/>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="6"/>
+                                        <RowDefinition Height="32"/>
                                     </Grid.RowDefinitions>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
 
-                                    <CheckBox x:Name="DetectApp1CheckBox" Grid.Row="0" Grid.Column="0" Margin="2,0" Content="Momo" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
-                                    <CheckBox x:Name="DetectApp6CheckBox" Grid.Row="0" Grid.Column="1" Margin="2,0" Content="密钥认证" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
-                                    <CheckBox x:Name="DetectApp3CheckBox" Grid.Row="0" Grid.Column="2" Margin="2,0" Content="Hunter" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
-                                    <CheckBox x:Name="DetectApp8CheckBox" Grid.Row="0" Grid.Column="3" Margin="2,0" Content="春秋检测" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
-                                    <CheckBox x:Name="DetectApp9CheckBox" Grid.Row="0" Grid.Column="4" Margin="2,0" Content="MT管理器" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
+                                    <Grid Grid.Row="0" Margin="2,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox x:Name="DetectApp1CheckBox" Grid.Column="0" Content="momo" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
+                                        <CheckBox x:Name="DetectApp7CheckBox" Grid.Column="2" Content="应用检测" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
+                                        <CheckBox x:Name="DetectApp5CheckBox" Grid.Column="4" Content="紫色放大镜" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True" Checked="DetectApp5CheckBox_Checked"/>
+                                        <CheckBox x:Name="DetectApp8CheckBox" Grid.Column="6" Content="春秋检测" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
+                                        <CheckBox x:Name="DetectApp4CheckBox" Grid.Column="8" Content="Luna" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
+                                    </Grid>
 
-                                    <CheckBox x:Name="DetectApp2CheckBox" Grid.Row="1" Grid.Column="0" Margin="2,0" Content="RURU" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
-                                    <CheckBox x:Name="DetectApp5CheckBox" Grid.Row="1" Grid.Column="1" Margin="2,0" Content="紫色放大镜" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True" Checked="DetectApp5CheckBox_Checked"/>
-                                    <CheckBox x:Name="DetectApp4CheckBox" Grid.Row="1" Grid.Column="2" Margin="2,0" Content="Luna" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True"/>
-                                    <CheckBox x:Name="DetectApp7CheckBox" Grid.Row="1" Grid.Column="3" Margin="2,0,0,0" Content="应用检测" HorizontalAlignment="Left" Style="{StaticResource HiddenEnvironmentCheckBoxStyle}" IsChecked="True" Grid.ColumnSpan="2" Width="109"/>
-
-                                    <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="InstallDetectAppsButton" Grid.Row="2" Grid.Column="3" Grid.ColumnSpan="2" Width="118" Click="InstallDetectAppsButton_Click" HorizontalAlignment="Left" Margin="65,0,0,0" Style="{StaticResource FastbootSecondaryButtonStyle}">
+                                    <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="InstallDetectAppsButton" Grid.Row="2" Width="118" Click="InstallDetectAppsButton_Click" HorizontalAlignment="Right" Margin="2,0" Style="{StaticResource FastbootSecondaryButtonStyle}">
                                         <Button.Content>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
                                                 <Image Source="{StaticResource ic_APK}" Width="14" Height="14" Margin="0,0,6,0"/>
@@ -4660,8 +4663,8 @@
                             </GroupBox>
                             <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}" Header="模块安装"
                                       Style="{StaticResource FastbootCardGroupBoxStyle}"
-                                      Margin="0,378,368,0"
-                                      Height="340"
+                                      Margin="0,354,368,0"
+                                      Height="364"
                                       VerticalAlignment="Top">
                                 <Grid Margin="0,0,0,-7">
                                     <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="StartModuleInstallButton" Content="开始安装" HorizontalAlignment="Right" VerticalAlignment="Top" Width="118" Click="StartModuleInstallButton_Click" Style="{StaticResource FastbootSecondaryButtonStyle}" Margin="0,-1,0,0"/>
@@ -4702,7 +4705,7 @@
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Orientation="Horizontal" Margin="5" Grid.Column="0">
                                                         <Image Source="{StaticResource ic_archive}" Width="20" Height="20" Margin="0,0,8,0"/>
-                                                        <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" FontFamily="Microsoft YaHei UI" FontSize="12" Foreground="{DynamicResource GlassTextPrimary}"/>
+                                                        <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" FontFamily="{StaticResource AppFontFamily}" FontSize="12" Foreground="{DynamicResource GlassTextPrimary}"/>
                                                     </StackPanel>
                                                     <CheckBox Grid.Column="1"
                                                               IsChecked="{Binding IsSelected, Mode=TwoWay}"
@@ -4713,10 +4716,10 @@
                                             </DataTemplate>
                                         </ListBox.ItemTemplate>
                                     </ListBox>
-                                    <TextBlock HorizontalAlignment="Left" Margin="0,6,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="319" FontFamily="Microsoft YaHei UI" FontSize="12" Foreground="{DynamicResource GlassTextPrimary}"><Run Text="拖动一个或多个模块到窗口，自动识别"/><Run Language="zh-cn" Text="ROOT"/><Run Text="管理器并安装"/></TextBlock>
-                                    <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="ClearModuleListButton" Content="清空列表" HorizontalAlignment="Left" Margin="374,292,0,0" VerticalAlignment="Top" Width="81" Click="ClearModuleListButton_Click" Style="{StaticResource FastbootSecondaryButtonStyle}"/>
-                                    <TextBlock HorizontalAlignment="Left" Margin="0,300,0,0" TextWrapping="Wrap" VerticalAlignment="Top" FontFamily="Microsoft YaHei UI" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" RenderTransformOrigin="0.497,0.824" Width="231"><Run Text="支持自动过滤模块文件，"/><Run Language="zh-cn" Text="排除无关多余"/><Run Text="文件"/></TextBlock>
-                                    <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" HorizontalAlignment="Left" Margin="281,291,0,0" VerticalAlignment="Top" Width="84" BorderBrush="{DynamicResource GlassSurfaceBorder}" Background="{DynamicResource GlassButtonPrimary}" Click="SelectModuleButton_Click" Style="{StaticResource FastbootPrimaryButtonStyle}" ToolTip="手动选择模块文件">
+                                    <TextBlock HorizontalAlignment="Left" Margin="0,6,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="319" FontFamily="{StaticResource AppFontFamily}" FontSize="12" Foreground="{DynamicResource GlassTextPrimary}"><Run Text="拖动一个或多个模块到窗口，自动识别"/><Run Language="zh-cn" Text="ROOT"/><Run Text="管理器并安装"/></TextBlock>
+                                    <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="ClearModuleListButton" Content="清空列表" HorizontalAlignment="Left" Margin="374,317,0,0" VerticalAlignment="Top" Width="81" Click="ClearModuleListButton_Click" Style="{StaticResource FastbootSecondaryButtonStyle}"/>
+                                    <TextBlock HorizontalAlignment="Left" Margin="0,325,0,0" TextWrapping="Wrap" VerticalAlignment="Top" FontFamily="{StaticResource AppFontFamily}" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" RenderTransformOrigin="0.497,0.824" Width="231"><Run Text="支持自动过滤模块文件，"/><Run Language="zh-cn" Text="排除无关多余"/><Run Text="文件"/></TextBlock>
+                                    <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" HorizontalAlignment="Left" Margin="281,317,0,0" VerticalAlignment="Top" Width="84" BorderBrush="{DynamicResource GlassSurfaceBorder}" Background="{DynamicResource GlassButtonPrimary}" Click="SelectModuleButton_Click" Style="{StaticResource FastbootPrimaryButtonStyle}" ToolTip="手动选择模块文件">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <Image Source="{StaticResource ic_folder}" Width="16" Height="16" Margin="0,0,5,0"/>
                                             <TextBlock Text="选择" VerticalAlignment="Center" Foreground="White"/>
@@ -4735,7 +4738,7 @@
                                 </Style>
                                 <Style x:Key="VioletPanelTitleStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="16"/>
-                                    <Setter Property="FontWeight" Value="Bold"/>
+                                    <Setter Property="FontWeight" Value="630"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Style>
                                 <Style x:Key="VioletPanelSubtitleStyle" TargetType="TextBlock">
@@ -4751,7 +4754,7 @@
                                     <Setter Property="Foreground" Value="White"/>
                                     <Setter Property="BorderThickness" Value="0"/>
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Cursor" Value="Hand"/>
                                     <Setter Property="Template">
                                         <Setter.Value>
@@ -4779,7 +4782,7 @@
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
                                     <Setter Property="BorderThickness" Value="1"/>
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Cursor" Value="Hand"/>
                                     <Setter Property="Template">
                                         <Setter.Value>
@@ -4896,7 +4899,7 @@
                                 </Style>
                                 <Style x:Key="VioletLabelStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="Margin" Value="0,0,0,6"/>
                                 </Style>
@@ -5099,7 +5102,7 @@
                                                     <RowDefinition Height="Auto"/>
                                                 </Grid.RowDefinitions>
                                                 <TextBlock Grid.Row="0" Style="{StaticResource VioletPanelTitleStyle}" Text="下载配置"/>
-                                                <TextBlock Grid.Row="1" Style="{StaticResource VioletPanelSubtitleStyle}"><Run Text="请下载前先确保"/><Run Language="zh-cn" Text="文件存放"/><Run Text="位置有足够多的磁盘空间"/><Run Text=".       冷知识：如果磁盘空间不够"/><Run Text="导致"/><Run Text="下载错误"/><Run Text="，可以在清理出足够的磁盘空间后选择续传功能."/><LineBreak/><Run/></TextBlock>
+                                                <TextBlock Grid.Row="1" Style="{StaticResource VioletPanelSubtitleStyle}"><Run Text="下载前请确保保存目录有足够的磁盘空间。若空间不足导致下载错误，请清理磁盘后继续下载。"/></TextBlock>
 
                                                 <TextBlock Grid.Row="2" Style="{StaticResource VioletLabelStyle}" Margin="0,0,0,12" Text="初始下载链接"/>
                                                 <TextBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="VioletDownloadUrlTextBox"
@@ -5177,7 +5180,7 @@
                                                             CornerRadius="{DynamicResource GlassRadius10}"
                                                             Padding="12,8" Margin="0,4,0,0">
                                                         <StackPanel>
-                                                            <TextBlock FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextSecondary}" Text="使用建议"/>
+                                                            <TextBlock FontSize="13" FontWeight="520" Foreground="{DynamicResource GlassTextSecondary}" Text="使用建议"/>
                                                             <TextBlock Margin="0,3,0,0"
                                                                        Foreground="{DynamicResource GlassTextSecondary}"
                                                                        FontSize="12"
@@ -5372,14 +5375,14 @@
                                                                                        Margin="8,0,0,0"
                                                                                        FontSize="12"
                                                                                        Foreground="{DynamicResource GlassTextPrimary}"
-                                                                                       FontWeight="Medium"/>
+                                                                                       FontWeight="380"/>
                                                                             <TextBlock Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0}%}"
                                                                                        HorizontalAlignment="Right"
                                                                                        VerticalAlignment="Center"
                                                                                        Margin="0,0,8,0"
                                                                                        FontSize="12"
                                                                                        Foreground="{DynamicResource GlassTextPrimary}"
-                                                                                       FontWeight="Medium"/>
+                                                                                       FontWeight="380"/>
                                                                         </Grid>
                                                                     </Border>
                                                                 </ControlTemplate>
@@ -5660,7 +5663,7 @@
                                                                        HorizontalAlignment="Center"
                                                                        TextAlignment="Center"
                                                                        FontSize="18"
-                                                                       FontWeight="SemiBold"
+                                                                       FontWeight="520"
                                                                        Width="105">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock">
@@ -5714,7 +5717,7 @@
                                                                   Margin="0,0,0,12"/>
                                                 <TextBlock Text="正在读取目录..."
                                                            HorizontalAlignment="Center"
-                                                           FontFamily="Microsoft YaHei UI"
+                                                           FontFamily="{StaticResource AppFontFamily}"
                                                            FontSize="11.5"
                                                            Foreground="{DynamicResource GlassTextSecondary}"/>
                                             </StackPanel>
@@ -5732,7 +5735,7 @@
                                                                             VerticalContentAlignment="Stretch"
                                                                             FontFamily="Cascadia Mono,Microsoft YaHei UI,Consolas"
                                                                             FontSize="11.75"
-                                                                            FontWeight="Normal"
+                                                                            FontWeight="330"
                                                                             Foreground="{DynamicResource GlassTextPrimary}"
                                                                             VerticalScrollBarVisibility="Auto"
                                                                             HorizontalScrollBarVisibility="Disabled"/>
@@ -5772,14 +5775,14 @@
                                                                                            Margin="8,0,0,0"
                                                                                            FontSize="12"
                                                                                            Foreground="{DynamicResource GlassTextPrimary}"
-                                                                                           FontWeight="Medium"/>
+                                                                                           FontWeight="380"/>
                                                                                 <TextBlock Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0}%}"
                                                                                            HorizontalAlignment="Right"
                                                                                            VerticalAlignment="Center"
                                                                                            Margin="0,0,8,0"
                                                                                            FontSize="12"
                                                                                            Foreground="{DynamicResource GlassTextPrimary}"
-                                                                                           FontWeight="Medium"/>
+                                                                                           FontWeight="380"/>
                                                                             </Grid>
                                                                         </Border>
                                                                     </ControlTemplate>
@@ -5839,7 +5842,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"/>
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"/>
                                                             <Image
                                                             Source="{StaticResource ic_files}"
                                                             Width="90"
@@ -5853,7 +5856,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"/>
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"/>
                                                         </StackPanel>
                                                     </Border>
                                                     <Border
@@ -5876,7 +5879,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"/>
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"/>
                                                             <Image
                                                             Source="{StaticResource ic_files}"
                                                             Width="90"
@@ -5890,7 +5893,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"/>
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"/>
                                                         </StackPanel>
                                                     </Border>
                                                     <Border
@@ -5913,7 +5916,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"/>
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"/>
                                                             <Image
                                                             Source="images/neko.png"
                                                             Width="90"
@@ -5928,7 +5931,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"
                                                             MouseLeftButtonDown="NekoDownloaderIcon_MouseLeftButtonDown"/>
                                                         </StackPanel>
                                                     </Border>
@@ -5952,7 +5955,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"/>
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"/>
                                                             <Image
                                                             Source="images/ndm.png"
                                                             Width="90"
@@ -5967,7 +5970,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"
                                                             MouseLeftButtonDown="NdmDownloaderIcon_MouseLeftButtonDown"/>
                                                         </StackPanel>
                                                     </Border>
@@ -5991,7 +5994,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"/>
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"/>
                                                         </StackPanel>
                                                     </Border>
                                                     <Border
@@ -6014,7 +6017,7 @@
                                                             HorizontalAlignment="Center"
                                                             Height="20"
                                                             FontSize="14"
-                                                            FontFamily="Segoe UI Black"/>
+                                                            FontFamily="{StaticResource AppFontFamily}" FontWeight="630"/>
                                                         </StackPanel>
                                                     </Border>
                                                 </StackPanel>
@@ -6156,7 +6159,7 @@
                                             </StackPanel>
                                         </Button.Content>
                                     </Button>
-                                    <Label RenderTransformOrigin="0.292,0.554" HorizontalAlignment="Left" VerticalAlignment="Top" Width="725" Height="35" FontSize="14" FontFamily="Sitka Banner Semibold">
+                                    <Label RenderTransformOrigin="0.292,0.554" HorizontalAlignment="Left" VerticalAlignment="Top" Width="725" Height="35" FontSize="14" FontFamily="{StaticResource AppFontFamily}" FontWeight="380">
                                         <Label.Content>
                                             <TextBlock>
                                             <Run Text="您可以双击打开文件夹目录或双击运行程序，支持访问官网"/>
@@ -6375,7 +6378,7 @@
                                                Panel.ZIndex="1"
                                                IsHitTestVisible="False"
                                                FontSize="12"
-                                               FontWeight="Medium"
+                                               FontWeight="380"
                                                Foreground="{DynamicResource GlassTextPrimary}"/>
                                     <TextBlock Name="OverallPercentTextBlock"
                                                Text="0.00%"
@@ -6385,7 +6388,7 @@
                                                Panel.ZIndex="1"
                                                IsHitTestVisible="False"
                                                FontSize="12"
-                                               FontWeight="Medium"
+                                               FontWeight="380"
                                                Foreground="{DynamicResource GlassTextPrimary}"/>
                                 </Grid>
                             </Grid>
@@ -6409,7 +6412,7 @@
                                     <Setter Property="Margin" Value="0,0,10,0"/>
                                     <Setter Property="VerticalAlignment" Value="Center"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Style>
                                 <Style x:Key="RomComboBoxStyle"
@@ -6418,7 +6421,7 @@
                                     <Setter Property="Height" Value="34"/>
                                     <Setter Property="MinWidth" Value="110"/>
                                     <Setter Property="FontSize" Value="12.5"/>
-                                    <Setter Property="FontWeight" Value="Medium"/>
+                                    <Setter Property="FontWeight" Value="380"/>
                                     <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
                                 </Style>
                                 <Style x:Key="RomTextBoxStyle"
@@ -6426,7 +6429,7 @@
                                        BasedOn="{StaticResource {x:Type TextBox}}">
                                     <Setter Property="Height" Value="34"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}"/>
                                 </Style>
                                 <Style x:Key="RomPrimaryButtonStyle"
@@ -6459,7 +6462,7 @@
                                     <Setter Property="MinHeight" Value="32"/>
                                     <Setter Property="Padding" Value="12,7"/>
                                     <Setter Property="FontSize" Value="12.5"/>
-                                    <Setter Property="FontWeight" Value="Medium"/>
+                                    <Setter Property="FontWeight" Value="380"/>
                                     <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                     <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -6655,7 +6658,7 @@
                                                    Panel.ZIndex="1"
                                                    IsHitTestVisible="False"
                                                    FontSize="12"
-                                                   FontWeight="Medium"
+                                                   FontWeight="380"
                                                    Foreground="{DynamicResource GlassTextPrimary}"/>
                                         <TextBlock Text="{Binding Value, ElementName=RomDownloadProgressBar, StringFormat={}{0:0}%}"
                                                    HorizontalAlignment="Right"
@@ -6664,7 +6667,7 @@
                                                    Panel.ZIndex="1"
                                                    IsHitTestVisible="False"
                                                    FontSize="12"
-                                                   FontWeight="Medium"
+                                                   FontWeight="380"
                                                    Foreground="{DynamicResource GlassTextPrimary}"/>
                                     </Grid>
                                 </Grid>
@@ -6844,7 +6847,7 @@
                                                Margin="0,12,0,0"
                                                Foreground="{DynamicResource GlassTextSecondary}"
                                                FontSize="12"
-                                               FontWeight="Normal"><Run Text="支持 8 位 SN、10 位 MTM，或直接选择预设机型自动输出刷机包。"/><Run Language="zh-cn" Text="（查询的刷机包均为最新版）"/></TextBlock>
+                                               FontWeight="330"><Run Text="支持 8 位 SN、10 位 MTM，或直接选择预设机型自动输出刷机包。"/><Run Language="zh-cn" Text="（查询的刷机包均为最新版）"/></TextBlock>
 
                                 </Grid>
                             </GroupBox>
@@ -6884,9 +6887,9 @@
                                     
                                     <Setter Property="BorderThickness" Value="1"/>
                                     
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Padding" Value="10"/>
                                     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                                     <Setter Property="VerticalContentAlignment" Value="Stretch"/>
@@ -6939,17 +6942,17 @@
                                 <Style x:Key="EdlOptionCheckBoxStyle"
                                        TargetType="{x:Type CheckBox}"
                                        BasedOn="{StaticResource {x:Type CheckBox}}">
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="11.5"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="VerticalAlignment" Value="Center"/>
                                     <Setter Property="Margin" Value="0,0,7,0"/>
                                 </Style>
                                 <Style x:Key="EdlFieldLabelStyle" TargetType="{x:Type TextBlock}">
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="VerticalAlignment" Value="Center"/>
                                 </Style>
@@ -6957,9 +6960,9 @@
                                        TargetType="{x:Type TextBox}"
                                        BasedOn="{StaticResource {x:Type TextBox}}">
                                     <Setter Property="Height" Value="32"/>
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
@@ -6970,7 +6973,7 @@
                                        TargetType="{x:Type ComboBox}"
                                        BasedOn="{StaticResource {x:Type ComboBox}}">
                                     <Setter Property="Height" Value="32"/>
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                     <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -6979,7 +6982,7 @@
                                     <Setter Property="Height" Value="32"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassHeader}"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="BorderThickness" Value="0,0,0,1"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
                                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -7021,7 +7024,7 @@
                                         HorizontalScrollBarVisibility="Disabled"
                                         FontFamily="Cascadia Mono,Microsoft YaHei UI,Consolas"
                                         FontSize="11.75"
-                                        FontWeight="Normal"
+                                        FontWeight="330"
                                         Foreground="{DynamicResource GlassTextPrimary}"
                                         Padding="7,7"
                                         Margin="0"
@@ -7314,7 +7317,7 @@
                                                         BorderThickness="0"
                                                         Background="Transparent"
                                                         Foreground="{DynamicResource GlassTextPrimary}"
-                                                        FontFamily="Microsoft YaHei UI"
+                                                        FontFamily="{StaticResource AppFontFamily}"
                                                         FontSize="12"
                                                         VerticalContentAlignment="Center"
                                                         IsEditable="True"
@@ -7340,7 +7343,7 @@
                                             SelectionUnit="FullRow"
                                             AlternationCount="2"
                                             FontSize="12"
-                                            FontFamily="Microsoft YaHei UI"
+                                            FontFamily="{StaticResource AppFontFamily}"
                                             Foreground="{DynamicResource GlassTextPrimary}"
                                             Background="{DynamicResource GlassSurfaceSoft}"
                                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
@@ -7403,7 +7406,7 @@
                                                                     </MultiDataTrigger.Conditions>
                                                                     <Setter Property="Background" Value="{DynamicResource GlassChip}"/>
                                                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
-                                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                                    <Setter Property="FontWeight" Value="520"/>
                                                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassAccentBorder}"/>
                                                                     <Setter Property="Cursor" Value="No"/>
                                                                     <Setter Property="ToolTip" Value="该分区已受基带指纹保护，当前禁止写入"/>
@@ -7581,7 +7584,7 @@
                                                                Text="操作正在进行中，请勿断开数据线..."
                                                                Margin="0,0,0,14"
                                                                HorizontalAlignment="Center"
-                                                               FontFamily="Microsoft YaHei UI"
+                                                               FontFamily="{StaticResource AppFontFamily}"
                                                                FontSize="11.5"
                                                                Foreground="{DynamicResource GlassTextSecondary}"/>
                                                     <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="EdlStopOperationButton"
@@ -7735,7 +7738,7 @@
                                                                     Margin="8,0,0,0"
                                                                     FontSize="12"
                                                                     Foreground="{DynamicResource GlassTextPrimary}"
-                                                                    FontWeight="Medium"
+                                                                    FontWeight="380"
                                                                     IsHitTestVisible="False" />
                                                                 <TextBlock
                                                                     Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0.00}%}"
@@ -7744,7 +7747,7 @@
                                                                     Margin="0,0,8,0"
                                                                     FontSize="12"
                                                                     Foreground="{DynamicResource GlassTextPrimary}"
-                                                                    FontWeight="Medium"
+                                                                    FontWeight="380"
                                                                     IsHitTestVisible="False" />
                                                             </Grid>
                                                         </Border>
@@ -7820,7 +7823,7 @@
                                 </Style>
                                 <Style x:Key="ColorOSTitleStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="14"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Style>
                                 <Style x:Key="ColorOSSubtitleStyle" TargetType="TextBlock">
@@ -7831,7 +7834,7 @@
                                 </Style>
                                 <Style x:Key="ColorOSFieldLabelStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                     <Setter Property="Margin" Value="0,0,0,5"/>
                                 </Style>
@@ -7850,9 +7853,9 @@
                                        BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
                                     <Setter Property="VerticalContentAlignment" Value="Center"/>
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="11.5"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassHeader}"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
@@ -7869,7 +7872,7 @@
                                     <Setter Property="Height" Value="32"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="Padding" Value="8,0"/>
                                     <Setter Property="TextWrapping" Value="NoWrap"/>
                                     <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -7882,7 +7885,7 @@
                                     <Setter Property="Background" Value="{DynamicResource GlassButtonPrimary}"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassAccentBorder}"/>
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Padding" Value="12,0"/>
                                 </Style>
                                 <Style x:Key="ColorOSSecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ColorOSPrimaryButtonStyle}">
@@ -7907,7 +7910,7 @@
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
                                     <Setter Property="BorderThickness" Value="1"/>
                                     <Setter Property="FontSize" Value="11.5"/>
-                                    <Setter Property="FontWeight" Value="Medium"/>
+                                    <Setter Property="FontWeight" Value="380"/>
                                 </Style>
                                 <Style x:Key="ColorOSPackageCheckBoxStyle"
                                        TargetType="{x:Type CheckBox}"
@@ -7926,9 +7929,9 @@
                                     
                                     <Setter Property="BorderThickness" Value="1"/>
                                     
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Padding" Value="10"/>
                                 </Style>
                                 <Style x:Key="ColorOSProgressBarStyle" TargetType="{x:Type ProgressBar}">
@@ -7965,14 +7968,14 @@
                                                                    Margin="8,0,0,0"
                                                                    FontSize="12"
                                                                    Foreground="{DynamicResource GlassTextPrimary}"
-                                                                   FontWeight="Medium"/>
+                                                                   FontWeight="380"/>
                                                         <TextBlock Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0.0}%}"
                                                                    HorizontalAlignment="Right"
                                                                    VerticalAlignment="Center"
                                                                    Margin="0,0,8,0"
                                                                    FontSize="12"
                                                                    Foreground="{DynamicResource GlassTextPrimary}"
-                                                                   FontWeight="Medium"/>
+                                                                   FontWeight="380"/>
                                                     </Grid>
                                                 </Border>
                                             </ControlTemplate>
@@ -8002,7 +8005,7 @@
                                             <StackPanel Margin="0,12,0,0">
                                                 <TextBlock Style="{StaticResource ColorOSFieldLabelStyle}">
                                                     <Run Text="降级包保存目录"/>
-                                                    <Run FontWeight="Normal"
+                                                    <Run FontWeight="330"
                                                          Foreground="{DynamicResource GlassTextSecondary}"
                                                          Text="（默认当前用户桌面）"/>
                                                 </TextBlock>
@@ -8037,7 +8040,7 @@
                                             <StackPanel Margin="0,10,0,0">
                                                 <TextBlock Style="{StaticResource ColorOSFieldLabelStyle}">
                                                     <Run Text="本地降级包"/>
-                                                    <Run FontWeight="Normal"
+                                                    <Run FontWeight="330"
                                                          Foreground="{DynamicResource GlassTextSecondary}"
                                                          Text="（可选）"/>
                                                 </TextBlock>
@@ -8072,7 +8075,7 @@
                                             <StackPanel Margin="0,10,0,0">
                                                 <TextBlock Style="{StaticResource ColorOSFieldLabelStyle}">
                                                     <Run Text="降级助手 APK"/>
-                                                    <Run FontWeight="Normal"
+                                                    <Run FontWeight="330"
                                                          Foreground="{DynamicResource GlassTextSecondary}"
                                                          Text="（可选，查询前自动安装）"/>
                                                 </TextBlock>
@@ -8116,7 +8119,7 @@
                                             <TextBlock Style="{StaticResource ColorOSTitleStyle}" Text="操作"/>
                                             <TextBlock Style="{StaticResource ColorOSSubtitleStyle}"
                                                        Margin="0,4,0,0"
-                                                       ><Run Text="若查询不到降级包，请将设备连接网络后，手动"/><Run Language="zh-cn" Text="在"/><Run Text="设备上检查一遍更新后再重新尝试查询."/></TextBlock>
+                                                       ><Run Text="若查询不到降级包，请先将设备联网并手动检查系统更新，然后重新查询。"/></TextBlock>
                                             <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="BtnDownloadApk"
                                                     Margin="0,12,0,0"
                                                     Width="248"
@@ -8276,7 +8279,7 @@
                                                          VerticalContentAlignment="Stretch"
                                                          FontFamily="Cascadia Mono,Microsoft YaHei UI,Consolas"
                                                          FontSize="11.75"
-                                                         FontWeight="Normal"
+                                                         FontWeight="330"
                                                          Foreground="{DynamicResource GlassTextPrimary}"
                                                          VerticalScrollBarVisibility="Auto"
                                                          HorizontalScrollBarVisibility="Disabled"
@@ -8290,7 +8293,7 @@
                                                            FontSize="11.75"
                                                            LineHeight="19"
                                                            Margin="0">
-                                                        <Run FontWeight="SemiBold"
+                                                        <Run FontWeight="520"
                                                          Foreground="#FFD97706"
                                                          Text="风险提示："/>
                                                         <LineBreak/>
@@ -8390,13 +8393,13 @@
                                 </Style>
                                 <Style x:Key="SettingGroupTitleStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="15"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                     <Setter Property="Margin" Value="0,0,0,12"/>
                                 </Style>
                                 <Style x:Key="SettingNameStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="13"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Style>
                                 <Style x:Key="SettingHintStyle" TargetType="TextBlock">
@@ -8502,7 +8505,7 @@
                                 </Style>
                                 <Style x:Key="AboutSectionTitleStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="15"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                     <Setter Property="Margin" Value="0,0,0,8"/>
                                 </Style>
@@ -8522,7 +8525,7 @@
                                 </Style>
                                 <Style x:Key="AboutTagTextStyle" TargetType="TextBlock">
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Style>
                                 <Style TargetType="Ellipse">
@@ -8571,7 +8574,7 @@
                                     <TextBlock Text="关于本工具" Style="{StaticResource AboutSectionTitleStyle}"/>
                                     <Border Style="{StaticResource AboutCardStyle}" Margin="0,0,0,14">
                                         <StackPanel>
-                                            <TextBlock Text="嘉豪工具箱" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}"/>
+                                            <TextBlock Text="嘉豪工具箱" FontSize="18" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}"/>
                                             <TextBlock Text="面向 Android 设备的 ADB / Fastboot 刷机与设备管理工具箱。"
                                                        Style="{StaticResource AboutBodyTextStyle}" Margin="0,6,0,0"/>
                                             <Border Height="1" Background="{DynamicResource GlassDivider}" Margin="0,12,0,12"/>
@@ -8579,7 +8582,10 @@
                                                        Style="{StaticResource AboutBodyTextStyle}" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                             <TextBlock Text="原始项目地址：github.com/Smart-Paocai/VioletToolBox"
                                                        Style="{StaticResource AboutBodyTextStyle}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                                            <TextBlock Text="本分支版本 正式版 V1.6.1（OS1.0.6.1.UMNMIXM），代码基线为上游 V3.7-260814-R56。"
+                                            <!-- 版本说明由 AppVersionInfo 在运行期按界面语言动态填充（见 ApplyVersionTexts），
+                                                 这里保留中文默认值仅用于设计器预览，避免版本号再次写死后忘改。 -->
+                                            <TextBlock x:Name="AboutVersionLine"
+                                                       Text="本分支版本 正式版 V1.8.0，代码基线为上游 V3.7-260814-R56（已同步上游 2026-11-11 修订）。"
                                                        Style="{StaticResource AboutBodyTextStyle}" TextWrapping="Wrap" Margin="0,0,0,6"/>
                                             <TextBlock Text="主要修改：更换品牌标识与程序名称；应用数据目录独立；断开对上游服务器的公告拉取与启动次数上报；关于页的上游作者署名、收款码与账号入口均标注为上游归属。"
                                                        Style="{StaticResource AboutBodyTextStyle}" TextWrapping="Wrap"/>
@@ -8613,9 +8619,9 @@
                                             </Ellipse>
 
                                             <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="泡菜" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}"/>
+                                                <TextBlock Text="泡菜" FontSize="18" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}"/>
                                                 <Border Background="{DynamicResource GlassChip}" BorderBrush="#FF54AEFF" BorderThickness="1" CornerRadius="{DynamicResource GlassRadius6}" Padding="9,4" HorizontalAlignment="Left" Margin="0,6,0,8">
-                                                    <TextBlock Text="上游项目原作者 &amp; 前后端开发 &amp; 核心架构" FontSize="12" Foreground="{DynamicResource GlassAccentText}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="上游项目原作者 &amp; 前后端开发 &amp; 核心架构" FontSize="12" Foreground="{DynamicResource GlassAccentText}" FontWeight="520"/>
                                                 </Border>
                                                 <TextBlock Text="嘉豪工具箱的全部代码架构与刷机功能均源自其开发的开源项目紫罗兰工具箱（VioletToolBox）。以下账号与收款渠道属于上游原作者，本修改版与其无隶属或背书关系。"
                                                            Style="{StaticResource AboutBodyTextStyle}" TextWrapping="Wrap"/>
@@ -8638,20 +8644,20 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="支持原作者" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="支持原作者" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}"/>
                                             <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,12,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                     <StackPanel Margin="0,0,12,0">
                                                         <Border Width="132" Height="132" CornerRadius="{DynamicResource GlassRadius6}" BorderBrush="{DynamicResource GlassSurfaceBorder}" BorderThickness="1" Background="{DynamicResource GlassSurfaceSoft}" Padding="6">
                                                             <Image Source="zfb.png" Stretch="Uniform"/>
                                                         </Border>
-                                                        <TextBlock Text="支付宝" FontSize="12" Foreground="{DynamicResource GlassAccentText}" HorizontalAlignment="Center" Margin="0,7,0,0" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="支付宝" FontSize="12" Foreground="{DynamicResource GlassAccentText}" HorizontalAlignment="Center" Margin="0,7,0,0" FontWeight="520"/>
                                                     </StackPanel>
                                                     <StackPanel>
                                                         <Border Width="132" Height="132" CornerRadius="{DynamicResource GlassRadius6}" BorderBrush="{DynamicResource GlassSurfaceBorder}" BorderThickness="1" Background="{DynamicResource GlassSurfaceSoft}" Padding="6">
                                                             <Image Source="wx.png" Stretch="Uniform"/>
                                                         </Border>
-                                                        <TextBlock Text="微信" FontSize="12" Foreground="#FF1A7F37" HorizontalAlignment="Center" Margin="0,7,0,0" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="微信" FontSize="12" Foreground="#FF1A7F37" HorizontalAlignment="Center" Margin="0,7,0,0" FontWeight="520"/>
                                                     </StackPanel>
                                                 </StackPanel>
                                             </StackPanel>
@@ -8659,7 +8665,7 @@
                                             <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" Background="{DynamicResource GlassDivider}"/>
 
                                             <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" VerticalAlignment="Center">
-                                                <TextBlock Text="上游账号与社区" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" Margin="0,0,0,8"/>
+                                                <TextBlock Text="上游账号与社区" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" Margin="0,0,0,8"/>
                                                 <TextBlock Text="本工具沿用其开源代码，如需赞赏原作者、反馈上游问题或查阅完整教程，可通过以下入口前往。"
                                                            Style="{StaticResource AboutBodyTextStyle}" TextWrapping="Wrap" Margin="0,0,0,16"/>
 
@@ -8693,7 +8699,7 @@
                                                         <ImageBrush ImageSource="pack://application:,,,/neko.png"/>
                                                     </Ellipse.Fill>
                                                 </Ellipse>
-                                                <TextBlock Text="KuroNeko" Margin="12,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="KuroNeko" Margin="12,0,0,0" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6">
@@ -8702,7 +8708,7 @@
                                                         <ImageBrush ImageSource="pack://application:,,,/images/about_xiri.jpg" Stretch="UniformToFill"/>
                                                     </Ellipse.Fill>
                                                 </Ellipse>
-                                                <TextBlock Text="昔日" Margin="12,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="昔日" Margin="12,0,0,0" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6">
@@ -8711,7 +8717,7 @@
                                                         <ImageBrush ImageSource="pack://application:,,,/images/about_haohao.jpg" Stretch="UniformToFill"/>
                                                     </Ellipse.Fill>
                                                 </Ellipse>
-                                                <TextBlock Text="皓皓的小月" Margin="12,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="皓皓的小月" Margin="12,0,0,0" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6">
@@ -8720,7 +8726,7 @@
                                                         <ImageBrush ImageSource="pack://application:,,,/images/about_renji.jpg" Stretch="UniformToFill"/>
                                                     </Ellipse.Fill>
                                                 </Ellipse>
-                                                <TextBlock Text="仁济" Margin="12,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="仁济" Margin="12,0,0,0" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6">
@@ -8729,7 +8735,7 @@
                                                         <ImageBrush ImageSource="pack://application:,,,/images/about_wangting.jpg" Stretch="UniformToFill"/>
                                                     </Ellipse.Fill>
                                                 </Ellipse>
-                                                <TextBlock Text="王听" Margin="12,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="王听" Margin="12,0,0,0" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6">
@@ -8738,7 +8744,7 @@
                                                         <ImageBrush ImageSource="pack://application:,,,/images/about_yuebing.jpg" Stretch="UniformToFill"/>
                                                     </Ellipse.Fill>
                                                 </Ellipse>
-                                                <TextBlock Text="月饼" Margin="12,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="月饼" Margin="12,0,0,0" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6">
@@ -8747,14 +8753,14 @@
                                                         <ImageBrush ImageSource="pack://application:,,,/images/about_zhyi.jpg" Stretch="UniformToFill"/>
                                                     </Ellipse.Fill>
                                                 </Ellipse>
-                                                <TextBlock Text="zhyi" Margin="12,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="zhyi" Margin="12,0,0,0" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6">
                                                 <Border Width="42" Height="42" CornerRadius="{DynamicResource GlassRadius21}" Background="{DynamicResource GlassSurfaceSoft}" BorderBrush="{DynamicResource GlassSurfaceBorder}" BorderThickness="1">
-                                                    <TextBlock Text="?" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource GlassTextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="?" FontSize="18" FontWeight="630" Foreground="{DynamicResource GlassTextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <TextBlock Text="虚位以待..." Margin="12,0,0,0" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="虚位以待..." Margin="12,0,0,0" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </UniformGrid>
                                     </Border>
@@ -8766,7 +8772,7 @@
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                                     <TextBlock Text="⚙️" FontSize="15" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="核心开发环境" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="核心开发环境" FontSize="14" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                                 <WrapPanel>
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
@@ -8795,7 +8801,7 @@
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                                     <TextBlock Text="❤️" FontSize="15" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="特别鸣谢开源项目（名称按A~Z排序）" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="特别鸣谢开源项目（名称按A~Z排序）" FontSize="14" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
                                                 </StackPanel>
                                                 <WrapPanel>
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
@@ -8828,12 +8834,15 @@
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
                                                         <TextBlock Text="KernelSU" Style="{StaticResource AboutTagTextStyle}"/>
                                                     </Border>
-                                                    <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                        <TextBlock Text="Magisk (magiskboot)" Style="{StaticResource AboutTagTextStyle}"/>
-                                                    </Border>
-                                                    <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                        <TextBlock Text="Newtonsoft.Json" Style="{StaticResource AboutTagTextStyle}"/>
-                                                    </Border>
+                    <Border Style="{StaticResource AboutTagBorderStyle}">
+                        <TextBlock Text="Magisk (magiskboot)" Style="{StaticResource AboutTagTextStyle}"/>
+                    </Border>
+                    <Border Style="{StaticResource AboutTagBorderStyle}">
+                        <TextBlock Text="MiSans（小米字体）" Style="{StaticResource AboutTagTextStyle}"/>
+                    </Border>
+                    <Border Style="{StaticResource AboutTagBorderStyle}">
+                        <TextBlock Text="Newtonsoft.Json" Style="{StaticResource AboutTagTextStyle}"/>
+                    </Border>
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
                                                         <TextBlock Text="payload-dumper" Style="{StaticResource AboutTagTextStyle}"/>
                                                     </Border>
@@ -8855,13 +8864,15 @@
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
                                                         <TextBlock Text="ZstdSharp" Style="{StaticResource AboutTagTextStyle}"/>
                                                     </Border>
-                                                    <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                        <TextBlock Text="高通工具箱" Style="{StaticResource AboutTagTextStyle}"/>
-                                                    </Border>
-                                                </WrapPanel>
-                                            </StackPanel>
-                                        </StackPanel>
-                                    </Border>
+                    <Border Style="{StaticResource AboutTagBorderStyle}">
+                        <TextBlock Text="高通工具箱" Style="{StaticResource AboutTagTextStyle}"/>
+                    </Border>
+                </WrapPanel>
+                <TextBlock Text="界面字体使用 MiSans（小米科技有限责任公司）。字体文件按官方《MiSans 字体知识产权许可协议》原样内嵌、未作任何修改；完整条款见仓库 Fonts/MiSans-LICENSE.txt。"
+                           Style="{StaticResource AboutBodyTextStyle}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
 
                                     <!-- 赞助名单 -->
                                     <TextBlock Text="赞助与支持" Style="{StaticResource AboutSectionTitleStyle}"/>
@@ -9018,7 +9029,7 @@
                                             <Style TargetType="{x:Type DataGridColumnHeader}">
                                                 <Setter Property="Background" Value="{DynamicResource GlassHeader}"/>
                                                 <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
-                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="FontWeight" Value="520"/>
                                                 <Setter Property="Padding" Value="10,0"/>
                                                 <Setter Property="BorderThickness" Value="0"/>
                                                 <Setter Property="Height" Value="32"/>
@@ -9214,7 +9225,7 @@
                                                      Foreground="{DynamicResource GlassTextPrimary}"
                                                      BorderThickness="0"
                                                      Padding="10"
-                                                     FontFamily="Segoe UI"/>
+                                                     FontFamily="{StaticResource AppFontFamily}"/>
                                         </Border>
                                     </Grid>
                                 </GroupBox>
@@ -9230,7 +9241,7 @@
                             BorderThickness="1"
                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
                             FontSize="13"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Foreground="{DynamicResource GlassTextPrimary}"
                             Width="380"
                             Height="96"
@@ -9292,7 +9303,7 @@
                             BorderThickness="1"
                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
                             FontSize="13"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Foreground="{DynamicResource GlassTextPrimary}"
                             Height="96"
                             VerticalAlignment="Top"
@@ -9344,7 +9355,7 @@
                             BorderThickness="1"
                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
                             FontSize="13"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Foreground="{DynamicResource GlassTextPrimary}"
                             Width="380"
                             Height="102"
@@ -9396,7 +9407,7 @@
                                         </Button.Content>
                                     </Button>
                                     <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="GenerateFlashScriptButton" Content="开始生成" HorizontalAlignment="Left" Margin="253,36,0,0" VerticalAlignment="Top" Width="85" Click="GenerateFlashScriptButton_Click" Background="{DynamicResource GlassButtonPrimary}" BorderBrush="{DynamicResource GlassAccentBorder}" Foreground="{DynamicResource GlassOnAccent}"/>
-                                    <CheckBox Content="排除敏感文件" HorizontalAlignment="Left" Margin="-8,42,0,0" VerticalAlignment="Top" Checked="CheckBox_Checked_3" IsChecked="True" ToolTip="排除绑定指纹和基带的关键分区"/>
+                                    <CheckBox x:Name="ExcludeSensitiveFlashScriptCheckBox" Content="排除敏感文件" HorizontalAlignment="Left" Margin="-8,42,0,0" VerticalAlignment="Top" Checked="CheckBox_Checked_3" IsChecked="True" ToolTip="排除绑定指纹和基带的关键分区"/>
                                 </Grid>
                             </GroupBox>
                             <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}"
@@ -9407,7 +9418,7 @@
                             BorderThickness="1"
                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
                             FontSize="13"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Foreground="{DynamicResource GlassTextPrimary}"
                             Height="102"
                             VerticalAlignment="Top"
@@ -9459,7 +9470,7 @@
                             BorderThickness="1"
                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
                             FontSize="13"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Foreground="{DynamicResource GlassTextPrimary}"
                             Width="380"
                             Height="102"
@@ -9509,9 +9520,9 @@
                                         </Button.Content>
                                     </Button>
                                     <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="StartConvertFlashButton" Content="开始线刷" HorizontalAlignment="Left" Margin="253,41,0,0" VerticalAlignment="Top" Width="85" Click="StartConvertFlashButton_Click" BorderBrush="{DynamicResource GlassAccentBorder}" Background="{DynamicResource GlassButtonPrimary}" Foreground="{DynamicResource GlassOnAccent}"/>
-                                    <TextBlock HorizontalAlignment="Left" Margin="0,57,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="{DynamicResource GlassTextSecondary}" FontSize="10" RenderTransformOrigin="1.65,1.333" Width="174"><Run Text="未"/><Run Text="解包请"/><Run Text="先"/><Run Text="切换"/><Run Text="到欧加"/><Run Text="线刷"/><Run Text="区域"/><Run Language="zh-cn" Text="解包"/></TextBlock>
-                                    <CheckBox Content="清除数据" HorizontalAlignment="Left" Margin="-5,38,0,0" Checked="CheckBox_Checked_4" VerticalAlignment="Top"/>
-                                    <CheckBox Content="自动重启" HorizontalAlignment="Left" Margin="79,39,0,0" VerticalAlignment="Top"/>
+                                    <TextBlock HorizontalAlignment="Left" Margin="0,57,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="{DynamicResource GlassTextSecondary}" FontSize="10" RenderTransformOrigin="1.65,1.333" Width="174"><Run Text="未解包请先切换到欧加线刷区域解包"/></TextBlock>
+                                    <CheckBox x:Name="ConvertFlashWipeCheckBox" Content="清除数据" HorizontalAlignment="Left" Margin="-5,38,0,0" Checked="CheckBox_Checked_4" VerticalAlignment="Top"/>
+                                    <CheckBox x:Name="ConvertFlashRebootCheckBox" Content="自动重启" HorizontalAlignment="Left" Margin="79,39,0,0" VerticalAlignment="Top"/>
                                 </Grid>
                             </GroupBox>
                             <GroupBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius16}"
@@ -9522,7 +9533,7 @@
                             BorderThickness="1"
                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
                             FontSize="13"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Foreground="{DynamicResource GlassTextPrimary}"
                             Height="102"
                             VerticalAlignment="Top"
@@ -9604,7 +9615,7 @@
                             BorderThickness="1"
                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
                             FontSize="13"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Foreground="{DynamicResource GlassTextPrimary}"
                             Width="380"
                             Height="95"
@@ -9663,7 +9674,7 @@
                             BorderThickness="1"
                             BorderBrush="{DynamicResource GlassSurfaceBorder}"
                             FontSize="13"
-                            FontWeight="Bold"
+                            FontWeight="630"
                             Foreground="{DynamicResource GlassTextPrimary}"
                             Width="380"
                             Height="276"
@@ -9719,14 +9730,14 @@
 
                                     <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="GenerateOcdtButton" Content="生成 OCDT" HorizontalAlignment="Left" Margin="0,73,0,0" VerticalAlignment="Top" Width="338" Height="30" Click="GenerateOcdtButton_Click" Background="{DynamicResource GlassButtonPrimary}" BorderBrush="{DynamicResource GlassAccentBorder}" Foreground="{DynamicResource GlassOnAccent}"/>
 
-                                    <TextBlock HorizontalAlignment="Left" Margin="0,113,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="338" FontSize="11" Foreground="{DynamicResource GlassTextSecondary}" LineHeight="16"><Run Text="只需要选择你对应的处理器和项目和然后点击生成即可"/><Run Text="！"/><LineBreak/><Run/><Run Text="项目号如何获取？只需下载一个线刷包（售后包）并解压，然后找到线刷包中的version_info.txt文件，然后打开找到project=‘项目号’"/><Run Text="，将"/><Run Language="zh-cn" Text="项目号填入到此处点击生成."/></TextBlock>
+                                    <TextBlock HorizontalAlignment="Left" Margin="0,113,0,0" TextWrapping="Wrap" VerticalAlignment="Top" Width="338" FontSize="11" Foreground="{DynamicResource GlassTextSecondary}" LineHeight="16"><Run Text="选择对应的处理器和项目号后点击生成。项目号可在解压后的售后线刷包 version_info.txt 中查看 project= 字段。"/></TextBlock>
                                 </Grid>
                             </GroupBox>
                         </Grid>
                         <Grid
                         Name="OujiaFlashView" Style="{StaticResource GlassPageStyle}"
                         Visibility="Collapsed"
-                        TextElement.FontFamily="Microsoft YaHei UI"
+                        TextElement.FontFamily="{StaticResource AppFontFamily}"
                         Cursor="">
                             <Grid.Resources>
                                 <Style x:Key="OugaFlashCardGroupBoxStyle"
@@ -9739,9 +9750,9 @@
                                     
                                     <Setter Property="BorderThickness" Value="1"/>
                                     
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="Padding" Value="10"/>
                                 </Style>
 
@@ -9766,9 +9777,9 @@
                                 <Style x:Key="OugaFlashOptionCheckBoxStyle"
                                        TargetType="{x:Type CheckBox}"
                                        BasedOn="{StaticResource {x:Type CheckBox}}">
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="11.5"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="VerticalAlignment" Value="Center"/>
                                     <Setter Property="Margin" Value="0,0,9,0"/>
@@ -9780,9 +9791,9 @@
                                     <Setter Property="Height" Value="32"/>
                                     <Setter Property="VerticalContentAlignment" Value="Center"/>
                                     <Setter Property="Padding" Value="9,0"/>
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
@@ -9794,9 +9805,9 @@
                                        BasedOn="{StaticResource {x:Type ComboBox}}">
                                     <Setter Property="Height" Value="32"/>
                                     <Setter Property="Padding" Value="8,0"/>
-                                    <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+                                    <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}"/>
                                     <Setter Property="FontSize" Value="12"/>
-                                    <Setter Property="FontWeight" Value="Normal"/>
+                                    <Setter Property="FontWeight" Value="330"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
@@ -9807,7 +9818,7 @@
                                     <Setter Property="Height" Value="32"/>
                                     <Setter Property="Background" Value="{DynamicResource GlassHeader}"/>
                                     <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
-                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="FontWeight" Value="520"/>
                                     <Setter Property="BorderThickness" Value="0,0,0,1"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
                                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -9880,14 +9891,14 @@
                                                                    Margin="8,0,0,0"
                                                                    FontSize="12"
                                                                    Foreground="{DynamicResource GlassTextPrimary}"
-                                                                   FontWeight="Medium"/>
+                                                                   FontWeight="380"/>
                                                         <TextBlock Text="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, StringFormat={}{0:0}%}"
                                                                    HorizontalAlignment="Right"
                                                                    VerticalAlignment="Center"
                                                                    Margin="0,0,8,0"
                                                                    FontSize="12"
                                                                    Foreground="{DynamicResource GlassTextPrimary}"
-                                                                   FontWeight="Medium"/>
+                                                                   FontWeight="380"/>
                                                     </Grid>
                                                 </Border>
                                             </ControlTemplate>
@@ -10002,7 +10013,7 @@
                                 RowStyle="{StaticResource OugaFlashDataGridRowStyle}"
                                 CellStyle="{StaticResource OugaFlashDataGridCellStyle}"
                                 FontSize="12"
-                                FontFamily="Microsoft YaHei UI"
+                                FontFamily="{StaticResource AppFontFamily}"
                                 Foreground="{DynamicResource GlassTextPrimary}"
                                 Background="{DynamicResource GlassSurfaceSoft}"
                                 BorderBrush="{DynamicResource GlassSurfaceBorder}"
@@ -10126,7 +10137,7 @@
                                         <!-- 中心内容 -->
                                         <StackPanel Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding FlashProgressText}"  
-                                                    HorizontalAlignment="Center" FontSize="24" FontWeight="Bold" 
+                                                    HorizontalAlignment="Center" FontSize="24" FontWeight="630" 
                                                     Foreground="#1E90FF"/>
                                             <TextBlock Text="{Binding FlashProgressDetailText}" HorizontalAlignment="Center" 
                                                     FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" Margin="0,5,0,0"/>
@@ -10160,7 +10171,7 @@
                                                  VerticalContentAlignment="Stretch"
                                                  FontFamily="Cascadia Mono,Microsoft YaHei UI,Consolas"
                                                  FontSize="11.75"
-                                                 FontWeight="Normal"
+                                                 FontWeight="330"
                                                  Foreground="{DynamicResource GlassTextPrimary}"
                                                  VerticalScrollBarVisibility="Auto"
                                                  HorizontalScrollBarVisibility="Disabled"
@@ -10196,7 +10207,7 @@
                                                    VerticalAlignment="Center"
                                                    Foreground="{DynamicResource GlassTextSecondary}"
                                                    FontSize="12"
-                                                   FontWeight="SemiBold"
+                                                   FontWeight="520"
                                                    Margin="0,0,14,0"/>
                                         <CheckBox x:Name="FullPackageModeCheckBox"
                                                   Content="全量包模式"
@@ -10229,7 +10240,7 @@
                                                    VerticalAlignment="Center"
                                                    Foreground="{DynamicResource GlassTextSecondary}"
                                                    FontSize="12"
-                                                   FontWeight="SemiBold"
+                                                   FontWeight="520"
                                                    Margin="0,0,14,0"/>
                                         <CheckBox x:Name="PartitionTableValidationEnabledCheckBox"
                                                   Content="开启"
@@ -10741,7 +10752,7 @@
                                                VerticalAlignment="Center"
                                                Foreground="White"
                                                FontSize="12"
-                                               FontWeight="Medium"/>
+                                               FontWeight="380"/>
                                 </StackPanel>
                             </Border>
 
@@ -10761,7 +10772,7 @@
                                     Margin="10,0,0,0">
                             <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}"
                                 Name="VersionBadgeButton"
-                                ToolTip="本分支版本 正式版 V1.6.1（OS1.0.6.1.UMNMIXM），代码基线为上游 V3.7-260814-R56。点击查看关于本工具箱"
+                                ToolTip="本分支版本 正式版 V1.8.0，代码基线为上游 V3.7-260814-R56（已同步上游 2026-11-11 修订）。点击查看关于本工具箱"
                                 Background="{DynamicResource GlassAccentSoft}" BorderBrush="{DynamicResource GlassSurfaceBorder}"
                                 BorderThickness="1"
                                 Foreground="{DynamicResource GlassAccentText}"
@@ -10771,12 +10782,14 @@
                                 VerticalAlignment="Center"
                                 Click="VersionBadgeButton_Click">
                                 <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                                    <TextBlock Text="正式版 V1.6.1"
+                                    <TextBlock x:Name="VersionBadgeTitle"
+                                               Text="正式版 V1.8.0"
                                                FontSize="12"
-                                               FontWeight="SemiBold"
+                                               FontWeight="520"
                                                Foreground="{DynamicResource GlassAccentText}"
                                                HorizontalAlignment="Center"/>
-                                    <TextBlock Text="OS1.0.6.1.UMNMIXM"
+                                    <TextBlock x:Name="VersionBadgeBaseline"
+                                               Text="V3.7-260814-R56"
                                                FontSize="9"
                                                Foreground="{DynamicResource GlassTextSecondary}"
                                                HorizontalAlignment="Center"/>
@@ -10903,9 +10916,9 @@
                                     <TextBlock x:Name="LanguageSwitchLabel"
                                                Text="EN"
                                                Margin="4,0,0,0"
-                                               FontFamily="Segoe UI"
+                                               FontFamily="{StaticResource AppFontFamily}"
                                                FontSize="10"
-                                               FontWeight="SemiBold"
+                                               FontWeight="520"
                                                VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
@@ -10969,7 +10982,7 @@
                                                HorizontalAlignment="Left"
                                                VerticalAlignment="Center"
                                                FontSize="12"
-                                               FontWeight="Medium"
+                                               FontWeight="380"
                                                Foreground="{DynamicResource GlassTextSecondary}"
                                                CacheMode="BitmapCache"
                                                TextOptions.TextFormattingMode="Display"
@@ -11085,7 +11098,7 @@
                 <!-- 前景内容层，为了防止前景也被模糊，单独放一个覆盖层显示文字和加载圈 -->
                 <Grid x:Name="LoadingContent" Panel.ZIndex="1000" Visibility="Collapsed" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="Transparent">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="正在初始化程序环境..." FontSize="18" FontWeight="Bold" Foreground="{DynamicResource GlassTextPrimary}" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                        <TextBlock Text="正在初始化程序环境..." FontSize="18" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" HorizontalAlignment="Center" Margin="0,0,0,20"/>
                         <hc:LoadingCircle IsRunning="True" DotSpeed="3" DotDiameter="8" Foreground="{DynamicResource GlassAccentText}" Margin="0,0,0,0"/>
                     </StackPanel>
                 </Grid>

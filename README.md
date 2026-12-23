@@ -17,12 +17,13 @@
 | 启动计数上报 | 移除。原实现每次启动向 `violettool.top/web-api/open-count/increment` POST 一次，会污染原作者的统计数据 |
 | 关于页面 | 重写为来源归属 + 许可证说明；上游作者头像、收款码与 B 站 / 抖音 / Telegram 入口全部保留，但逐项标注"属于上游原作者，本修改版与其无隶属或背书关系"，并保留上游代码贡献者鸣谢与开源项目列表 |
 | 上游多语 README | 删除 `docs/` 下六份翻译文档，其内容描述上游完整版功能集，与本仓库实际状态不符 |
-| 版本号 | 徽章为 `正式版 V1.6.1`，其下是上游格式的机型版本串 `OS1.0.6.1.UMNMIXM`；程序集 `Version=1.6.1`、`InformationalVersion=1.6.1+OS1.0.6.1.UMNMIXM`。无线调试窗口（`Window1`）的标题版本串同步 |
+| 版本号 | 徽章为 `正式版 V1.8.0`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=1.8.0`、`InformationalVersion=1.8.0+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
 | 主题色 | 由上游紫色系改为蓝色：主色 `#FF2E7CD6`、强调色 `#FF4A90E2`，其余紫/品红按 HSL 色相旋转到 200°–230° 区间，明度与透明度保持不变（涉及 `MainWindow.xaml` / `Window1.xaml` / `HorizontalBattery.xaml` / `App.xaml` 与 `HorizontalBattery.xaml.cs`，共 130 余处色值） |
 | 版本号徽章点击 | 原实现点击徽章打开上游 QQ 群分享页（`JoinQQGroupButton_Click`），已改为跳转本工具「关于」页（`VersionBadgeButton_Click`），控件更名为 `VersionBadgeButton`，`oujiaflash.cs` 刷写日志里的版本取值同步改名。本仓库不再有任何指向上游 QQ 群的入口 |
 | 侧边栏导航 | `hc:SideMenu` 的 `ExpandMode` 由 `Freedom` 改为 `ShowAll` 并常驻展开（配 `NavTopItemStyle` / `NavLeafItemStyle` 收紧行高，22 行一屏显示）。上游分组折叠依赖 `SideMenuItem.IsSelected`，启动时只有一处伪造点击展开"刷写功能"，其余分组永远点不开；同时删除三段绑定到 HandyControl 3.5.1 中并不存在的 `IsExpanded` 的箭头触发器 |
 | 安装包 | 新增 WiX MSI 与 Inno Setup EXE 两套每用户安装包，见「打包」 |
 | 启动耗时 | 图标改为构建期预转换的矢量资源，并去掉启动遮罩里的人为等待，冷启动约 4.1 秒降到 1.5 秒，见「图标与启动性能」 |
+| 界面字体 | 全局 UI 字体改为小米 **MiSans**（原样内嵌官方 Regular / Medium / Semibold / Bold 四个 OTF 字样）；图标字体与等宽日志字体保留原样，详见「界面字体（MiSans）」 |
 
 ## 功能范围
 
@@ -65,6 +66,9 @@
 开发环境：Windows 10 / 11，.NET 8 SDK 或更高版本。
 
 ```powershell
+# 首次构建前：取回 MiSans 字体（字体原件不入库，理由见「界面字体（MiSans）」）
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/get-misans-fonts.ps1
+
 dotnet restore JiaHaoToolBox/JiaHaoToolBox.csproj
 dotnet build JiaHaoToolBox/JiaHaoToolBox.csproj -c Debug
 ```
@@ -133,14 +137,71 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 >
 > 还有一个坑会把测试结论整个带偏：Windows 的前台锁会让 `SetForegroundWindow` 静默失败，硬件点击就落到隔壁进程的窗口上，看上去像「点导航没反应」。两个脚本里的 `Force-Foreground`（`AttachThreadInput` + 一次 ALT `keybd_event` + `BringWindowToTop`）和点击前用 `WindowFromPoint`+`GetAncestor(GA_ROOTOWNER)` 校验命中的确实是本进程窗口，就是为这个；日志里出现 `OCCLUDED` 说明抢前台失败过。
 
+## 界面字体（MiSans）
+
+全局界面字体为小米 **MiSans**，来自小米官方字体页 <https://hyperos.mi.com/font/zh/download/>，使用官方压缩包 `MiSans.zip` 中**未作任何修改**的四个 OTF 字样，内嵌为 WPF `Resource`（`JiaHaoToolBox/Fonts/`，不依赖系统安装）：
+
+![MiSans 字重预览（本地 WPF 渲染的字体样张，非应用界面截图）](docs/misans-preview.png)
+
+| 文件 | 官方字样 | OpenType 字重 | 应用内使用 |
+| --- | --- | ---: | --- |
+| `MiSans-Regular.otf` | Regular | 330 | 正文默认（窗口根 `FontWeight="330"`） |
+| `MiSans-Medium.otf` | Medium | 380 | 中等强调 `380` |
+| `MiSans-Semibold.otf` | Semibold | 520 | 半粗 `520` |
+| `MiSans-Bold.otf` | Bold | 630 | 粗体 `630` |
+
+> **为什么字重写成数字**：MiSans 的字重数值与系统字体不同（Regular=330、Medium=380、Semibold=520、Bold=630），而 WPF 按“最接近数值”选字重。若沿用 `Normal(400)/SemiBold(600)/Bold(700)`，实际会落到 Medium/Bold/Heavy 上，正文偏粗、层级错位。因此全站 XAML/C# 的字重统一映射为 MiSans 的真实字重，定义集中在 `JiaHaoToolBox/Platform/AppTypography.cs`。
+
+- **入口**：`App.xaml` 资源 `AppFontFamily` = `pack://application:,,,/JiaHaoToolBox;component/Fonts/#MiSans`，各窗口根及 `MainWindow.xaml` 的显式 `FontFamily` 均引用它；代码动态创建的控件使用 `AppTypography.UiFont`（按官方文档用 `new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#MiSans")` 两段式构造）。
+- **保留原字体的部分**：`Segoe MDL2 Assets`（标题栏等处的图标字形）、`Cascadia Mono` / `Consolas`（Fastboot 日志、文件列表等需要对齐的等宽区域，中文仍回退微软雅黑 UI）。
+- **许可与署名**：MiSans 免费商用，但官方《MiSans 字体知识产权许可协议》要求“在软件中特别注明使用了 MiSans 字体”，且不得改编字体文件或**单独再分发字体软件**。本程序已在「关于 → 技术栈与开源致谢」中注明，并在 `JiaHaoToolBox/Fonts/MiSans-LICENSE.txt` 保存官方协议原文与来源、文件 SHA-256。
+- **字体原件不入库**：因为协议禁止单独再分发字体文件，仓库只提交许可文本，不提交 4 个 OTF；首次构建（或克隆后）先运行 `tools/get-misans-fonts.ps1` 从官方地址取回并校验，缺字体时构建会给出 `WARN` 提示，程序会回退到系统字体。安装包中的字体是作为程序集 `Resource` 内嵌的，属于官方 FAQ 明确允许的“嵌入式字体”用法。
+- 修改字体时只需替换 `JiaHaoToolBox/Fonts/` 下对应文件并重新构建；若更换字重体系，请同步更新 `AppTypography.cs` 与上述映射。
+
+### 本地交互预览（不必运行 EXE）
+
+`preview/misans-preview.html` 是一个自包含的离线预览页，方便在不编译、或本机 Smart App Control 拦截未签名构建产物时直接看效果。**它使用真实 MiSans 字体、真实主题背景素材和真实页面文案，但页面布局、示例设备数据与卡片是重新绘制的“界面示意”，不是真实主窗口的截图或运行界面**；真实应用布局以 `MainWindow.xaml` 为准：
+
+- 用浏览器直接打开（或运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-misans-preview.ps1` 重新生成；由 `preview/misans-preview.template.html` 生成，约 34.5 MB）。
+- 使用与程序相同的 4 个 MiSans OTF、真实 `images/glass-light.png` / `glass-dark.png` 主题背景与 SVG 图标；可点击 19 个侧边栏功能项、用标题栏的 ☾/☀ 按钮或「工具设置 → 深色模式」切换浅色深色主题，并在「工具设置」整页切换 MiSans ↔ 微软雅黑 UI 做对照。
+- 也支持深链参数：`misans-preview.html?page=ToolSettings&theme=dark`、`?page=AboutTool`、`?page=BasicFlash&theme=dark` 等。
+- 预览页只展示字体与界面观感，不连接设备、不执行任何刷机操作；字体样张见 `docs/misans-preview.png`。
+
+> 生成出来的 `preview/misans-preview.html`（约 34.5 MB，内嵌字体）不入库，运行上面的脚本随时重建；`preview/misans-preview.template.html`、`preview/app-icon.png` 与生成脚本会随仓库提交。
+
+## 上游同步（2026-11-11 上游修订）
+
+本分支在 2026-12-23 以三方合并（`git merge-file`，基线为派生时点的上游提交 `4018e635`）同步了上游 `Smart-Paocai/VioletToolBox` 在 2026-09-18 之后的所有代码改动，同时保留本分支的品牌、MiSans 字体、玻璃主题与性能优化：
+
+| 上游改动 | 落地文件 | 说明 |
+| --- | --- | --- |
+| `fix: adb/fastboot 输出按 UTF-8 解码，修复中文乱码`（`74bf4085`） | `MainWindow.xaml.cs` | `GetCommandOutput` 显式设 `StandardOutputEncoding` / `StandardErrorEncoding` 为 UTF-8，设备返回的中文属性不再因系统 GBK 代码页变乱码 |
+| `3.7版本完整源码`（`3e433b6d`） | `MainWindow.HiddenEnvironment.cs`、`MainWindow.xaml`、`RomDownload.cs` | 隐藏环境模块安装/清理逻辑简化；隐藏环境资源包升到 V7.0；Rom 专区新增 C16 机型解析与链接偏好逻辑 |
+| `feat: add Japanese UI localization`（`c5190b6f`、`9c1098a1`） | `MainWindow.Localization.cs`（37 KB → 91 KB）、`MainWindow.xaml`、`MainWindow.xaml.cs`、`RomDownload.cs`、`MainWindow.EdlFlash.cs`、`oujiaflash.cs` | 新增日语界面（约 800 条译文），标题栏语言按钮可在 简体中文 → English → 日本語 之间循环；ComboBox 等控件改用 `GetRawLocalizedContent` 读取原始中文内容，切语言后命令仍能正确匹配 |
+| 构建修订 | `JiaHaoToolBox.csproj` | `fh_loader.exe` 补 `CopyToOutputDirectory/CopyToPublishDirectory`，否则装出来的 EDL 页面缺 sahara 加载器 |
+| 文案修订 | `MainWindow.xaml` | 降级助手提示、OCDT 项目号说明、模块列表布局等按上游改写；刷脚本“排除敏感文件”、线刷“清除数据/自动重启”补 `x:Name`（上游代码已改为直接引用） |
+
+与本分支的差异保留：品牌名/图标/关于页、MiSans 全局字体（日文界面同样使用 MiSans，其 29571 个字形覆盖假名与全角符号）、液态玻璃主题、页面切换统一走 `ShowPage`、设备探测与外部工具查找优化等。上游新增的本地化投稿脚本（`scripts/submit-localization.ps1` 等）属于向上游贡献翻译的开发工具，未并入本仓库。
+### 版本号与上游基线（单一来源）
+
+程序版本与上游基线只在两处定义，界面文案全部由 `Platform/AppVersionInfo.cs` 在运行期生成：
+
+| 项 | 定义位置 | 当前值 |
+| --- | --- | --- |
+| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `1.8.0` |
+| 上游基线 | `InformationalVersion` 的 `+` 后缀 | `V3.7-260814-R56` |
+
+- 徽章标题、徽章副行（上游基线）、关于页版本说明、工具提示、无线调试窗口标题都由 `AppVersionInfo` 生成，**切换界面语言后会自动换成对应语言**（简体 / English / 日本語），不会再出现“中文一套、英文还是旧值”。
+- 以前徽章下面那行写死的 `OS1.0.6.1.UMNMIXM` 是上游旧徽章里的 ColorOS 固件串，与本程序版本无关、也永不会更新，现已替换为真正会随同步更新的上游基线标签。
+- 升级版本：只改 `csproj` 的 `Version` 与 `InformationalVersion`，再重跑打包脚本即可，其余文件不用再手工同步（安装包脚本仍各自保留版本号，属于打包元数据）。
 ## 打包
 
-`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.6.1，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
+`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.8.0，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
 
 | 产物 | 工具 | 说明 |
 | --- | --- | --- |
-| `out/JiaHaoToolBox-Setup-1.6.1.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
-| `out/JiaHaoToolBox-Setup-1.6.1.exe` | Inno Setup 6 | `setup/JiaHaoToolBox.iss`，`PrivilegesRequired=lowest`，向导界面为简体中文（`setup/languages/ChineseSimplified.isl`） |
+| `out/JiaHaoToolBox-Setup-1.8.0.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
+| `out/JiaHaoToolBox-Setup-1.8.0.exe` | Inno Setup 6 | `setup/JiaHaoToolBox.iss`，`PrivilegesRequired=lowest`，向导界面为简体中文（`setup/languages/ChineseSimplified.isl`） |
 
 两者的许可证页面都用 `setup/license.rtf`（由 `node tools/make-license-rtf.mjs` 从 `LICENSE` 生成，纯 ASCII 以免 RTF 编码错乱；版本号直接从 `setup/JiaHaoToolBox.iss` 读，不会再出现「改了脚本没重跑、安装包上还挂着 1.2.0」）。
 
