@@ -1,175 +1,148 @@
-<!-- Prism UI 全局控件样式（Apple Liquid Glass 皮肤）。
-     由 App.xaml 合并、位置在语义画刷之后：键名与面积沿用这个 WPF 项目的既有习惯，
-     外观按嘉豪Clash / FlClash 的 Prism UI 重做——胶囊按钮、填充式输入框、52×32 开关、圆角提示气泡。
-     这里只放「不针对具体页面」的隐式样式与可复用键样式；页面自己的布局留在 MainWindow.xaml。 -->
+<!-- Prism UI · Liquid Glass 全局控件样式。
+     按钮：玻璃胶囊 —— 半透明填充 + 迎光描边 + 顶部高光层（sheen），主按钮用蓝渐变 + 蓝色光晕。
+     输入框：圆角玻璃填充字段；开关 52×32；提示气泡圆角深色。 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- 胶囊按钮的共用模板：背景跟随 Button.Background，悬停/按下只改透明度，主色由样式给 -->
-    <ControlTemplate x:Key="PrismPillButtonTemplate" TargetType="{x:Type Button}">
-        <Border x:Name="PillBorder"
-                Background="{TemplateBinding Background}"
-                BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="{TemplateBinding BorderThickness}"
-                CornerRadius="{DynamicResource GlassPillRadius}"
-                SnapsToDevicePixels="True">
+    <!-- ===== 玻璃胶囊按钮模板（次按钮 / 默认按钮） ===== -->
+    <ControlTemplate x:Key="PrismGlassButtonTemplate" TargetType="{x:Type Button}">
+        <Grid>
+            <Border x:Name="PillBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="17"
+                    SnapsToDevicePixels="True" />
+            <Border Background="{DynamicResource GlassButtonSheen}"
+                    CornerRadius="17"
+                    IsHitTestVisible="False" />
             <ContentPresenter Margin="{TemplateBinding Padding}"
                               HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                               RecognizesAccessKey="True"
                               TextElement.Foreground="{TemplateBinding Foreground}" />
-        </Border>
+        </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="PillBorder" Property="Opacity" Value="0.88" />
+                <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource GlassButtonGlassHover}" />
+                <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}" />
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="PillBorder" Property="Opacity" Value="0.72" />
+                <Setter TargetName="PillBorder" Property="Opacity" Value="0.8" />
             </Trigger>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter TargetName="PillBorder" Property="Opacity" Value="0.42" />
+                <Setter Property="Cursor" Value="Arrow" />
             </Trigger>
         </ControlTemplate.Triggers>
     </ControlTemplate>
 
-    <!-- 默认按钮：次级胶囊。主操作请显式用 GlassButtonPrimary 或 PrismPrimaryButtonStyle -->
+    <!-- ===== 主按钮模板：蓝渐变 + 光晕 ===== -->
+    <ControlTemplate x:Key="PrismPrimaryButtonTemplate" TargetType="{x:Type Button}">
+        <Grid>
+            <Border x:Name="PillBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="18"
+                    Effect="{DynamicResource GlassGlow}"
+                    SnapsToDevicePixels="True" />
+            <Border Background="{DynamicResource GlassButtonSheen}"
+                    CornerRadius="18"
+                    IsHitTestVisible="False" />
+            <ContentPresenter Margin="{TemplateBinding Padding}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True"
+                              TextElement.Foreground="{TemplateBinding Foreground}" />
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource GlassPrimaryGradientHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="PillBorder" Property="Opacity" Value="0.82" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="PillBorder" Property="Opacity" Value="0.42" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!-- 默认 Button：玻璃胶囊 -->
     <Style TargetType="{x:Type Button}">
         <Setter Property="Height" Value="34" />
         <Setter Property="Padding" Value="14,0" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="520" />
         <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}" />
-        <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}" />
-        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource GlassButtonGlassFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassButtonGlassBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="Template" Value="{StaticResource PrismPillButtonTemplate}" />
+        <Setter Property="Template" Value="{StaticResource PrismGlassButtonTemplate}" />
     </Style>
 
-    <!-- 有声量的次级胶囊（像卡片里的动作按钮）：悬停浮到主色浅底 -->
+    <!-- 次按钮（有文字标签的玻璃胶囊） -->
     <Style x:Key="PrismTonalButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Height" Value="36" />
+        <Setter Property="Height" Value="34" />
         <Setter Property="Padding" Value="16,0" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="520" />
         <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}" />
-        <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}" />
-        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource GlassButtonGlassFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassButtonGlassBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="PillBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{DynamicResource GlassPillRadius}"
-                            SnapsToDevicePixels="True">
-                        <ContentPresenter Margin="{TemplateBinding Padding}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          RecognizesAccessKey="True"
-                                          TextElement.Foreground="{TemplateBinding Foreground}" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource GlassAccentSoft}" />
-                            <Setter Property="Foreground" Value="{DynamicResource GlassAccentText}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource GlassAccent}" />
-                            <Setter Property="Foreground" Value="{DynamicResource GlassOnAccent}" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="PillBorder" Property="Opacity" Value="0.42" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Template" Value="{StaticResource PrismGlassButtonTemplate}" />
     </Style>
 
-    <!-- 主操作胶囊：实心主色 -->
-    <Style x:Key="PrismPrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource PrismTonalButtonStyle}">
-        <Setter Property="Background" Value="{DynamicResource GlassButtonPrimary}" />
+    <!-- 主操作胶囊：蓝渐变 + 光晕 -->
+    <Style x:Key="PrismPrimaryButtonStyle" TargetType="{x:Type Button}">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="520" />
         <Setter Property="Foreground" Value="{DynamicResource GlassOnAccent}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="PillBorder"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="{DynamicResource GlassPillRadius}"
-                            SnapsToDevicePixels="True">
-                        <ContentPresenter Margin="{TemplateBinding Padding}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          RecognizesAccessKey="True"
-                                          TextElement.Foreground="{TemplateBinding Foreground}" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource GlassButtonPrimaryHover}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="PillBorder" Property="Opacity" Value="0.8" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="PillBorder" Property="Opacity" Value="0.42" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Background" Value="{DynamicResource GlassPrimaryGradient}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassButtonGlassBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template" Value="{StaticResource PrismPrimaryButtonTemplate}" />
     </Style>
 
-    <!-- 无底色的安静按钮：只给文字/图标，悬停时浮出一层淡墨 -->
+    <!-- 安静按钮（页头图标/文字）：更薄的玻璃胶囊 -->
     <Style x:Key="PrismQuietButtonStyle" TargetType="{x:Type Button}">
-        <Setter Property="Height" Value="30" />
+        <Setter Property="Height" Value="34" />
         <Setter Property="Padding" Value="10,0" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="520" />
         <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource GlassButtonGlassFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassButtonGlassBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type Button}">
-                    <Border x:Name="QuietBorder"
-                            Background="{TemplateBinding Background}"
-                            CornerRadius="{DynamicResource GlassPillRadius}"
-                            SnapsToDevicePixels="True">
-                        <ContentPresenter Margin="{TemplateBinding Padding}"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"
-                                          TextElement.Foreground="{TemplateBinding Foreground}" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="QuietBorder" Property="Background" Value="{DynamicResource GlassRowHover}" />
-                            <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}" />
-                        </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="QuietBorder" Property="Opacity" Value="0.7" />
-                        </Trigger>
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="QuietBorder" Property="Opacity" Value="0.42" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template" Value="{StaticResource PrismGlassButtonTemplate}" />
     </Style>
 
-    <!-- 开关：Prism 52×32 轨道 + 24 白色滑块（与 FlClash switch.dart 的数值一致） -->
+    <!-- 开关：Prism 52×32 轨道 + 24 白色滑块 -->
     <Style x:Key="PrismSwitchStyle" TargetType="{x:Type ToggleButton}">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
@@ -182,7 +155,7 @@
                             Width="52"
                             Height="32"
                             Background="{DynamicResource GlassSwitchTrackOff}"
-                            CornerRadius="{DynamicResource GlassPillRadius}">
+                            CornerRadius="16">
                         <Border x:Name="Thumb"
                                 Width="24"
                                 Height="24"
@@ -190,7 +163,7 @@
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
                                 Background="{DynamicResource GlassSwitchThumb}"
-                                CornerRadius="{DynamicResource GlassPillRadius}">
+                                CornerRadius="12">
                             <Border.Effect>
                                 <DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="1" Direction="270" Opacity="0.22" />
                             </Border.Effect>
@@ -211,7 +184,7 @@
         </Setter>
     </Style>
 
-    <!-- 输入框：填充式圆角字段，聚焦时描边换成主色 -->
+    <!-- 输入框：圆角玻璃字段，聚焦描边换主色 -->
     <Style TargetType="{x:Type TextBox}">
         <Setter Property="Height" Value="34" />
         <Setter Property="Padding" Value="12,0" />
@@ -219,7 +192,7 @@
         <Setter Property="FontWeight" Value="330" />
         <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}" />
         <Setter Property="Background" Value="{DynamicResource GlassField}" />
-        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassButtonGlassBorder}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CaretBrush" Value="{DynamicResource GlassTextPrimary}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource GlassAccent}" />
@@ -255,7 +228,7 @@
         </Setter>
     </Style>
 
-    <!-- 提示气泡：深色小胶囊 -->
+    <!-- 提示气泡 -->
     <Style TargetType="{x:Type ToolTip}">
         <Setter Property="Foreground" Value="{DynamicResource GlassTooltipForeground}" />
         <Setter Property="Background" Value="{DynamicResource GlassTooltipBackground}" />

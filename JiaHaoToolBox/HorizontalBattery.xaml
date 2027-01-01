@@ -27,16 +27,16 @@
         <Rectangle x:Name="BatteryOutline"
                    HorizontalAlignment="Stretch"
                    VerticalAlignment="Stretch"
-                   Stroke="#FF4A90E2" StrokeThickness="3"
+                   Stroke="#FF2F83FF" StrokeThickness="3"
                    RadiusX="10" RadiusY="10"
                    Fill="Transparent">
             <Rectangle.Effect>
-                <DropShadowEffect Color="#FF4A90E2" BlurRadius="8" ShadowDepth="3" Direction="270" Opacity="0.5"/>
+                <DropShadowEffect Color="#FF2F83FF" BlurRadius="8" ShadowDepth="3" Direction="270" Opacity="0.5"/>
             </Rectangle.Effect>
         </Rectangle>
 
         <!-- 电池正极（右侧的小凸起） -->
-        <Rectangle Width="10" Height="20" Fill="#FF4A90E2"
+        <Rectangle Width="10" Height="20" Fill="#FF2F83FF"
                    HorizontalAlignment="Right"
                    VerticalAlignment="Center"
                    Margin="0,0,-12,0"/>

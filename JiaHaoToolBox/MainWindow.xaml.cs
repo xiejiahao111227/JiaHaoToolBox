@@ -445,8 +445,94 @@ namespace WpfApp1
             if (sender is System.Windows.Controls.RadioButton item)
             {
                 ClearOtherSideMenuItemsSelection(item);
+                SetPageTitle(NavTitleZh(item.Name));
                 InvokeNavByName(item.Name);
             }
+        }
+
+        // 侧栏名称 -> 页头大标题的中文源文案（与本地化字典共用同一套 key）。
+        private static string NavTitleZh(string navName)
+        {
+            switch (navName)
+            {
+                case "HomeButton": return "主页";
+                case "ScreenMirrorButton": return "投屏";
+                case "BasicFlashButton": return "基本刷入";
+                case "FastbootVisualizationButton": return "可视刷写";
+                case "OugaFlashButton": return "欧加线刷";
+                case "EdlFlashButton": return "EDL刷写";
+                case "ColorOSAssistantButton": return "降级助手";
+                case "HiddenEnvironmentButton": return "模块专区";
+                case "VioletDownload": return "断点续传";
+                case "SystemZoneButton": return "文件传输";
+                case "AutorootButton": return "脱机修补";
+                case "AppManagementButton": return "应用管理";
+                case "AndroidGeneralButton": return "安卓通用";
+                case "PayloadButton": return "Payload";
+                case "BackupAssistantButton": return "备份助手";
+                case "DownloadZoneButton": return "下载专区";
+                case "RomDownload": return "Rom专区";
+                case "ToolSettingsButton": return "工具设置";
+                case "AboutToolButton": return "关于";
+                default: return "主页";
+            }
+        }
+
+        private string _currentPageTitleZh = "主页";
+
+        // 页头大标题：根据当前导航项切换，并按当前界面语言本地化。
+        private void SetPageTitle(string zhTitle)
+        {
+            _currentPageTitleZh = zhTitle;
+            if (PageTitleText != null)
+            {
+                PageTitleText.Text = LocalizeUiText(zhTitle);
+            }
+        }
+
+        // 侧栏展开/收起：48px 图标轨 ↔ 220px 带文字（对应 Prism NavigationSidebar 的 compact / expanded）。
+        private bool _navExpanded;
+
+        private void NavToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            _navExpanded = !_navExpanded;
+            NavColumn.Width = new GridLength(_navExpanded ? 220 : 48);
+            if (NavToggleButton != null)
+            {
+                NavToggleButton.ToolTip = _navExpanded ? "收起导航" : "展开导航";
+            }
+            if (NavItemsPanel == null) return;
+            foreach (var child in NavItemsPanel.Children)
+            {
+                if (!(child is System.Windows.Controls.RadioButton item) || !(item.Content is System.Windows.Controls.StackPanel panel))
+                {
+                    continue;
+                }
+                item.HorizontalContentAlignment = _navExpanded ? System.Windows.HorizontalAlignment.Left : System.Windows.HorizontalAlignment.Center;
+                panel.HorizontalAlignment = _navExpanded ? System.Windows.HorizontalAlignment.Left : System.Windows.HorizontalAlignment.Center;
+                panel.Margin = _navExpanded ? new Thickness(10, 0, 0, 0) : new Thickness(0);
+                foreach (var sub in panel.Children)
+                {
+                    if (sub is System.Windows.Controls.TextBlock label && Equals(label.Tag, "NavLabel"))
+                    {
+                        label.Visibility = _navExpanded ? Visibility.Visible : Visibility.Collapsed;
+                    }
+                }
+            }
+            ClearOtherSideMenuItemsSelection(FindCheckedNavItem());
+        }
+
+        private System.Windows.Controls.RadioButton FindCheckedNavItem()
+        {
+            if (NavItemsPanel == null) return null;
+            foreach (var child in NavItemsPanel.Children)
+            {
+                if (child is System.Windows.Controls.RadioButton item && item.IsChecked == true)
+                {
+                    return item;
+                }
+            }
+            return null;
         }
 
         // 「导航元素名 -> 页面」的分发表：左栏的 SideMenu_SelectionChanged 与 DirectItem_PreviewMouseLeftButtonUp
@@ -1072,6 +1158,7 @@ namespace WpfApp1
                 {
                     homeItem.IsChecked = true;
                 }
+                SetPageTitle("主页");
 
                 // 隐藏加载遮罩层
                 if (this.FindName("LoadingOverlay") is Grid overlay && this.FindName("LoadingContent") is Grid content)

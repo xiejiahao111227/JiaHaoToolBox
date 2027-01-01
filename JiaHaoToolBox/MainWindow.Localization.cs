@@ -1220,6 +1220,7 @@ namespace WpfApp1
             UpdateLanguageSwitchButton();
             ApplyVersionTexts();
             UpdateNavAutomationNames();
+            RefreshPageTitleText();
 
             if (NeedsTranslation)
             {
@@ -1635,6 +1636,15 @@ namespace WpfApp1
                 {
                     AutomationProperties.SetName(item, LocalizeUiText(zh));
                 }
+            }
+        }
+
+        // 页头大标题是由导航项在运行期写入的，切换语言时要按同一张译文表重新套用。
+        private void RefreshPageTitleText()
+        {
+            if (PageTitleText != null)
+            {
+                PageTitleText.Text = LocalizeUiText(_currentPageTitleZh);
             }
         }
 

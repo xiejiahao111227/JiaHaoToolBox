@@ -501,3 +501,49 @@ git merge-file -p --diff3  <本仓库文件>  <上游 4018e635 版本>  <上游 
 - 像素采样确认两套色板均生效：浅色 chrome `#E7E8EE` / page `#EFEFF4` / card `#FBFBFD`；深色 chrome `#17191D` / page `#0E1013` / card `#1B1E22`。
 - 真实窗口截图（PrintWindow 抓取，非 HTML 示意）：`preview/prism-ui/` 下 `home-light.png`、`home-dark.png`、`settings-light.png`、`settings-dark.png`、`about-light.png`、`about-dark.png`、`settings-en-light.png`。
 - 说明：本机模型无法读取图片，截图仅经像素采样与 UI Automation 树校验；设计参考是 FlClash 源码中写明的数值（表面层级、52×32 开关、AppCorner 刻度）。
+
+## 14. 对齐嘉豪Clash PC 真实界面的二次重写（1.9.1，2027-01-01）
+
+### 14.1 背景
+
+1.9.0 只借用了 Prism 的配色概念，自己做成了 188px 文字侧栏 + 亮色页面的通用设置风，与嘉豪Clash PC 实际界面差距明显。本版对齐真实界面：
+
+- 参考来源：`嘉豪Clash-PC-screenshots/06-安装后的嘉豪Clash-仪表盘.png`（1264×758 实机截图）逐像素取色/测尺寸；`FlClash/plugins/prism_ui/lib/sidebar.dart`（compact 48 / expanded 220、item 40、gap 4、icon 24、selectedFill onSurface 8%、indicator 3×16 primary）；`FlClash/lib/views/dashboard/dashboard.dart`、`layout.dart`、`status_card.dart`（4 列栅格、gap 22、padding 16/24、行高 176/56/152、卡片圆角 16、StatusCard 圆形主按钮 84–104px）。
+- 取到的深色色板：chrome `#1C1D21`、page `#131315`、card `#252628`、block `#2E2F33`、inset `#323235`、主色 `#2F83FF`、成功 `#37AE53`、危险 `#D80027`、文字 `#F5F6FF / #C1C6D7 / #8B90A0`。
+
+### 14.2 改动
+
+| 范围 | 文件 | 内容 |
+| --- | --- | --- |
+| 色板 | `Theme/Glass.Dark.xaml`、`Theme/Glass.Light.xaml`、`Glass.Radius.xaml` | 深色换成上述实测值；浅色为同语义色阶纸白版本；卡片圆角从 24 改回 16；新增 `GlassSelectedFill`（onSurface 8%）；标题栏改横向微渐变画刷 |
+| 外壳 | `MainWindow.xaml`、`MainWindow.xaml.cs` | 移除 188px 文字侧栏与浮动内容窗格；改为 48px 图标轨（可展开 220px）+ 32px 标题栏 + 56px 页头（24px 大标题 + 操作区）+ 内容页。19 个导航项改为单色遮罩图标 + 悬停显示的 `NavLabel`，选中为 8% 填充胶囊 + 3px 主色指示条；`NavToggleButton_Click` 负责展开/收起；`NavItem_Checked` 同时设置页头标题（`PageTitleText`，随语言本地化） |
+| 首页 | `HomeView` | 4 列栅格仪表盘：状态 hero（2 列，含 84px 圆形主色刷新按钮）+ 电池 + 存储/内存；52px 快捷重启操作条；四张 1 列卡（快捷工具 / 设备检测 / 选择设备 / 指南）；设备信息卡（3 列×4 行，标签在上）。全部原命名控件、绑定与事件保留 |
+| 主题默认 | `GlassSettings.cs` | `Dark` 默认 `true`，与新界面一致 |
+| 电池控件 | `HorizontalBattery.xaml` | 旧蓝色 `#4A90E2 / #87CEEB` 换成 `#2F83FF / #7FB0FF` |
+| 版本 | 项目与打包脚本、README、报告 | 1.9.1 |
+
+### 14.3 验证
+
+- Debug 构建 0 错误；实际启动进程存活、窗口 1000×800。
+- 真实窗口像素采样：`(10,10)=#1C1D21`、`(60,300)=#131315`、`(300,120)=#252628`、`(980,780)=#131315`，与参考截图一致；展开导航后 `(60,300)` 变为 `#1C1D21`（轨道宽 220）。
+- UI Automation：19 个页面逐个导航 `ok=19 fail=0`；`NavToggleButton` 展开/收起正常；浅/深切换正常；中文→English 时页头标题与导航读屏名同步（`Files` / `Home`），切回中文恢复 `主页`。
+- 截图：`preview/prism-ui/home-dark.png`、`home-dark-expanded.png`、`home-light.png`、`home-dark-en.png`、`settings-dark.png`、`settings-light.png`、`about-dark.png`、`about-light.png`。
+
+### 14.4 追加：Liquid Glass 材质与按钮重做（同属 1.9.1）
+
+在 1.9.1 基础上补上真正的玻璃质感（此前只是纯色卡片）：
+
+- **极光底**：`AuroraLayer`（根 Grid 最底层，Canvas 内 4 个 `RadialGradientBrush` 柔光团）；`MainWindow.GlassTheme.cs` 新增 `StartAuroraDrift`，按「背景光斑漂移与视差」开关让四团光缓慢漂移（实测两次抓帧的采样颜色有变化，动画已生效）。
+- **玻璃卡片**：`GlassCard/GlassSurface` 改为半透明斜向渐变（左上 `#26FFFFFF` → 右下 `#0AFFFFFF`），`GlassSurfaceBorder` 改为迎光渐变描边（`#59FFFFFF → #12FFFFFF → #2EFFFFFF`），`GlassShadow` 加大为柔和投影；`HomeCardStyle` 与全局 `GlassCardStyle` 一并生效（设置、关于与其他页面卡片同步玻璃化）。
+- **玻璃按钮**：`Theme/Prism.Controls.xaml` 重写。默认/次按钮/页头安静按钮 = 半透明玻璃胶囊 + 高光层 `GlassButtonSheen`（顶部亮、底部反光）+ 迎光描边，悬停切换为带主色倾向的 `GlassButtonGlassHover`；主按钮 = 蓝渐变 `GlassPrimaryGradient` + `GlassGlow` 蓝色光晕；`GlassButtonPrimary` 旧键直接改成蓝渐变，使 70 处引用它的按钮一起玻璃化。首页 84px 圆形刷新按钮改为径向高光 + 光晕。
+- **标题栏 / 侧栏**：`GlassTitleBar`、`GlassNav` 改为带透明度的渐变/半透明（`#E6/#D9`），极光可透出侧栏与标题栏。
+- **浅色主题**：高透白玻璃卡片（`#E6FFFFFF → #B3FFFFFF`）+ 白色迎光描边 + 蓝渐变按钮 + 更淡的极光；默认主题为深色（`GlassSettings.Dark = true`）。
+
+验证与截图：真实窗口抓帧体积由纯色版的约 70 KB 升至 200–420 KB（渐变/光晕/半透明生效）；像素采样显示极光透过玻璃（如深色首页 `(300,120)=#293E60`、`(500,740)=#203B41`，浅色 `(300,120)=#EFF1F6`、`(500,150)=#FEFEFE`），两次抓帧颜色略有差异（极光漂移）。`preview/prism-ui/` 下 8 张截图（`home-dark.png`、`home-light.png`、`home-dark-expanded.png`、`home-dark-en.png`、`settings-dark.png`、`settings-light.png`、`about-dark.png`、`about-light.png`）已更新为玻璃版。
+
+### 14.5 修复：按钮/开关被渲染成菱形（1.9.1 同版修复）
+
+- 现象：部分按钮、标签与开关呈两头尖的菱形，而不是药丸/圆形。
+- 原因：胶囊圆角用了 `GlassPillRadius = 999`。WPF 的 `Border` 不会把超大 `CornerRadius` 截断到半高，圆角圆弧在控件两端相交，把 34–36px 高的按钮拉成了透镜/菱形。
+- 修复：按控件高度精确取半径 —— 通用玻璃按钮 34 高 → 圆角 17；主按钮 → 18（同为 34 高时按 17 模板）；徽章 28 高 → 14；首页小胶囊 22 高 → 11；页头连接状态与公告胶囊 26 高 → 13；圆形刷新按钮 84 → 42；开关轨道 32 → 16、滑块 24 → 12；关于页社交按钮 38 → 19；旧 `GlassPillRadius` 降为 16 且不再用于大尺寸形状。
+- 验证：重抓窗口图像后对快捷重启按钮做像素放大，顶部为宽平边、两端为对称圆角（正常药丸）；主题按钮 34×34 呈正圆；开关轨道呈标准胶囊。

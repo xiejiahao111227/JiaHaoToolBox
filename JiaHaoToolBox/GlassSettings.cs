@@ -11,7 +11,7 @@ namespace WpfApp1
     // settings.txt 时从它迁移一次深色偏好。
     public sealed class GlassSettings
     {
-        public bool Dark;
+        public bool Dark = true;
         public bool Motion = true;
         public bool MotionSpring = true;
         public bool MotionEnter = true;

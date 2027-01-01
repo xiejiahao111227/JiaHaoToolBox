@@ -17,10 +17,10 @@
 | 启动计数上报 | 移除。原实现每次启动向 `violettool.top/web-api/open-count/increment` POST 一次，会污染原作者的统计数据 |
 | 关于页面 | 重写为来源归属 + 许可证说明；上游作者头像、收款码与 B 站 / 抖音 / Telegram 入口全部保留，但逐项标注"属于上游原作者，本修改版与其无隶属或背书关系"，并保留上游代码贡献者鸣谢与开源项目列表 |
 | 上游多语 README | 删除 `docs/` 下六份翻译文档，其内容描述上游完整版功能集，与本仓库实际状态不符 |
-| 版本号 | 徽章为 `正式版 V1.9.0`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=1.9.0`、`InformationalVersion=1.9.0+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
-| 界面风格 | 1.9.0 起按嘉豪Clash / FlClash 的 **Prism UI**（Apple Liquid Glass 皮肤，主色 `#FF007AFF`）重写外壳、首页、工具设置与关于页，并补齐全局控件样式，详见「界面重写：Prism UI」。旧版把上游紫色系旋转为蓝色（主色 `#FF2E7CD6`）的做法只保留在尚未重绘的页面内部色值中 |
+| 版本号 | 徽章为 `正式版 V1.9.1`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=1.9.1`、`InformationalVersion=1.9.1+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
+| 界面风格 | 1.9.1 起按嘉豪Clash / FlClash PC 的真实 Prism UI 重写：48px 图标导航轨（可展开 220px）、32px 标题栏、`#131315` 页面 / `#252628` 卡片 / `#2F83FF` 主色、4 列仪表盘首页，并补齐全局控件样式，详见「界面重写：Prism UI」 |
 | 版本号徽章点击 | 原实现点击徽章打开上游 QQ 群分享页（`JoinQQGroupButton_Click`），已改为跳转本工具「关于」页（`VersionBadgeButton_Click`），控件更名为 `VersionBadgeButton`，`oujiaflash.cs` 刷写日志里的版本取值同步改名。本仓库不再有任何指向上游 QQ 群的入口 |
-| 侧边栏导航 | 1.9.0 起不再使用 `hc:SideMenu`：改为 188px Prism chrome 表面里的 19 个胶囊 `RadioButton` 导航项（`GroupName="MainNav"`，按「刷写功能 / 实用功能 / 刷机资源」分组小标题排列）。选中态为主色浅底 + 主色文字；`Checked` 事件统一走 `InvokeNavByName`，读屏名称随界面语言本地化。旧的 `hc:SideMenu` 折叠/双击问题随之消失 |
+| 侧边栏导航 | 1.9.1 起改为 Prism `NavigationSidebar` 的复刻：48px 图标轨（22px 单色图标遮罩、34px 行高、选中 = onSurface 8% 填充 + 左侧 3×16 主色指示条），顶部按钮展开到 220px 显示文字；19 个 `RadioButton` 项（`GroupName="MainNav"`）的 `Checked` 仍统一走 `InvokeNavByName`，读屏名称与页头大标题随界面语言本地化 |
 | 安装包 | 新增 WiX MSI 与 Inno Setup EXE 两套每用户安装包，见「打包」 |
 | 启动耗时 | 图标改为构建期预转换的矢量资源，并去掉启动遮罩里的人为等待，冷启动约 4.1 秒降到 1.5 秒，见「图标与启动性能」 |
 | 界面字体 | 全局 UI 字体改为小米 **MiSans**（原样内嵌官方 Regular / Medium / Semibold / Bold 四个 OTF 字样）；图标字体与等宽日志字体保留原样，详见「界面字体（MiSans）」 |
@@ -48,24 +48,27 @@
 - **Rom专区** — 镜像下载、Rom 获取（含 C16 动态解析开关）、联想查包
 - **关于**
 
-> 这些模块靠 `FindName` 与编译期字段被大量引用，直接从 XAML 删除节点会导致 CS0103 编译错误。1.9.0 重写外壳时保留了全部页面 `x:Name`、事件处理器与命名控件（导航项名称不变，类型由 `SideMenuItem` 换成 `RadioButton`），只改外观与页面切换的接线。
+> 这些模块靠 `FindName` 与编译期字段被大量引用，直接从 XAML 删除节点会导致 CS0103 编译错误。1.9.1 重写外壳时保留了全部页面 `x:Name`、事件处理器与命名控件（导航项名称不变，类型由 `SideMenuItem` 换成 `RadioButton`），只改外观与页面切换的接线。
 
-### 界面重写：Prism UI（1.9.0）
+### 界面重写：Prism UI（1.9.1）
 
-参考项目是同一作者的 **嘉豪Clash / FlClash**，取其 `plugins/prism_ui` 皮肤与 `.agents/surfaces.md` 的表面规范。采用其中的 **Apple Liquid Glass** 一套：主色 `#FF007AFF`（深色 `#FF4DA3FF`）、`cornerScale` 1、vivid 配色；没有照搬 FlClash 的代理/订阅功能，搬过来的是设计系统与组件语言。
+参考项目是同一作者的 **嘉豪Clash / FlClash**，取其 `plugins/prism_ui` 皮肤与 `.agents/surfaces.md` 的表面规范。1.9.0 只换了一套自定义配色；1.9.1 按 **嘉豪Clash PC 实机截图**与 `prism_ui/lib/sidebar.dart`、`lib/views/dashboard/*` 的实测尺寸重做了外壳和首页：
 
-| 设计要点 | 落地位置 | 说明 |
+| 设计要点 | 落地位置 | 说明（尺寸与色值取自嘉豪Clash PC 实机） |
 | --- | --- | --- |
-| 五级表面 | `Theme/Glass.Light.xaml`、`Theme/Glass.Dark.xaml` | 新增 `GlassChrome`（窗口/侧栏/标题栏）、`GlassPage`（内容页）、`GlassCard`、`GlassInset`、`GlassTextTertiary`、`GlassSuccess/Warning/Danger`、开关与提示气泡令牌；`GlassSurface*` 由半透明渐变改为纯色层级，卡片不再靠描边区分 |
-| 圆角刻度 | `Theme/Glass.Radius.xaml` | 按 Prism `AppCorner` 取近似：`xs 4 / sm 8 / md 16 / lg 20 / xl 24 / xxl 28`，卡片 24、分组 26、窗口 20、`GlassPillRadius=999`（胶囊）；原有 `GlassRadius3…21` 全部保留并映射到新刻度 |
-| 全局控件 | `Theme/Prism.Controls.xaml`（App.xaml 索引 5） | 隐式 `Button` 胶囊、填充式圆角 `TextBox`、圆角 `ToolTip`；键样式 `PrismTonalButtonStyle`、`PrismPrimaryButtonStyle`、`PrismQuietButtonStyle`、`PrismSwitchStyle`（52×32 轨道 + 24 白色滑块，对齐 FlClash `switch.dart`） |
-| 外壳 | `MainWindow.xaml` 本地资源 | 44px 标题栏（主色方标 + 16px 品牌字 + 胶囊悬停窗口按钮）、188px 侧栏、右下内嵌的 26px 圆角内容窗格；底栏改为内容窗格内的透明 chrome 条，版本徽章为主色浅底胶囊 |
-| 首页仪表盘 | `HomeView` | 设备状态 hero（状态大字 + 机型 + 连接类型/A-B 分区胶囊）、双列 inset 分组设备信息列表（保留单击复制）、电池状态、存储与内存环形图、快捷重启/快捷工具、设备检测开关组 |
-| 设置与关于 | `ToolSettingsView`、`AboutToolView` | 设置项换成 52×32 Prism 开关与主色浅底卡片；关于页大标题、胶囊标签、圆形社交按钮；加载遮罩底色改为跟随主题的 `GlassPageColor`，深色下不再闪白 |
+| 真实色板 | `Theme/Glass.Dark.xaml`、`Theme/Glass.Light.xaml` | 深色：chrome `#1C1D21`、page `#131315`、card `#252628`、block `#2E2F33`、inset `#323235`、主色 `#2F83FF`、成功 `#37AE53`、危险 `#D80027`、文字 `#F5F6FF / #C1C6D7 / #8B90A0`（对 `嘉豪Clash-PC-screenshots/06-...仪表盘.png` 逐像素采样）；浅色为同一 Material 语义色阶的纸白版本 |
+| 导航轨 | `MainWindow.xaml`、`MainWindow.xaml.cs` | 48px 图标轨，默认收起；顶部按钮展开到 220px 显示文字。导航项 34px 高、4px 间隔；选中 = onSurface 8% 填充（`GlassSelectedFill`）+ 左侧 3×16 主色指示条；图标用 `OpacityMask` 压成单色 22px；19 个 RadioButton 项保留，`Checked → InvokeNavByName` |
+| 标题栏与页头 | `MainWindow.xaml` | 32px 标题栏（`#1C1D21` 横向微渐变、品牌方标 + 12.5px 名称、右侧窗口按钮）；内容区 56px 页头：左侧 24px 大标题（随导航与语言变化）、右侧连接状态胶囊 + 版本徽章 + 主题 / 语言 / CMD / 设备管理器 |
+| 首页 4 列仪表盘 | `HomeView` | 列宽按 `(宽 − 2×边距 − 3×gap) / 4` 等分、gap 16、卡片 `#252628` 圆角 16 无描边：第一行 176px = 设备状态 hero（2 列，含 84px 圆形主色刷新按钮）+ 电池（1 列）+ 存储与内存（1 列）；第二行 52px 快捷重启操作条；第三行 164px 四张 1 列卡（快捷工具 / 设备检测 52×32 开关 ×3 / 选择设备 / 指南）；第四行设备信息卡（3 列 × 4 行，标签在上、值在下，保留单击复制与全部命名控件） |
+| 全局控件 | `Theme/Prism.Controls.xaml` | 胶囊按钮、圆角输入框、52×32 开关、圆角提示气泡；卡片圆角统一 16（`Glass.Radius.xaml`） |
+| 设置 / 关于 | `ToolSettingsView`、`AboutToolView` | 沿用卡片布局，随新色板与 16px 卡片圆角换肤；加载遮罩底色跟随 `GlassPageColor` |
+| 默认主题 | `GlassSettings.cs` | 默认深色（`Dark = true`），与嘉豪Clash PC 实机一致；仍可在页头右侧切换浅色 |
 
-兼容性：`MainWindow.GlassTheme.cs` 的 `GlassThemeDictionaryIndex = 4` 保持不变（`Prism.Controls.xaml` 追加在索引 5），深浅色切换仍是整本替换 `Glass.Light/Dark`；`ShowPage`、`UpdateButtonStates`、各页 code-behind 与本地化流程未改逻辑。设备状态/SELinux 等由代码设置 `Foreground` 的状态色仍按代码取值，其余文字统一走 onSurface / onSurfaceVariant。
+**液态玻璃材质（1.9.1 追加）**：`AuroraLayer` 极光底（四团 `RadialGradientBrush` 柔光，随「背景光斑漂移与视差」开关缓慢漂移）；玻璃卡片 = 半透明渐变 `GlassCard` + 迎光渐变描边 `GlassSurfaceBorder` + 柔和投影 `GlassShadow`；按钮 = 玻璃胶囊（半透明填充 + 顶部高光层 `GlassButtonSheen` + 迎光描边），主按钮为蓝渐变 `GlassPrimaryGradient` + 蓝色光晕 `GlassGlow`；`MainWindow.GlassTheme.cs` 的 `StartAuroraDrift` 负责极光漂移。
 
-真实窗口截图（`preview/prism-ui/`）：`home-light.png` · `home-dark.png` · `settings-light.png` · `settings-dark.png` · `about-light.png` · `about-dark.png` · `settings-en-light.png`。
+按钮 / 开关的圆角按各自高度精确取值（如 34px 高 → 17px 圆角、28px 徽章 → 14px、84px 圆形按钮 → 42px），不使用超大 `CornerRadius`，否则 WPF 的 `Border` 会把胶囊画成菱形。
+
+> 嘉豪Clash 是 Flutter/Dart 工程（`plugins/prism_ui`），嘉豪工具箱是 WPF/C#，两边的 UI 代码无法直接互换；1.9.1 是按它的真实组件尺寸、色板与页面结构在 WPF 里的等价复刻，业务功能仍走原有 C# 代码。
 
 ## 依赖上游服务器的功能
 
@@ -205,7 +208,7 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 
 | 项 | 定义位置 | 当前值 |
 | --- | --- | --- |
-| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `1.9.0` |
+| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `1.9.1` |
 | 上游基线 | `InformationalVersion` 的 `+` 后缀 | `V3.7-260814-R56` |
 
 - 徽章标题、徽章副行（上游基线）、关于页版本说明、工具提示、无线调试窗口标题都由 `AppVersionInfo` 生成，**切换界面语言后会自动换成对应语言**（简体 / English / 日本語），不会再出现“中文一套、英文还是旧值”。
@@ -213,12 +216,12 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 - 升级版本：只改 `csproj` 的 `Version` 与 `InformationalVersion`，再重跑打包脚本即可，其余文件不用再手工同步（安装包脚本仍各自保留版本号，属于打包元数据）。
 ## 打包
 
-`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.9.0，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
+`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.9.1，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
 
 | 产物 | 工具 | 说明 |
 | --- | --- | --- |
-| `out/JiaHaoToolBox-Setup-1.9.0.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
-| `out/JiaHaoToolBox-Setup-1.9.0.exe` | Inno Setup 6 | `setup/JiaHaoToolBox.iss`，`PrivilegesRequired=lowest`，向导界面为简体中文（`setup/languages/ChineseSimplified.isl`） |
+| `out/JiaHaoToolBox-Setup-1.9.1.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
+| `out/JiaHaoToolBox-Setup-1.9.1.exe` | Inno Setup 6 | `setup/JiaHaoToolBox.iss`，`PrivilegesRequired=lowest`，向导界面为简体中文（`setup/languages/ChineseSimplified.isl`） |
 
 两者的许可证页面都用 `setup/license.rtf`（由 `node tools/make-license-rtf.mjs` 从 `LICENSE` 生成，纯 ASCII 以免 RTF 编码错乱；版本号直接从 `setup/JiaHaoToolBox.iss` 读，不会再出现「改了脚本没重跑、安装包上还挂着 1.2.0」）。
 

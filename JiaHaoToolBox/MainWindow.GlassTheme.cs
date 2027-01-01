@@ -49,6 +49,7 @@ namespace WpfApp1
         private void StartGlassBackdropDrift()
         {
             var s = GlassSettings.Current;
+            StartAuroraDrift(s);
             if (!s.Motion || !s.MotionBackdrop)
             {
                 GlassMotion.UnbindBackdropParallax();
@@ -82,6 +83,46 @@ namespace WpfApp1
             });
             dict["GlassBackdrop"] = brush;
             GlassMotion.BindBackdropParallax(MainContentBorder, parallax);
+        }
+
+        // Liquid Glass 极光底：四团柔光各自缓慢漂移（受「背景光斑漂移与视差」开关控制）。
+        // 换主题时本方法会再次被调用，动画重新挂到当前金字塔层上。
+        private void StartAuroraDrift(GlassSettings s)
+        {
+            if (AuroraLayer == null) return;
+            bool running = s.Motion && s.MotionBackdrop;
+            var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
+            for (int i = 0; i < AuroraLayer.Children.Count; i++)
+            {
+                if (!(AuroraLayer.Children[i] is System.Windows.Shapes.Ellipse ellipse)) continue;
+                if (!(ellipse.RenderTransform is TranslateTransform drift))
+                {
+                    drift = new TranslateTransform();
+                    ellipse.RenderTransform = drift;
+                }
+                if (!running)
+                {
+                    drift.BeginAnimation(TranslateTransform.XProperty, null);
+                    drift.BeginAnimation(TranslateTransform.YProperty, null);
+                    drift.X = 0;
+                    drift.Y = 0;
+                    continue;
+                }
+                double ax = 26 + i * 8;
+                double ay = 22 + i * 7;
+                drift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-ax, ax, TimeSpan.FromSeconds(17 + i * 4))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    EasingFunction = ease
+                });
+                drift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(-ay, ay, TimeSpan.FromSeconds(21 + i * 5))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    EasingFunction = ease
+                });
+            }
         }
 
         private void UpdateGlassThemeToggle()

@@ -59,12 +59,12 @@
                 BlurRadius="10"
                 x:Key="DropShadowEffect" />
             <LinearGradientBrush x:Key="StorageGradient" StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#FF007AFF" Offset="0"/>
-                <GradientStop Color="#FF64B5FF" Offset="1"/>
+                <GradientStop Color="#FF2F83FF" Offset="0"/>
+                <GradientStop Color="#FF7FB0FF" Offset="1"/>
             </LinearGradientBrush>
             <LinearGradientBrush x:Key="MemoryGradient" StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#FF34C759" Offset="0"/>
-                <GradientStop Color="#FF7CE39A" Offset="1"/>
+                <GradientStop Color="#FF37AE53" Offset="0"/>
+                <GradientStop Color="#FF7CD68F" Offset="1"/>
             </LinearGradientBrush>
             <Style x:Key="FastbootButtonBaseStyle"
                    TargetType="{x:Type Button}"
@@ -83,7 +83,7 @@
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="{DynamicResource GlassPillRadius}"
+                                    CornerRadius="16"
                                     SnapsToDevicePixels="True">
                                 <ContentPresenter HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"
@@ -123,7 +123,7 @@
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="border"
                                     Background="{TemplateBinding Background}"
-                                    CornerRadius="{DynamicResource GlassPillRadius}">
+                                    CornerRadius="{DynamicResource GlassRadius10}">
                                 <!-- 将状态组附加到模板根元素（Border）上 -->
                                 <VisualStateManager.VisualStateGroups>
                                     <VisualStateGroup x:Name="CommonStates">
@@ -327,7 +327,7 @@
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="{DynamicResource GlassPillRadius}">
+                                    CornerRadius="18">
                                 <ContentPresenter HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"
                                                   Margin="{TemplateBinding Padding}"/>
@@ -389,31 +389,63 @@
                     </Setter.Value>
                 </Setter>
             </Style>
-            <!-- ===== Prism UI 外壳控件（Apple Liquid Glass 皮肤） ===== -->
-            <!-- 侧栏导航项：隐式 RadioButton 同款胶囊；选中为主色浅底 + 主色文字，未选中为次级文字 -->
+            <!-- ===== Prism UI 外壳控件（对齐嘉豪Clash PC 的 NavigationSidebar 实测） ===== -->
+            <!-- 侧栏导航项：40×34 圆角 10 行；选中 = onSurface 8% 填充 + 左侧 3×16 主色指示条；图标 onSurfaceVariant，文字 onSurface -->
             <Style x:Key="PrismNavItemStyle" TargetType="{x:Type RadioButton}">
                 <Setter Property="GroupName" Value="MainNav"/>
-                <Setter Property="Height" Value="32"/>
+                <Setter Property="Height" Value="34"/>
                 <Setter Property="Margin" Value="0,1"/>
                 <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
                 <Setter Property="FontSize" Value="13"/>
                 <Setter Property="FontWeight" Value="520"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type RadioButton}">
-                            <Border x:Name="NavPill" Background="Transparent" CornerRadius="{DynamicResource GlassPillRadius}" Padding="12,0" SnapsToDevicePixels="True">
-                                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" TextElement.Foreground="{TemplateBinding Foreground}"/>
-                            </Border>
+                            <Grid>
+                                <Border x:Name="NavPill" Background="Transparent" CornerRadius="{DynamicResource GlassRadius8}" SnapsToDevicePixels="True"/>
+                                <Border x:Name="NavIndicator" Width="3" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{DynamicResource GlassAccent}" CornerRadius="{DynamicResource GlassRadius3}" Opacity="0"/>
+                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Grid>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="NavPill" Property="Background" Value="{DynamicResource GlassRowHover}"/>
-                                    <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="NavPill" Property="Background" Value="{DynamicResource GlassAccentSoft}"/>
-                                    <Setter Property="Foreground" Value="{DynamicResource GlassAccentText}"/>
+                                    <Setter TargetName="NavPill" Property="Background" Value="{DynamicResource GlassSelectedFill}"/>
+                                    <Setter TargetName="NavIndicator" Property="Opacity" Value="1"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- 导航轨展开/收起按钮（顶部，与导航项同宽 34px） -->
+            <Style x:Key="NavRailToggleStyle" TargetType="{x:Type Button}">
+                <Setter Property="Height" Value="34"/>
+                <Setter Property="Margin" Value="4,2,4,2"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border x:Name="ToggleBg" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource GlassRadius8}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ToggleBg" Property="Background" Value="{DynamicResource GlassRowHover}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="ToggleBg" Property="Opacity" Value="0.7"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -429,8 +461,8 @@
             </Style>
             <!-- 标题栏窗口按钮：透明底、圆角悬停（关闭键悬停为主色红） -->
             <Style x:Key="WindowChromeButtonStyle" TargetType="{x:Type Button}">
-                <Setter Property="Width" Value="34"/>
-                <Setter Property="Height" Value="28"/>
+                <Setter Property="Width" Value="40"/>
+                <Setter Property="Height" Value="26"/>
                 <Setter Property="Margin" Value="2,0,0,0"/>
                 <Setter Property="Background" Value="Transparent"/>
                 <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
@@ -478,18 +510,19 @@
             </Style>
             <!-- 底栏版本徽章：主色浅底胶囊 -->
             <Style x:Key="PrismBadgeButtonStyle" TargetType="{x:Type Button}">
-                <Setter Property="Height" Value="30"/>
-                <Setter Property="Padding" Value="12,0"/>
-                <Setter Property="Background" Value="{DynamicResource GlassAccentSoft}"/>
+                <Setter Property="Height" Value="28"/>
+                <Setter Property="Padding" Value="10,0"/>
+                <Setter Property="Background" Value="{DynamicResource GlassButtonGlassFill}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource GlassButtonGlassBorder}"/>
                 <Setter Property="Foreground" Value="{DynamicResource GlassAccentText}"/>
-                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>
                 <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="{x:Type Button}">
-                            <Border x:Name="BadgePill" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource GlassPillRadius}" Padding="{TemplateBinding Padding}">
+                            <Border x:Name="BadgePill" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="{TemplateBinding Padding}">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
                             </Border>
                             <ControlTemplate.Triggers>
@@ -509,35 +542,220 @@
     <Viewbox Stretch="Uniform">
         <Border
             Width="1000" Height="800"
-            Background="{DynamicResource GlassChrome}"
+            Background="{DynamicResource GlassPage}"
             CornerRadius="{DynamicResource GlassWindowRadius}"
             BorderThickness="1"
             BorderBrush="{DynamicResource GlassWindowBorder}"
             x:Name="MainContentBorder">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="44" />
+                    <RowDefinition Height="32" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="NavColumn" Width="188" />
+                    <ColumnDefinition x:Name="NavColumn" Width="48" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- 标题栏：融进 chrome 表面；左侧品牌，右侧窗口控制（Prism 胶囊悬停） -->
-                <Border
-                    x:Name="CustomTitleBar"
-                    Grid.Row="0" Grid.ColumnSpan="2"
-                    Background="Transparent"
-                    MouseLeftButtonDown="Border_MouseLeftButtonDown">
+                <!-- Liquid Glass 极光底：四团柔光色，透过半透明玻璃卡片隐约可见 -->
+                <Canvas x:Name="AuroraLayer" Grid.RowSpan="2" Grid.ColumnSpan="2" IsHitTestVisible="False" ClipToBounds="True">
+                    <Ellipse Canvas.Left="-220" Canvas.Top="-300" Width="820" Height="820" Fill="{DynamicResource GlassAurora1}"/>
+                    <Ellipse Canvas.Left="480" Canvas.Top="-60" Width="700" Height="700" Fill="{DynamicResource GlassAurora2}"/>
+                    <Ellipse Canvas.Left="300" Canvas.Top="470" Width="720" Height="720" Fill="{DynamicResource GlassAurora3}"/>
+                    <Ellipse Canvas.Left="-200" Canvas.Top="500" Width="640" Height="640" Fill="{DynamicResource GlassAurora4}"/>
+                </Canvas>
+
+                <!-- 左侧 Prism 导航轨：48px 图标轨（可展开 220px），选中 = onSurface 8% 胶囊 + 3×16 主色指示条 -->
+                <Border x:Name="NavHostBorder" Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Background="{DynamicResource GlassNav}" BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,1,0" Panel.ZIndex="1">
                     <Grid>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="18,0,0,0">
-                            <Border Width="24" Height="24" CornerRadius="{DynamicResource GlassRadius6}" Background="{DynamicResource GlassButtonPrimary}">
-                                <TextBlock Text="嘉" FontSize="12" FontWeight="630" Foreground="{DynamicResource GlassOnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Button x:Name="NavToggleButton" Grid.Row="1" Style="{StaticResource NavRailToggleStyle}" Click="NavToggleButton_Click" ToolTip="展开导航">
+                            <TextBlock x:Name="NavToggleGlyph" Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+                        </Button>
+                        <ScrollViewer Grid.Row="2" Background="Transparent" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PreviewMouseWheel="SideMenuScrollViewer_PreviewMouseWheel" Focusable="False">
+                            <StackPanel x:Name="NavItemsPanel" Margin="4,2,4,4">
+
+                                <!-- 常用 -->
+                                <RadioButton x:Name="HomeButton" AutomationProperties.Name="主页" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_home}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="主页" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="ScreenMirrorButton" AutomationProperties.Name="投屏" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_screen_mirror}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="投屏" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!-- 刷写功能 -->
+                                <RadioButton x:Name="BasicFlashButton" AutomationProperties.Name="基本刷入" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_lightning}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="基本刷入" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="FastbootVisualizationButton" AutomationProperties.Name="可视刷写" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_adb}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="可视刷写" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="OugaFlashButton" AutomationProperties.Name="欧加线刷" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_wrench}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="欧加线刷" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="EdlFlashButton" AutomationProperties.Name="EDL刷写" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_snapdragon}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="EDL刷写" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="ColorOSAssistantButton" AutomationProperties.Name="降级助手" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_coloros}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="降级助手" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!-- 实用功能 -->
+                                <RadioButton x:Name="HiddenEnvironmentButton" AutomationProperties.Name="模块专区" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_puzzle}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="模块专区" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="VioletDownload" AutomationProperties.Name="断点续传" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_download}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="断点续传" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="SystemZoneButton" AutomationProperties.Name="文件传输" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_file_transfer}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="文件传输" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="AutorootButton" AutomationProperties.Name="脱机修补" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_Auto}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="脱机修补" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="AppManagementButton" AutomationProperties.Name="应用管理" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_app}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="应用管理" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="AndroidGeneralButton" AutomationProperties.Name="安卓通用" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_android}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="安卓通用" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="PayloadButton" AutomationProperties.Name="Payload" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_image_file}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="Payload" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="BackupAssistantButton" AutomationProperties.Name="备份助手" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_backup}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="备份助手" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!-- 刷机资源 -->
+                                <RadioButton x:Name="DownloadZoneButton" AutomationProperties.Name="下载专区" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_download}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="下载专区" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="RomDownload" AutomationProperties.Name="Rom专区" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_cloud_download}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="Rom专区" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <!-- 设置与关于 -->
+                                <RadioButton x:Name="ToolSettingsButton" AutomationProperties.Name="工具设置" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_wrench}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="工具设置" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="AboutToolButton" AutomationProperties.Name="关于" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Border Width="22" Height="22" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                            <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_about}" Stretch="Uniform" /></Border.OpacityMask>
+                                        </Border>
+                                        <TextBlock Text="关于" Tag="NavLabel" Margin="10,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- 标题栏：32px，chrome 表面；左侧品牌，右侧窗口控制 -->
+                <Border x:Name="CustomTitleBar" Grid.Row="0" Grid.ColumnSpan="2" Background="{DynamicResource GlassTitleBar}" MouseLeftButtonDown="Border_MouseLeftButtonDown" Panel.ZIndex="3">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Border Width="18" Height="18" CornerRadius="{DynamicResource GlassRadius3}" Background="{DynamicResource GlassButtonPrimary}">
+                                <TextBlock Text="嘉" FontSize="10" FontWeight="630" Foreground="{DynamicResource GlassOnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Text="嘉豪工具箱" Margin="9,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource GlassTextPrimary}" FontWeight="630" FontSize="16" FontFamily="{StaticResource AppFontFamily}"/>
+                            <TextBlock Text="嘉豪工具箱" Margin="8,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource GlassTextPrimary}" FontWeight="520" FontSize="12.5" FontFamily="{StaticResource AppFontFamily}" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0">
                             <Button x:Name="MinimizeButton" Style="{StaticResource WindowChromeButtonStyle}" Click="MinimizeButton_Click" ToolTip="最小化">
                                 <TextBlock Text="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
                             </Button>
@@ -548,175 +766,97 @@
                     </Grid>
                 </Border>
 
-                <!-- 侧栏：Prism 分组导航；选中态用主色浅底胶囊，图标保持原色 -->
-                <Border x:Name="NavHostBorder" Grid.Row="1" Grid.Column="0" Background="Transparent">
-                    <ScrollViewer Background="Transparent" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PreviewMouseWheel="SideMenuScrollViewer_PreviewMouseWheel">
-                        <StackPanel Margin="12,0,12,6">
-
-                            <!-- 常用 -->
-                            <RadioButton x:Name="HomeButton" AutomationProperties.Name="主页" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                <!-- 内容区：56px 页头（大标题 + 右侧操作）+ 页面 -->
+                <Grid Grid.Row="1" Grid.Column="1" Background="Transparent">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="56" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="16,0,24,0">
+                        <TextBlock x:Name="PageTitleText" Text="主页" FontSize="24" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" HorizontalAlignment="Left" FontFamily="{StaticResource AppFontFamily}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <!-- 设备连接状态 -->
+                            <Border Background="{DynamicResource GlassSurfaceSoft}" CornerRadius="13" Padding="10,5" Margin="0,0,6,0" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_home}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="主页" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                    <Ellipse Name="BottomConnectionStatusIndicator" Width="8" Height="8" Margin="0,0,6,0" Fill="{DynamicResource GlassSuccess}" Visibility="Collapsed">
+                                        <Ellipse.Effect>
+                                            <DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.55" Color="#FF37AE53" />
+                                        </Ellipse.Effect>
+                                    </Ellipse>
+                                    <TextBlock Name="BottomConnectionTypeText" Text="--" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center" />
                                 </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="ScreenMirrorButton" AutomationProperties.Name="投屏" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
+                            </Border>
+                            <!-- 版本徽章 -->
+                            <Button x:Name="VersionBadgeButton" Style="{StaticResource PrismBadgeButtonStyle}" Click="VersionBadgeButton_Click" Margin="0,0,2,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="VersionBadgeTitle" Text="正式版 V1.8.0" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassAccentText}" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="VersionBadgeBaseline" Text="V3.7-260814-R56" FontSize="10" Foreground="{DynamicResource GlassTextSecondary}" Margin="6,1,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <!-- 深/浅主题切换，处理逻辑见 MainWindow.GlassTheme.cs -->
+                            <Button x:Name="GlassThemeToggleButton" Style="{StaticResource PrismQuietButtonStyle}" Width="34" Height="34" Padding="0" Margin="2,0,0,0" ToolTip="切换到深色主题" Click="GlassThemeToggleButton_Click">
+                                <TextBlock x:Name="GlassThemeToggleGlyph" Text="&#xE708;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource GlassTextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Button>
+                            <!-- 语言切换：图标右侧显示当前语言 -->
+                            <Button x:Name="LanguageSwitchButton" Style="{StaticResource PrismQuietButtonStyle}" Height="34" Padding="8,0" Margin="2,0,0,0" ToolTip="切换至 English" Click="LanguageSwitchButton_Click">
                                 <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_screen_mirror}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="投屏" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="LanguageSwitchLabel" Text="中" Margin="4,0,0,0" FontFamily="{StaticResource AppFontFamily}" FontSize="10" FontWeight="520" VerticalAlignment="Center" />
                                 </StackPanel>
-                            </RadioButton>
-
-                            <!-- 刷写功能 -->
-                            <TextBlock Text="刷写功能" Style="{StaticResource PrismNavCaptionStyle}"/>
-                            <RadioButton x:Name="BasicFlashButton" AutomationProperties.Name="基本刷入" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_lightning}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="基本刷入" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="FastbootVisualizationButton" AutomationProperties.Name="可视刷写" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_adb}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="可视刷写" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="OugaFlashButton" AutomationProperties.Name="欧加线刷" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_wrench}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="欧加线刷" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="EdlFlashButton" AutomationProperties.Name="EDL刷写" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_snapdragon}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="EDL刷写" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="ColorOSAssistantButton" AutomationProperties.Name="降级助手" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_coloros}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="降级助手" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-
-                            <!-- 实用功能 -->
-                            <TextBlock Text="实用功能" Style="{StaticResource PrismNavCaptionStyle}"/>
-                            <RadioButton x:Name="HiddenEnvironmentButton" AutomationProperties.Name="模块专区" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_puzzle}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="模块专区" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="VioletDownload" AutomationProperties.Name="断点续传" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_download}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="断点续传" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="SystemZoneButton" AutomationProperties.Name="文件传输" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_file_transfer}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="文件传输" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="AutorootButton" AutomationProperties.Name="脱机修补" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_Auto}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="脱机修补" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="AppManagementButton" AutomationProperties.Name="应用管理" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_app}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="应用管理" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="AndroidGeneralButton" AutomationProperties.Name="安卓通用" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_android}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="安卓通用" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="PayloadButton" AutomationProperties.Name="Payload" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_image_file}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Payload" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="BackupAssistantButton" AutomationProperties.Name="备份助手" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_backup}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="备份助手" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-
-                            <!-- 刷机资源 -->
-                            <TextBlock Text="刷机资源" Style="{StaticResource PrismNavCaptionStyle}"/>
-                            <RadioButton x:Name="DownloadZoneButton" AutomationProperties.Name="下载专区" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_download}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="下载专区" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="RomDownload" AutomationProperties.Name="Rom专区" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_cloud_download}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Rom专区" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-
-                            <!-- 设置与关于 -->
-                            <Border Height="1" Background="{DynamicResource GlassDivider}" Margin="10,8,10,6"/>
-                            <RadioButton x:Name="ToolSettingsButton" AutomationProperties.Name="工具设置" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_wrench}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="工具设置" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-                            <RadioButton x:Name="AboutToolButton" AutomationProperties.Name="关于" GroupName="MainNav" Style="{StaticResource PrismNavItemStyle}" Checked="NavItem_Checked">
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{StaticResource ic_about}" Width="17" Height="17" VerticalAlignment="Center"/>
-                                    <TextBlock Text="关于" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </RadioButton>
-
+                            </Button>
+                            <Button x:Name="CmdButton" Style="{StaticResource PrismQuietButtonStyle}" Content="CMD命令行" Click="CmdButton_Click" Margin="2,0,0,0" />
+                            <Button x:Name="DeviceManagerButton" Style="{StaticResource PrismQuietButtonStyle}" Content="设备管理器" Click="DeviceManagerButton_Click" Margin="0,0,0,0" />
+                            <!-- 服务器公告：有有效内容时显示，超长文案由代码自动横向播放 -->
+                            <Border x:Name="BroadcastNoticeHost" Width="176" Height="26" Margin="6,0,0,0" Padding="10,0" VerticalAlignment="Center" Background="{DynamicResource GlassSurfaceSoft}" CornerRadius="13" ClipToBounds="True" Cursor="Arrow" Visibility="Collapsed" MouseLeftButtonUp="BroadcastNoticeHost_MouseLeftButtonUp" SizeChanged="BroadcastNoticeHost_SizeChanged">
+                                <Grid ClipToBounds="True">
+                                    <TextBlock x:Name="BroadcastNoticeTextBlock" HorizontalAlignment="Left" VerticalAlignment="Center" FontSize="11" FontWeight="380" Foreground="{DynamicResource GlassTextSecondary}" CacheMode="BitmapCache" TextOptions.TextFormattingMode="Display" TextWrapping="NoWrap">
+                                        <TextBlock.RenderTransform>
+                                            <TranslateTransform />
+                                        </TextBlock.RenderTransform>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
                         </StackPanel>
-                    </ScrollViewer>
-                </Border>
+                    </Grid>
 
-                <!-- 内容窗格：浮在 chrome 上的一整块圆角 page 表面 -->
-                <Border Grid.Row="1" Grid.Column="1" Margin="0,0,10,10" Background="{DynamicResource GlassPage}" CornerRadius="26" ClipToBounds="True">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*" />
-                            <RowDefinition Height="48" />
-                        </Grid.RowDefinitions>
-                        <Grid Name="PageHostGrid" Grid.Row="0" Margin="26,12,26,2">
+                    <Grid Name="PageHostGrid" Grid.Row="1" Margin="16,0,24,12">
                     <Grid Name="HomeView" Style="{StaticResource GlassPageStyle}" Visibility="Collapsed">
                         <Grid.Resources>
-                            <Style x:Key="HomeCardStyle" TargetType="Border" BasedOn="{StaticResource GlassCardStyle}">
+                            <!-- Prism DashboardCard：页面色上的 #252628 实色卡片，圆角 16，无描边、无重阴影 -->
+                            <Style x:Key="HomeCardStyle" TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource GlassCard}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource GlassSurfaceBorder}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
                                 <Setter Property="CornerRadius" Value="{DynamicResource GlassCardRadius}"/>
-                                <Setter Property="Padding" Value="18"/>
+                                <Setter Property="Effect" Value="{DynamicResource GlassShadow}"/>
+                                <Setter Property="Padding" Value="14"/>
                             </Style>
-                            <Style x:Key="HomePanelTitleStyle" TargetType="TextBlock">
-                                <Setter Property="FontSize" Value="15"/>
-                                <Setter Property="FontWeight" Value="630"/>
+                            <Style x:Key="HomeCardHeaderStyle" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="14"/>
+                                <Setter Property="FontWeight" Value="520"/>
                                 <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
                             </Style>
-                            <Style x:Key="HomePanelSubtitleStyle" TargetType="TextBlock">
-                                <Setter Property="FontSize" Value="12"/>
+                            <Style x:Key="HomeChipStyle" TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}"/>
+                                <Setter Property="CornerRadius" Value="11"/>
+                                <Setter Property="Padding" Value="9,3"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                            <Style x:Key="HomeChipTextStyle" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="11.5"/>
+                                <Setter Property="FontWeight" Value="520"/>
                                 <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
-                                <Setter Property="Margin" Value="0,4,0,0"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
                             </Style>
                             <Style x:Key="HomeActionButtonStyle" TargetType="Button" BasedOn="{StaticResource PrismTonalButtonStyle}">
-                                <Setter Property="Height" Value="36"/>
+                                <Setter Property="Height" Value="34"/>
                                 <Setter Property="Margin" Value="0"/>
                                 <Setter Property="Padding" Value="8,0"/>
                                 <Setter Property="FontSize" Value="12"/>
                             </Style>
                             <Style x:Key="HomeToolButtonStyle" TargetType="Button" BasedOn="{StaticResource PrismTonalButtonStyle}">
-                                <Setter Property="Height" Value="36"/>
+                                <Setter Property="Height" Value="34"/>
                                 <Setter Property="Margin" Value="0"/>
                                 <Setter Property="Padding" Value="8,0"/>
                                 <Setter Property="FontSize" Value="12"/>
@@ -733,398 +873,429 @@
                                 </Style.Triggers>
                             </Style>
                             <Style x:Key="HomeSwitchStyle" TargetType="ToggleButton" BasedOn="{StaticResource PrismSwitchStyle}"/>
-                        </Grid.Resources>
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,2,0" Focusable="False">
-                            <StackPanel Margin="0,0,0,6">
-
-                                <!-- 第一行：设备信息卡（hero + 分组列表） / 电池与存储 -->
-                                <Grid Margin="0,0,0,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1.38*" />
-                                        <ColumnDefinition Width="16" />
-                                        <ColumnDefinition Width="1*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Border Grid.Column="0" Style="{StaticResource HomeCardStyle}">
-                                        <StackPanel>
-                                            <!-- Hero：状态大字 + 机型；右侧为连接/A/B 胶囊 -->
+                            <!-- 设备状态卡右侧的圆形主操作按钮（对照 Prism StatusCard 的 84px 启动按钮） -->
+                            <Style x:Key="HomeCircleButtonStyle" TargetType="Button">
+                                <Setter Property="Width" Value="84"/>
+                                <Setter Property="Height" Value="84"/>
+                                <Setter Property="Background" Value="{DynamicResource GlassPrimaryGradient}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource GlassOnAccent}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type Button}">
                                             <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <Border Width="50" Height="50" CornerRadius="{DynamicResource GlassRadius12}" Background="{DynamicResource GlassAccentSoft}" VerticalAlignment="Center">
-                                                    <Image Source="{StaticResource ic_android}" Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Border x:Name="CircleBg" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource GlassButtonGlassBorder}" BorderThickness="1" CornerRadius="42" Effect="{DynamicResource GlassGlow}"/>
+                                                <Border CornerRadius="42" IsHitTestVisible="False">
+                                                    <Border.Background>
+                                                        <RadialGradientBrush GradientOrigin="0.3,0.22" Center="0.35,0.25" RadiusX="0.85" RadiusY="0.85">
+                                                            <GradientStop Color="#66FFFFFF" Offset="0"/>
+                                                            <GradientStop Color="#00FFFFFF" Offset="0.55"/>
+                                                            <GradientStop Color="#1AFFFFFF" Offset="1"/>
+                                                        </RadialGradientBrush>
+                                                    </Border.Background>
                                                 </Border>
-                                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="设备状态:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}"/>
-                                                    <TextBlock x:Name="DeviceStatusText" Text="检测中..." FontSize="22" FontWeight="630" Foreground="{DynamicResource GlassSuccess}" Margin="0,0,0,0" TextTrimming="CharacterEllipsis"/>
-                                                    <StackPanel Orientation="Horizontal" Margin="0,1,0,0">
-                                                        <TextBlock Text="设备名称:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                        <TextBlock x:Name="DeviceModelText" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" Margin="5,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                    </StackPanel>
-                                                </StackPanel>
-                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
-                                                    <Border Background="{DynamicResource GlassSurfaceSoft}" CornerRadius="{DynamicResource GlassPillRadius}" Padding="10,5" HorizontalAlignment="Right">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="连接类型:" FontSize="11" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                            <TextBlock x:Name="ConnectionTypeText" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassAccentText}" Margin="4,0,0,0" VerticalAlignment="Center"/>
-                                                        </StackPanel>
-                                                    </Border>
-                                                    <Border Background="{DynamicResource GlassSurfaceSoft}" CornerRadius="{DynamicResource GlassPillRadius}" Padding="10,5" Margin="0,6,0,0" HorizontalAlignment="Right">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="A/B分区:" FontSize="11" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                            <TextBlock x:Name="ABPartitionText" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" Margin="4,0,0,0" VerticalAlignment="Center"/>
-                                                        </StackPanel>
-                                                    </Border>
-                                                </StackPanel>
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="CircleBg" Property="Background" Value="{DynamicResource GlassPrimaryGradientHover}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="CircleBg" Property="Opacity" Value="0.82"/>
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="CircleBg" Property="Opacity" Value="0.42"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                            <Style x:Key="HomeInfoLabelStyle" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="11.5"/>
+                                <Setter Property="Foreground" Value="{DynamicResource GlassTextSecondary}"/>
+                            </Style>
+                            <Style x:Key="HomeInfoValueStyle" TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="13"/>
+                                <Setter Property="FontWeight" Value="520"/>
+                                <Setter Property="Foreground" Value="{DynamicResource GlassTextPrimary}"/>
+                                <Setter Property="Margin" Value="0,2,0,0"/>
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            </Style>
+                        </Grid.Resources>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                            <StackPanel Margin="0,0,2,0">
 
-                                            <TextBlock Style="{StaticResource HomePanelTitleStyle}" Text="设备信息" Margin="0,16,0,0"/>
-                                            <!-- 分组 inset 列表：卡片内的 block 表面，行间用 14% 墨色细分隔线 -->
-                                            <Border Background="{DynamicResource GlassSurfaceSoft}" CornerRadius="{DynamicResource GlassGroupRadius}" Padding="16,2" Margin="0,8,0,0">
-                                                <Grid>
-                                                    <Grid.Resources>
-                                                        <Style TargetType="TextBlock">
-                                                            <Setter Property="ToolTip" Value="单击复制"/>
-                                                            <Setter Property="ToolTipService.InitialShowDelay" Value="0"/>
-                                                            <Setter Property="ToolTipService.ShowDuration" Value="2000"/>
-                                                            <Setter Property="Cursor" Value="Hand"/>
-                                                            <EventSetter Event="MouseLeftButtonDown" Handler="CopyTextBlockContent"/>
-                                                        </Style>
-                                                    </Grid.Resources>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="22" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <StackPanel Grid.Column="0">
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="安卓版本:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="AndroidVersionText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="操作系统:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="WindowsVersionText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="版本信息:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="VersionInfoText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="内核版本:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="KernelVersionText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="构建日期:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="BuildDateText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="设备代号:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="DeviceCodeText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                    </StackPanel>
-
-                                                    <StackPanel Grid.Column="2">
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="设备序列号:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="DeviceSerialText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="CPU名称:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="CpuNameText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="CPU代号:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="CpuCodeNameText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="CPU厂家:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="CpuManufacturerText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="SELinux:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="SelinuxStatusText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                        <Border Padding="0,6">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions><ColumnDefinition Width="74"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="解锁状态:" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                                                <TextBlock x:Name="UnlockStatusText" Grid.Column="1" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                            </Grid>
-                                                        </Border>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Border>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <Grid Grid.Column="2">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="14" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <Border Grid.Row="0" Style="{StaticResource HomeCardStyle}">
-                                            <StackPanel>
-                                                <TextBlock Style="{StaticResource HomePanelTitleStyle}" Text="电池状态"/>
-                                                <test1:HorizontalBattery x:Name="BatteryControl"
-                                                                          VerticalAlignment="Top"
-                                                                          Value="0"
-                                                                          Maximum="100"
-                                                                          IsCharging="True"
-                                                                          TemperatureText="0 °C"
-                                                                          CenterShowsTemperature="False"
-                                                                          Height="80"
-                                                                          Margin="0,4,0,0"
-                                                                          Loaded="BatteryControl_Loaded"/>
-                                            </StackPanel>
-                                        </Border>
-
-                                        <Border x:Name="StorageMemoryBorder" Grid.Row="2" Style="{StaticResource HomeCardStyle}">
-                                            <StackPanel>
-                                                <TextBlock Style="{StaticResource HomePanelTitleStyle}" Text="存储与内存"/>
-                                                <Viewbox Stretch="Uniform" Margin="0,2,0,0">
-                                                    <Grid Width="320" Height="186">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                                                            <Grid Width="132" Height="132">
-                                                                <Ellipse Stroke="{DynamicResource GlassInset}" StrokeThickness="12" Stretch="Uniform"/>
-                                                                <Ellipse Stroke="{StaticResource StorageGradient}" StrokeThickness="{Binding StrokeThickness}" Stretch="Uniform" StrokeDashArray="{Binding StorageDashArray}" StrokeDashCap="Round" StrokeDashOffset="0">
-                                                                    <Ellipse.RenderTransform>
-                                                                        <RotateTransform Angle="-90" CenterX="66" CenterY="66"/>
-                                                                    </Ellipse.RenderTransform>
-                                                                </Ellipse>
-                                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                                    <TextBlock Text="{Binding StorageUsage, StringFormat={}{0:F1}%}" HorizontalAlignment="Center" FontSize="22" FontWeight="630" Foreground="{DynamicResource GlassAccentText}"/>
-                                                                    <TextBlock Text="{Binding StorageText}" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource GlassTextSecondary}" Margin="0,3,0,0"/>
-                                                                </StackPanel>
-                                                            </Grid>
-                                                            <TextBlock Text="内部存储" HorizontalAlignment="Center" FontSize="13" FontWeight="520" Margin="0,10,0,0" Foreground="{DynamicResource GlassTextSecondary}"/>
-                                                        </StackPanel>
-                                                        <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                                                            <Grid Width="132" Height="132">
-                                                                <Ellipse Stroke="{DynamicResource GlassInset}" StrokeThickness="12" Stretch="Uniform"/>
-                                                                <Ellipse Stroke="{StaticResource MemoryGradient}" StrokeThickness="{Binding StrokeThickness}" Stretch="Uniform" StrokeDashArray="{Binding MemoryDashArray}" StrokeDashCap="Round" StrokeDashOffset="0">
-                                                                    <Ellipse.RenderTransform>
-                                                                        <RotateTransform Angle="-90" CenterX="66" CenterY="66"/>
-                                                                    </Ellipse.RenderTransform>
-                                                                </Ellipse>
-                                                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                                    <TextBlock Text="{Binding MemoryUsage, StringFormat={}{0:F1}%}" HorizontalAlignment="Center" FontSize="22" FontWeight="630" Foreground="{DynamicResource GlassAccentText}"/>
-                                                                    <TextBlock Text="{Binding MemoryText}" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource GlassTextSecondary}" Margin="0,3,0,0"/>
-                                                                </StackPanel>
-                                                            </Grid>
-                                                            <TextBlock Text="运行内存" HorizontalAlignment="Center" FontSize="13" FontWeight="520" Margin="0,10,0,0" Foreground="{DynamicResource GlassTextSecondary}"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Viewbox>
-                                            </StackPanel>
-                                        </Border>
-                                    </Grid>
-                                </Grid>
-
-                                <!-- 第二行：快捷重启 / 快捷工具 + 设备检测 -->
+                                <!-- 第一行（高 176）：设备状态 hero（2 列） + 电池（1 列） + 存储与内存（1 列） -->
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1*" />
-                                        <ColumnDefinition Width="16" />
-                                        <ColumnDefinition Width="1*" />
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="1*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <Border Grid.Column="0" Style="{StaticResource HomeCardStyle}">
+                                    <Border Grid.Column="0" Style="{StaticResource HomeCardStyle}" Height="176" Padding="18,16,18,16">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Width="16" Height="16" Background="{DynamicResource GlassAccent}" VerticalAlignment="Center">
+                                                    <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_android}" Stretch="Uniform"/></Border.OpacityMask>
+                                                </Border>
+                                                <TextBlock Text="设备状态" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
+                                                <Border Style="{StaticResource HomeChipStyle}" Margin="10,0,0,0">
+                                                    <TextBlock x:Name="DeviceStatusText" Text="检测中..." FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassSuccess}" TextTrimming="CharacterEllipsis" MaxWidth="180"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <Grid Grid.Row="1" Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock x:Name="DeviceModelText" Text="--" FontSize="26" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" MaxWidth="280"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                                        <Border Style="{StaticResource HomeChipStyle}">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="连接类型:" Style="{StaticResource HomeChipTextStyle}"/>
+                                                                <TextBlock x:Name="ConnectionTypeText" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassAccentText}" Margin="4,0,0,0"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Border Style="{StaticResource HomeChipStyle}" Margin="8,0,0,0">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="A/B分区:" Style="{StaticResource HomeChipTextStyle}"/>
+                                                                <TextBlock x:Name="ABPartitionText" Text="--" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" Margin="4,0,0,0"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <Button x:Name="RefreshDeviceButton" Grid.Column="1" Style="{StaticResource HomeCircleButtonStyle}" Click="RefreshDeviceButton_Click" ToolTip="刷新设备" VerticalAlignment="Center" Margin="12,0,2,0">
+                                                    <Border Width="28" Height="28" Background="{DynamicResource GlassOnAccent}">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_refresh}" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                </Button>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Grid.Column="2" Style="{StaticResource HomeCardStyle}" Height="176" Padding="14,14,14,14">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource HomePanelTitleStyle}" Text="快捷重启"/>
-                                            <UniformGrid Columns="2" Margin="0,8,0,0">
-                                                <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootPhoneButton" Click="RebootPhoneButton_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="0,0,6,8">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Image Source="{StaticResource ic_reboot}" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="系统" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootToFastbootButton" Click="RebootToFastbootButton_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="6,0,0,8">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Image Source="{StaticResource ic_lightning_2}" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="Fastboot" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootToFastbootDButton" Click="RebootToFastbootDButton_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="0,0,6,8">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Image Source="{StaticResource ic_arrow_down}" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="FastbootD" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootToRecoveryButton" Click="RebootToRecoveryButton_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="6,0,0,8">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Image Source="{StaticResource ic_repair}" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="Recovery" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootTo9008Button" Click="RebootTo9008Button_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="0,0,6,0">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Image Source="{StaticResource ic_chip_data}" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="9008(EDL)" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RefreshDeviceButton"
-                                                        Click="RefreshDeviceButton_Click"
-                                                        Style="{StaticResource HomeActionButtonStyle}"
-                                                        Margin="6,0,0,0">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Image Source="{StaticResource ic_refresh}" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="刷新设备" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                            </UniformGrid>
-                                            <ComboBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootCommandComboBox"
-                                                      Margin="0,8,0,0"
-                                                      Height="34"
-                                                      Background="{DynamicResource GlassField}"
-                                                      BorderBrush="Transparent"
-                                                      BorderThickness="0"
-                                                      SelectedIndex="0"
-                                                      SelectionChanged="RebootCommandComboBox_SelectionChanged"
-                                                      Foreground="{DynamicResource GlassAccentText}">
-                                                <ComboBoxItem Content="更多重启指令"/>
-                                                <ComboBoxItem Content="adb reboot sideload"/>
-                                                <ComboBoxItem Content="fastboot oem edl"/>
-                                                <ComboBoxItem Content="adb shell reboot -p"/>
-                                            </ComboBox>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                                    <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_lightning_2}" Stretch="Uniform"/></Border.OpacityMask>
+                                                </Border>
+                                                <TextBlock Text="电池状态" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                            <test1:HorizontalBattery x:Name="BatteryControl" VerticalAlignment="Center" Value="0" Maximum="100" IsCharging="True" TemperatureText="0 °C" CenterShowsTemperature="False" Height="84" Margin="0,8,0,0" Loaded="BatteryControl_Loaded"/>
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Grid.Column="2" Style="{StaticResource HomeCardStyle}">
+                                    <Border x:Name="StorageMemoryBorder" Grid.Column="4" Style="{StaticResource HomeCardStyle}" Height="176" Padding="14,14,14,14">
                                         <StackPanel>
-                                            <TextBlock Style="{StaticResource HomePanelTitleStyle}" Text="快捷工具"/>
-                                            <UniformGrid Columns="2" Margin="0,8,0,0">
-                                                <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="WirelessDebugButton"
-                                                        Click="WirelessDebugButton_Click"
-                                                        Style="{StaticResource HomeToolButtonStyle}"
-                                                        Margin="0,0,6,8">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Image Source="{StaticResource ic_WIFI}" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="无线调试" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="SwitchSlotButton"
-                                                        Click="SwitchSlotButton_Click"
-                                                        Style="{StaticResource HomeToolButtonStyle}"
-                                                        Margin="6,0,0,8">
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Image Source="{StaticResource ic_switch_slot}" Width="16" Height="16" Margin="0,0,5,0"/>
-                                                        <TextBlock Text="切换槽位" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                            </UniformGrid>
-
-                                            <Border Background="{DynamicResource GlassSurfaceSoft}" CornerRadius="{DynamicResource GlassBlockRadius}" Padding="12,4,12,8" Margin="0,2,0,0">
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
-                                                        <RowDefinition Height="Auto" />
-                                                    </Grid.RowDefinitions>
-
-                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="设备检测" FontSize="13" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,2,0,2"/>
-                                                    <ToggleButton x:Name="DeviceDetectionToggle"
-                                                                  Grid.Row="0" Grid.Column="1"
-                                                                  Style="{StaticResource HomeSwitchStyle}"
-                                                                  IsChecked="True"
-                                                                  Click="DeviceDetectionToggle_Click"
-                                                                  Margin="10,2,0,2"
-                                                                  ToolTip="开启后持续检测 ADB 与 Fastboot 设备"/>
-
-                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="工具自检" FontSize="13" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,2,0,2"/>
-                                                    <ToggleButton x:Name="ToolSelfCheckToggle" Grid.Row="1" Grid.Column="1" Style="{StaticResource HomeSwitchStyle}" Click="ToolSelfCheckToggle_Click" Checked="ToolSelfCheckToggle_Checked" Margin="10,2,0,2"/>
-
-                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="多设备" FontSize="13" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" Margin="0,2,0,2"/>
-                                                    <ToggleButton x:Name="MultiDeviceDetectionToggle" Grid.Row="2" Grid.Column="1" Style="{StaticResource HomeSwitchStyle}" IsChecked="True" Margin="10,2,0,2"/>
-
-                                                    <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,6,0,0" VerticalAlignment="Center">
-                                                        <TextBlock Text="选择设备" Width="60" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}"/>
-                                                        <ComboBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="MultiDeviceComboBox"
-                                                                  Width="190"
-                                                                  Height="30"
-                                                                  FontSize="13"
-                                                                  Background="{DynamicResource GlassField}"
-                                                                  Foreground="{DynamicResource GlassTextPrimary}"
-                                                                  BorderBrush="Transparent"
-                                                                  BorderThickness="0"/>
-                                                    </StackPanel>
-                                                </Grid>
-                                            </Border>
-
-                                            <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
-                                                <TextBlock Text="保存设备信息" Style="{StaticResource HomeLinkStyle}" PreviewMouseLeftButtonDown="SaveDeviceInfoText_PreviewMouseLeftButtonDown"/>
-                                                <TextBlock Text="  ·  " FontSize="12" Foreground="{DynamicResource GlassTextTertiary}"/>
-                                                <TextBlock x:Name="LinkGuideTextBlock"
-                                                           Text="上游教程"
-                                                           Style="{StaticResource HomeLinkStyle}"
-                                                           ToolTip="打开上游项目原作者站教程（violettool.top）"
-                                                           MouseLeftButtonUp="LinkGuideTextBlock_MouseLeftButtonUp"/>
-                                                <TextBlock Text="  ·  " FontSize="12" Foreground="{DynamicResource GlassTextTertiary}"/>
-                                                <TextBlock x:Name="ConnectionGuideTextBlock"
-                                                           Text="连接指南"
-                                                           Style="{StaticResource HomeLinkStyle}"
-                                                           ToolTip="打开上游项目原作者站的设备连接指南"
-                                                           MouseLeftButtonUp="ConnectionGuideTextBlock_MouseLeftButtonUp"/>
-                                                <TextBlock Text="  ·  " FontSize="12" Foreground="{DynamicResource GlassTextTertiary}"/>
-                                                <TextBlock x:Name="Usb3PatchTextBlock"
-                                                           Text="USB3.0补丁"
-                                                           Style="{StaticResource HomeLinkStyle}"
-                                                           ToolTip="以管理员权限运行 USB 3.0 兼容性补丁"
-                                                           MouseLeftButtonUp="Usb3PatchTextBlock_MouseLeftButtonUp"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                                    <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_chip_data}" Stretch="Uniform"/></Border.OpacityMask>
+                                                </Border>
+                                                <TextBlock Text="存储与内存" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
                                             </StackPanel>
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="8"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Grid Width="44" Height="44" Grid.Row="0" Grid.Column="0">
+                                                    <Ellipse Stroke="{DynamicResource GlassInset}" StrokeThickness="5" Stretch="Uniform"/>
+                                                    <Ellipse Stroke="{StaticResource StorageGradient}" StrokeThickness="{Binding StrokeThickness}" Stretch="Uniform" StrokeDashArray="{Binding StorageDashArray}" StrokeDashCap="Round" StrokeDashOffset="0">
+                                                        <Ellipse.RenderTransform>
+                                                            <RotateTransform Angle="-90" CenterX="22" CenterY="22"/>
+                                                        </Ellipse.RenderTransform>
+                                                    </Ellipse>
+                                                    <TextBlock Text="{Binding StorageUsage, StringFormat={}{0:F0}%}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" FontWeight="630" Foreground="{DynamicResource GlassAccentText}"/>
+                                                </Grid>
+                                                <StackPanel Grid.Row="0" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="内部存储" FontSize="12.5" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}"/>
+                                                    <TextBlock Text="{Binding StorageText}" FontSize="11" Foreground="{DynamicResource GlassTextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <Grid Width="44" Height="44" Grid.Row="2" Grid.Column="0">
+                                                    <Ellipse Stroke="{DynamicResource GlassInset}" StrokeThickness="5" Stretch="Uniform"/>
+                                                    <Ellipse Stroke="{StaticResource MemoryGradient}" StrokeThickness="{Binding StrokeThickness}" Stretch="Uniform" StrokeDashArray="{Binding MemoryDashArray}" StrokeDashCap="Round" StrokeDashOffset="0">
+                                                        <Ellipse.RenderTransform>
+                                                            <RotateTransform Angle="-90" CenterX="22" CenterY="22"/>
+                                                        </Ellipse.RenderTransform>
+                                                    </Ellipse>
+                                                    <TextBlock Text="{Binding MemoryUsage, StringFormat={}{0:F0}%}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10" FontWeight="630" Foreground="{DynamicResource GlassAccentText}"/>
+                                                </Grid>
+                                                <StackPanel Grid.Row="2" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="运行内存" FontSize="12.5" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}"/>
+                                                    <TextBlock Text="{Binding MemoryText}" FontSize="11" Foreground="{DynamicResource GlassTextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
 
-                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" Content="开始检测设备" Margin="0,14,0,0" VerticalAlignment="Top" Width="108" Click="Button_Click_1" Visibility="Hidden"/>
+                                <!-- 第二行（高 52）：快捷重启操作条（对照 Prism 的 OutboundModeBar 横条） -->
+                                <Border Style="{StaticResource HomeCardStyle}" Padding="14,8" Margin="0,16,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="16" Height="16" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                                <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_reboot}" Stretch="Uniform"/></Border.OpacityMask>
+                                            </Border>
+                                            <TextBlock Text="快捷重启" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                        <UniformGrid Grid.Column="1" Columns="5" Margin="14,0">
+                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootPhoneButton" Click="RebootPhoneButton_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="0,0,5,0">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Width="15" Height="15" Background="{DynamicResource GlassTextSecondary}" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_reboot}" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="系统" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootToFastbootButton" Click="RebootToFastbootButton_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="0,0,5,0">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Width="15" Height="15" Background="{DynamicResource GlassTextSecondary}" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_lightning_2}" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="Fastboot" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootToFastbootDButton" Click="RebootToFastbootDButton_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="0,0,5,0">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Width="15" Height="15" Background="{DynamicResource GlassTextSecondary}" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_arrow_down}" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="FastbootD" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootToRecoveryButton" Click="RebootToRecoveryButton_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="0,0,5,0">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Width="15" Height="15" Background="{DynamicResource GlassTextSecondary}" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_repair}" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="Recovery" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootTo9008Button" Click="RebootTo9008Button_Click" Style="{StaticResource HomeActionButtonStyle}" Margin="0">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Width="15" Height="15" Background="{DynamicResource GlassTextSecondary}" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_chip_data}" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="9008(EDL)" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </UniformGrid>
+                                        <ComboBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="RebootCommandComboBox" Grid.Column="2" Width="148" Height="34" Background="{DynamicResource GlassField}" BorderBrush="Transparent" BorderThickness="0" SelectedIndex="0" SelectionChanged="RebootCommandComboBox_SelectionChanged" Foreground="{DynamicResource GlassAccentText}">
+                                            <ComboBoxItem Content="更多重启指令"/>
+                                            <ComboBoxItem Content="adb reboot sideload"/>
+                                            <ComboBoxItem Content="fastboot oem edl"/>
+                                            <ComboBoxItem Content="adb shell reboot -p"/>
+                                        </ComboBox>
+                                    </Grid>
+                                </Border>
+
+                                <!-- 第三行（高 164）：四张 1 列卡 —— 快捷工具 / 检测选项 / 选择设备 / 指南与隐藏入口 -->
+                                <Grid Margin="0,16,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="1*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="1*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Style="{StaticResource HomeCardStyle}" Height="164" Padding="14,14,14,14">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                                    <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_wrench}" Stretch="Uniform"/></Border.OpacityMask>
+                                                </Border>
+                                                <TextBlock Text="快捷工具" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="WirelessDebugButton" Click="WirelessDebugButton_Click" Style="{StaticResource HomeToolButtonStyle}" Margin="0,12,0,0">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Width="15" Height="15" Background="{DynamicResource GlassTextSecondary}" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_WIFI}" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="无线调试" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="SwitchSlotButton" Click="SwitchSlotButton_Click" Style="{StaticResource HomeToolButtonStyle}" Margin="0,8,0,0">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border Width="15" Height="15" Background="{DynamicResource GlassTextSecondary}" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                        <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_switch_slot}" Stretch="Uniform"/></Border.OpacityMask>
+                                                    </Border>
+                                                    <TextBlock Text="切换槽位" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="2" Style="{StaticResource HomeCardStyle}" Height="164" Padding="14,12,14,10">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                <Border Width="16" Height="16" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                                    <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_shield}" Stretch="Uniform"/></Border.OpacityMask>
+                                                </Border>
+                                                <TextBlock Text="设备检测" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <TextBlock Grid.Row="0" Grid.Column="0" Text="设备检测" FontSize="12.5" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <ToggleButton x:Name="DeviceDetectionToggle" Grid.Row="0" Grid.Column="1" Style="{StaticResource HomeSwitchStyle}" IsChecked="True" Click="DeviceDetectionToggle_Click" Margin="8,1,0,1" ToolTip="开启后持续检测 ADB 与 Fastboot 设备"/>
+                                                <TextBlock Grid.Row="1" Grid.Column="0" Text="工具自检" FontSize="12.5" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <ToggleButton x:Name="ToolSelfCheckToggle" Grid.Row="1" Grid.Column="1" Style="{StaticResource HomeSwitchStyle}" Click="ToolSelfCheckToggle_Click" Checked="ToolSelfCheckToggle_Checked" Margin="8,1,0,1"/>
+                                                <TextBlock Grid.Row="2" Grid.Column="0" Text="多设备" FontSize="12.5" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center"/>
+                                                <ToggleButton x:Name="MultiDeviceDetectionToggle" Grid.Row="2" Grid.Column="1" Style="{StaticResource HomeSwitchStyle}" IsChecked="True" Margin="8,1,0,1"/>
+                                            </Grid>
+                                            <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" Content="开始检测设备" Margin="0,8,0,0" VerticalAlignment="Top" Width="108" Click="Button_Click_1" Visibility="Hidden"/>
                                             <Button hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" Content="停止检测设备" Margin="0,8,0,0" VerticalAlignment="Top" Width="108" Click="Button_Click_1" Visibility="Hidden"/>
                                         </StackPanel>
                                     </Border>
+
+                                    <Border Grid.Column="4" Style="{StaticResource HomeCardStyle}" Height="164" Padding="14,14,14,14">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                                    <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_switch_slot}" Stretch="Uniform"/></Border.OpacityMask>
+                                                </Border>
+                                                <TextBlock Text="选择设备" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                            <ComboBox hc:BorderElement.CornerRadius="{DynamicResource GlassRadius10}" x:Name="MultiDeviceComboBox" Margin="0,12,0,0" Height="34" FontSize="13" Background="{DynamicResource GlassField}" Foreground="{DynamicResource GlassTextPrimary}" BorderBrush="Transparent" BorderThickness="0"/>
+                                            <TextBlock Text="保存设备信息" Style="{StaticResource HomeLinkStyle}" Margin="2,12,0,0" PreviewMouseLeftButtonDown="SaveDeviceInfoText_PreviewMouseLeftButtonDown"/>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="6" Style="{StaticResource HomeCardStyle}" Height="164" Padding="14,14,14,14">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="16" Height="16" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                                    <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_about}" Stretch="Uniform"/></Border.OpacityMask>
+                                                </Border>
+                                                <TextBlock Text="连接指南" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                            <TextBlock x:Name="LinkGuideTextBlock" Text="上游教程" Style="{StaticResource HomeLinkStyle}" Margin="2,14,0,0" ToolTip="打开上游项目原作者站教程（violettool.top）" MouseLeftButtonUp="LinkGuideTextBlock_MouseLeftButtonUp"/>
+                                            <TextBlock x:Name="ConnectionGuideTextBlock" Text="连接指南" Style="{StaticResource HomeLinkStyle}" Margin="2,10,0,0" ToolTip="打开上游项目原作者站的设备连接指南" MouseLeftButtonUp="ConnectionGuideTextBlock_MouseLeftButtonUp"/>
+                                            <TextBlock x:Name="Usb3PatchTextBlock" Text="USB3.0补丁" Style="{StaticResource HomeLinkStyle}" Margin="2,10,0,0" ToolTip="以管理员权限运行 USB 3.0 兼容性补丁" MouseLeftButtonUp="Usb3PatchTextBlock_MouseLeftButtonUp"/>
+                                        </StackPanel>
+                                    </Border>
                                 </Grid>
+
+                                <!-- 第四行：设备信息卡片（3 列 × 4 行，标签在上、值在下；保留单击复制） -->
+                                <Border Style="{StaticResource HomeCardStyle}" Margin="0,16,0,0" Padding="18,14,18,16">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Width="16" Height="16" Background="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center">
+                                                <Border.OpacityMask><ImageBrush ImageSource="{StaticResource ic_file_transfer}" Stretch="Uniform"/></Border.OpacityMask>
+                                            </Border>
+                                            <TextBlock Text="设备信息" Style="{StaticResource HomeCardHeaderStyle}" Margin="8,0,0,0"/>
+                                        </StackPanel>
+                                        <Grid Margin="0,10,0,0">
+                                            <Grid.Resources>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="ToolTip" Value="单击复制"/>
+                                                    <Setter Property="ToolTipService.InitialShowDelay" Value="0"/>
+                                                    <Setter Property="ToolTipService.ShowDuration" Value="2000"/>
+                                                    <Setter Property="Cursor" Value="Hand"/>
+                                                    <EventSetter Event="MouseLeftButtonDown" Handler="CopyTextBlockContent"/>
+                                                </Style>
+                                            </Grid.Resources>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="24"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="24"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <!-- 第一列 -->
+                                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,10">
+                                                <TextBlock Text="设备序列号:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="DeviceSerialText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,10">
+                                                <TextBlock Text="设备代号:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="DeviceCodeText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,10">
+                                                <TextBlock Text="操作系统:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="WindowsVersionText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="3" Grid.Column="0">
+                                                <TextBlock Text="安卓版本:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="AndroidVersionText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+
+                                            <!-- 第二列 -->
+                                            <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10">
+                                                <TextBlock Text="版本信息:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="VersionInfoText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,10">
+                                                <TextBlock Text="内核版本:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="KernelVersionText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,10">
+                                                <TextBlock Text="构建日期:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="BuildDateText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="3" Grid.Column="2">
+                                                <TextBlock Text="SELinux:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="SelinuxStatusText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+
+                                            <!-- 第三列 -->
+                                            <StackPanel Grid.Row="0" Grid.Column="4" Margin="0,0,0,10">
+                                                <TextBlock Text="CPU名称:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="CpuNameText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="1" Grid.Column="4" Margin="0,0,0,10">
+                                                <TextBlock Text="CPU代号:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="CpuCodeNameText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="2" Grid.Column="4" Margin="0,0,0,10">
+                                                <TextBlock Text="CPU厂家:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="CpuManufacturerText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Row="3" Grid.Column="4">
+                                                <TextBlock Text="解锁状态:" Style="{StaticResource HomeInfoLabelStyle}"/>
+                                                <TextBlock x:Name="UnlockStatusText" Text="--" Style="{StaticResource HomeInfoValueStyle}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>
@@ -8403,10 +8574,10 @@
                                     <Setter Property="TextWrapping" Value="Wrap"/>
                                     <Setter Property="LineHeight" Value="20"/>
                                 </Style>
-                                <Style x:Key="AboutTagBorderStyle" TargetType="Border">
-                                    <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}"/>
-                                    <Setter Property="BorderThickness" Value="0"/>
-                                    <Setter Property="CornerRadius" Value="{DynamicResource GlassPillRadius}"/>
+                            <Style x:Key="AboutTagBorderStyle" TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource GlassSurfaceSoft}"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="CornerRadius" Value="12"/>
                                     <Setter Property="Padding" Value="11,4"/>
                                     <Setter Property="Margin" Value="0,0,8,8"/>
                                 </Style>
@@ -8436,7 +8607,7 @@
                                             Background="{TemplateBinding Background}"
                                             BorderBrush="{TemplateBinding BorderBrush}"
                                             BorderThickness="{TemplateBinding BorderThickness}"
-                                            CornerRadius="{DynamicResource GlassPillRadius}">
+                                            CornerRadius="19">
                                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
@@ -10644,112 +10815,7 @@
 
                         </Grid>
                     </Grid>
-                        <!-- 底栏：内容窗格底部的一条 chrome，不再单独铺底色和描边 -->
-                        <Border x:Name="BottomBarBorder" Grid.Row="1" Background="Transparent" BorderBrush="{DynamicResource GlassDivider}" BorderThickness="0,1,0,0">
-                            <Grid>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0">
-                                    <Button x:Name="VersionBadgeButton"
-                                            Style="{StaticResource PrismBadgeButtonStyle}"
-                                            Click="VersionBadgeButton_Click">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock x:Name="VersionBadgeTitle" Text="正式版 V1.8.0" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassAccentText}" VerticalAlignment="Center"/>
-                                            <TextBlock x:Name="VersionBadgeBaseline" Text="V3.7-260814-R56" FontSize="10" Foreground="{DynamicResource GlassTextSecondary}" Margin="6,1,0,0" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <!-- 深/浅主题切换，处理逻辑见 MainWindow.GlassTheme.cs -->
-                                    <Button x:Name="GlassThemeToggleButton"
-                                            Style="{StaticResource PrismQuietButtonStyle}"
-                                            Width="34" Height="30" Padding="0" Margin="6,0,0,0"
-                                            ToolTip="切换到深色主题"
-                                            Click="GlassThemeToggleButton_Click">
-                                        <TextBlock x:Name="GlassThemeToggleGlyph"
-                                                   Text="&#xE708;"
-                                                   FontFamily="Segoe MDL2 Assets"
-                                                   FontSize="13"
-                                                   Foreground="{DynamicResource GlassTextSecondary}"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center"/>
-                                    </Button>
-                                    <!-- 语言切换：图标右侧显示当前语言 -->
-                                    <Button x:Name="LanguageSwitchButton"
-                                            Style="{StaticResource PrismQuietButtonStyle}"
-                                            Height="30" Padding="9,0" Margin="4,0,0,0"
-                                            ToolTip="切换至 English"
-                                            Click="LanguageSwitchButton_Click">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
-                                            <TextBlock x:Name="LanguageSwitchLabel"
-                                                       Text="中"
-                                                       Margin="4,0,0,0"
-                                                       FontFamily="{StaticResource AppFontFamily}"
-                                                       FontSize="10"
-                                                       FontWeight="520"
-                                                       VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
-                                    <!-- 设备连接状态 -->
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0">
-                                        <Ellipse Name="BottomConnectionStatusIndicator"
-                                                 Width="8" Height="8"
-                                                 Margin="0,0,6,0"
-                                                 Fill="{DynamicResource GlassSuccess}"
-                                                 Visibility="Collapsed">
-                                            <Ellipse.Effect>
-                                                <DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.55" Color="#FF34C759" />
-                                            </Ellipse.Effect>
-                                        </Ellipse>
-                                        <TextBlock Name="BottomConnectionTypeText" Text="--" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <!-- 服务器公告：有有效内容时显示，超长文案由代码自动横向播放 -->
-                                    <Border x:Name="BroadcastNoticeHost"
-                                            Width="176"
-                                            Height="26"
-                                            Margin="0,0,8,0"
-                                            Padding="10,0"
-                                            VerticalAlignment="Center"
-                                            Background="{DynamicResource GlassSurfaceSoft}"
-                                            CornerRadius="{DynamicResource GlassPillRadius}"
-                                            ClipToBounds="True"
-                                            Cursor="Arrow"
-                                            Visibility="Collapsed"
-                                            MouseLeftButtonUp="BroadcastNoticeHost_MouseLeftButtonUp"
-                                            SizeChanged="BroadcastNoticeHost_SizeChanged">
-                                        <Grid ClipToBounds="True">
-                                            <TextBlock x:Name="BroadcastNoticeTextBlock"
-                                                       HorizontalAlignment="Left"
-                                                       VerticalAlignment="Center"
-                                                       FontSize="11"
-                                                       FontWeight="380"
-                                                       Foreground="{DynamicResource GlassTextSecondary}"
-                                                       CacheMode="BitmapCache"
-                                                       TextOptions.TextFormattingMode="Display"
-                                                       TextWrapping="NoWrap">
-                                                <TextBlock.RenderTransform>
-                                                    <TranslateTransform />
-                                                </TextBlock.RenderTransform>
-                                            </TextBlock>
-                                        </Grid>
-                                    </Border>
-
-                                    <!-- CMD 按钮 -->
-                                    <Button x:Name="CmdButton"
-                                            Style="{StaticResource PrismQuietButtonStyle}"
-                                            Content="CMD命令行"
-                                            Click="CmdButton_Click" />
-                                    <Border Width="1" Height="16" Margin="4,0,4,0" VerticalAlignment="Center" Background="{DynamicResource GlassDivider}" />
-                                    <!-- 设备管理器按钮 -->
-                                    <Button x:Name="DeviceManagerButton"
-                                            Style="{StaticResource PrismQuietButtonStyle}"
-                                            Content="设备管理器"
-                                            Click="DeviceManagerButton_Click" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
                     </Grid>
-                </Border>
 
                 <!-- 启动时的初始化遮罩层 -->
                 <Grid x:Name="LoadingOverlay" Panel.ZIndex="999" Visibility="Collapsed" Grid.RowSpan="2" Grid.ColumnSpan="2">
