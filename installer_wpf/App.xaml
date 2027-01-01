@@ -1,0 +1,16 @@
+<Application x:Class="JiaHaoToolBox.Setup.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- 与嘉豪工具箱主程序同一套 MiSans 字体与 Prism 主题令牌 -->
+            <FontFamily x:Key="AppFontFamily">pack://application:,,,/JiaHaoToolBox.Setup;component/Fonts/#MiSans</FontFamily>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Theme/Glass.Radius.xaml"/>
+                <ResourceDictionary Source="Theme/Glass.Dark.xaml"/>
+                <ResourceDictionary Source="Theme/Prism.Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

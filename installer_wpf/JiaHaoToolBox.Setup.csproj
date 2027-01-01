@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>JiaHaoToolBox.Setup</AssemblyName>
+    <RootNamespace>JiaHaoToolBox.Setup</RootNamespace>
+    <ApplicationIcon>..\JiaHaoToolBox\JiaHaoToolBox.ico</ApplicationIcon>
+    <Version>1.9.3</Version>
+    <InformationalVersion>1.9.3</InformationalVersion>
+    <FileVersion>1.9.3.0</FileVersion>
+    <Product>嘉豪工具箱</Product>
+    <AssemblyTitle>嘉豪工具箱 安装程序</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\JiaHaoToolBox\Fonts\MiSans-*.otf" Link="Fonts\%(Filename)%(Extension)" />
+    <Resource Include="..\JiaHaoToolBox\JiaHaoToolBox.ico" Link="app.ico" />
+  </ItemGroup>
+
+</Project>

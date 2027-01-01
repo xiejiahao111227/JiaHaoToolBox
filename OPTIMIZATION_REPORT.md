@@ -577,3 +577,27 @@ git merge-file -p --diff3  <本仓库文件>  <上游 4018e635 版本>  <上游 
   - 升级安装（安装目录内 `adb.exe` 正在运行）：安装成功到达完成页、核心退出码 0；「完成」按钮关闭窗口。
   - 真实窗口截图：`preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`。
 - 工具链：外壳用 `.tooling/w64devkit/w64devkit/bin/{gcc,windres}.exe` 编译（`windres app.rc` + 清单/图标资源）；核心用 Inno Setup 6.7.4 的 `ISCC.exe` 以 `/DMyOutName=JiaHaoToolBox-Core` 生成；`tools/build-prism-setup.ps1` 完成编译 + 追加组装；`tools/build-setup.sh` 已同步为「核心 → 组装外壳」并修正 `$eersion.msi` 拼写。
+
+## 16. 安装器改用 WPF（与主程序同一套 Prism 前端代码），1.9.3
+
+### 16.1 背景
+
+1.9.2 的安装器是原生 Win32 GDI 手绘外壳，虽然功能正常，但界面与嘉豪Clash PC 的 Prism 安装器差距很大（平面深色、无玻璃、无卡片、无字体层级）。按要求改为复用工具箱自己的 WPF 前端代码来写安装器，并按嘉豪Clash 安装器（`windows/packaging/jiahao/installer_main.dart`）的真实布局复刻。
+
+### 16.2 改动
+
+- 新增 `installer_wpf/`（净 8.0 WPF，单文件自包含，约 93.6 MB）：
+  - `App.xaml(.cs)`：合并 `Theme/Glass.Radius.xaml`、`Glass.Dark.xaml`、`Prism.Controls.xaml`，`AppFontFamily` 指向内嵌的 MiSans（与主程序相同 4 个 OTF）；`/SILENT` 时走静默安装并退出。
+  - `MainWindow.xaml(.cs)`：1000×680 无边框圆角窗口；48px 标题栏（24px 图标 + 标题 + 版本胶囊 + 最小化/关闭）；极光底（`GlassAurora1/2/4` 椭圆 → 蓝/紫/橙柔光）；欢迎页左 288px Hero（128px 圆角图标带主色投影、34px 标题、Windows 桌面版/版本胶囊、两段简介、三枚功能胶囊、底部小字），右栏「开始安装」28px 标题 + 玻璃「安装位置」卡片（路径输入框 + 50px 玻璃「浏览…」按钮，WPF `OpenFolderDialog`；校验/错误提示/恢复默认路径）+ 玻璃「安装选项」卡片（Prism 复选框「创建桌面快捷方式」，整行可点）+ 声明 + 「取消」/「开始安装」主色渐变胶囊按钮；安装中页（96px 图标、状态文字 1.5s 轮换、6px 跑马灯、权限说明）；完成页（86px 绿色对勾、安装位置卡片、「启动嘉豪工具箱」复选框、「打开安装位置」「完成」）；失败页（红色图标、错误信息、「重试」「打开日志」「关闭」）。
+  - `InstallerCore.cs`：从自身尾部读 `[u64 长度 LE]["JTBINNER"]` 解出 Inno 核心到 `%TEMP%`；以 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG=… /DIR=<路径> [/TASKS=desktopicon] [/updatefrom=<pid>]` 运行并等待；按核心退出码 0/3010 + 主程序存在判成功；读 Inno 卸载注册表项 `{7F3D1C94-2B6E-4A58-9C07-D5E8A1F4B620}_is1` 的 `InstallLocation` / `DisplayVersion` 做已装检测与「升级安装/重新安装/覆盖升级」标签。
+  - `Theme/*`：与主程序相同的 4 份主题字典（拷贝）。
+- Inno 核心 `setup/JiaHaoToolBox.iss`：`[Tasks] desktopicon` 改为 `Flags: unchecked`，由安装器按复选框传 `/TASKS=desktopicon`；沿用 `CloseApplications=no` + `KillInstalledProcesses` + `/updatefrom` 等待。
+- `tools/build-prism-setup.ps1` 改为：`dotnet publish installer_wpf`（单文件压缩）→ 把 `out/JiaHaoToolBox-Core.exe` 追加到发布 exe 末尾；`tools/build-setup.sh` 已同步调用。
+- 版本 1.9.3（csproj / InformationalVersion / 安装核心 / WPF 安装器 / setup.wxs / iss / build-setup.sh / README 全部同步）。旧 `installer/`（Win32 外壳）已从仓库移除。
+
+### 16.3 验证
+
+- 真实运行：`out/JiaHaoToolBox-Setup-1.9.3.exe` 启动出 1000×680 WPF 窗口；检测到已安装 1.9.2 → 标题显示「升级安装」/标签「覆盖升级」/「检测到已安装版本 v1.9.2，继续安装将覆盖原文件并保留配置。」；点击「升级安装」→ 安装中页（状态轮换 + 跑马灯）→ 约 14 秒完成 → 完成页显示安装路径；点「完成」自动启动装好的 `JiaHaoToolBox.exe` 并关闭安装器；启动的 app 徽章显示「正式版 V1.9.3」。
+- 静默升级：`JiaHaoToolBox-Setup-1.9.3.exe /SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /updatefrom=999999` 无窗口运行，退出码 0。
+- 截图（真实窗口）：`preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`（1000×680）。
+- 安装包体积：WPF 安装器单文件 93.6 MB + Inno 核心 85.5 MB ≈ 179 MB。

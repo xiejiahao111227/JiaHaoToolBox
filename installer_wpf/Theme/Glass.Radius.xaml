@@ -1,0 +1,36 @@
+<!-- 圆角刻度（Prism UI · 与嘉豪Clash PC 一致）：
+     AppCorner：xs 4 / sm 8 / md 16 / lg 20 / xl 24 / xxl 28；卡片 16（DashboardCard 实测）、侧栏项 10、
+     胶囊为全圆角。全站唯一样式来源，页面里只写 {DynamicResource GlassRadiusN}。
+     单独一本字典放在语义画刷之前（App.xaml 索引 3），换深浅色字典时这本不动。 -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 外壳：窗口、标题栏、底栏 -->
+    <CornerRadius x:Key="GlassWindowRadius">16</CornerRadius>
+    <CornerRadius x:Key="GlassTitleBarRadius">16,16,0,0</CornerRadius>
+    <CornerRadius x:Key="GlassBottomBarRadius">0,0,16,16</CornerRadius>
+    <!-- 卡片与分组（Prism 卡片 md = 16） -->
+    <CornerRadius x:Key="GlassCardRadius">16</CornerRadius>
+    <CornerRadius x:Key="GlassGroupRadius">16</CornerRadius>
+    <CornerRadius x:Key="GlassBlockRadius">12</CornerRadius>
+    <!-- 胶囊 -->
+    <CornerRadius x:Key="GlassPillRadius">16</CornerRadius>
+
+    <!-- 控件与装饰：编号即像素值（按 Prism 刻度收敛） -->
+    <CornerRadius x:Key="GlassRadius3">4</CornerRadius>
+    <CornerRadius x:Key="GlassRadius4">6</CornerRadius>
+    <CornerRadius x:Key="GlassRadius5">8</CornerRadius>
+    <CornerRadius x:Key="GlassRadius6">10</CornerRadius>
+    <CornerRadius x:Key="GlassRadius7">10</CornerRadius>
+    <CornerRadius x:Key="GlassRadius8">12</CornerRadius>
+    <CornerRadius x:Key="GlassRadius9">12</CornerRadius>
+    <CornerRadius x:Key="GlassRadius10">12</CornerRadius>
+    <CornerRadius x:Key="GlassRadius11">12</CornerRadius>
+    <CornerRadius x:Key="GlassRadius12">14</CornerRadius>
+    <CornerRadius x:Key="GlassRadius14">16</CornerRadius>
+    <CornerRadius x:Key="GlassRadius16">16</CornerRadius>
+    <CornerRadius x:Key="GlassRadius21">24</CornerRadius>
+    <!-- 只圆左侧的半胶囊（分段控件的左半格） -->
+    <CornerRadius x:Key="GlassRadiusLeft10">0,12,12,0</CornerRadius>
+
+</ResourceDictionary>
