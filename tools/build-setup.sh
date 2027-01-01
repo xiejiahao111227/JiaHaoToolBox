@@ -3,7 +3,7 @@
 # 用法: bash tools/build-setup.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-Version="1.9.1"
+Version="1.9.2"
 SrcRoot="$(cygpath -w "$PWD")\\"
 Out="out"
 
@@ -33,12 +33,13 @@ wix build setup/setup.wxs setup/files.wxs \
     -arch x64 \
     -d "SrcRoot=$SrcRoot" \
     -dcl mszip \
-    -o "$Out/JiaHaoToolBox-Setup-$eersion.msi"
+    -o "$Out/JiaHaoToolBox-Setup-$Version.msi"
 
 # Inno Setup 装在每用户目录，ISCC.exe 不在 PATH 里
 ISCC="$LOCALAPPDATA/Programs/Inno Setup 6/ISCC.exe"
 if [ -f "$ISCC" ]; then
-    "$ISCC" setup/JiaHaoToolBox.iss
+    "$ISCC" "/DMyOutName=JiaHaoToolBox-Core" setup/JiaHaoToolBox.iss
+    powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-prism-setup.ps1 -Version "$Version" -Iscc "$ISCC" || echo "警告：Prism 外壳组装失败（检查 gcc/windres）"
 else
     echo "跳过 EXE 安装包：未找到 $ISCC"
 fi

@@ -17,7 +17,7 @@
 | 启动计数上报 | 移除。原实现每次启动向 `violettool.top/web-api/open-count/increment` POST 一次，会污染原作者的统计数据 |
 | 关于页面 | 重写为来源归属 + 许可证说明；上游作者头像、收款码与 B 站 / 抖音 / Telegram 入口全部保留，但逐项标注"属于上游原作者，本修改版与其无隶属或背书关系"，并保留上游代码贡献者鸣谢与开源项目列表 |
 | 上游多语 README | 删除 `docs/` 下六份翻译文档，其内容描述上游完整版功能集，与本仓库实际状态不符 |
-| 版本号 | 徽章为 `正式版 V1.9.1`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=1.9.1`、`InformationalVersion=1.9.1+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
+| 版本号 | 徽章为 `正式版 V1.9.2`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=1.9.2`、`InformationalVersion=1.9.2+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
 | 界面风格 | 1.9.1 起按嘉豪Clash / FlClash PC 的真实 Prism UI 重写：48px 图标导航轨（可展开 220px）、32px 标题栏、`#131315` 页面 / `#252628` 卡片 / `#2F83FF` 主色、4 列仪表盘首页，并补齐全局控件样式，详见「界面重写：Prism UI」 |
 | 版本号徽章点击 | 原实现点击徽章打开上游 QQ 群分享页（`JoinQQGroupButton_Click`），已改为跳转本工具「关于」页（`VersionBadgeButton_Click`），控件更名为 `VersionBadgeButton`，`oujiaflash.cs` 刷写日志里的版本取值同步改名。本仓库不再有任何指向上游 QQ 群的入口 |
 | 侧边栏导航 | 1.9.1 起改为 Prism `NavigationSidebar` 的复刻：48px 图标轨（22px 单色图标遮罩、34px 行高、选中 = onSurface 8% 填充 + 左侧 3×16 主色指示条），顶部按钮展开到 220px 显示文字；19 个 `RadioButton` 项（`GroupName="MainNav"`）的 `Checked` 仍统一走 `InvokeNavByName`，读屏名称与页头大标题随界面语言本地化 |
@@ -69,6 +69,30 @@
 按钮 / 开关的圆角按各自高度精确取值（如 34px 高 → 17px 圆角、28px 徽章 → 14px、84px 圆形按钮 → 42px），不使用超大 `CornerRadius`，否则 WPF 的 `Border` 会把胶囊画成菱形。
 
 > 嘉豪Clash 是 Flutter/Dart 工程（`plugins/prism_ui`），嘉豪工具箱是 WPF/C#，两边的 UI 代码无法直接互换；1.9.1 是按它的真实组件尺寸、色板与页面结构在 WPF 里的等价复刻，业务功能仍走原有 C# 代码。
+
+## 应用内更新与 Prism 安装器（1.9.2）
+
+### 应用内检查更新
+
+参考嘉豪Clash 的 `UpdateAction`（检查 GitHub Release → 展示版本与更新说明 → 下载 → 安装）在 WPF 中实现：
+
+- **数据来源**：`https://api.github.com/repos/xiejiahao111227/JiaHaoToolBox/releases/latest`（无需登录、不请求上游服务器）。`Platform/UpdateService.cs` 负责查询、语义化版本比较（`1.10.0 > 1.9.2`）、按 `JiaHaoToolBox-Setup-<版本>.exe` 定位资产、下载进度回调、SHA-256 校验（对照 Release 的 `SHA256SUMS.txt`）。
+- **入口**：
+  - 页头：发现新版本时出现主色渐变药丸「有新版本 V…」（`UpdateAvailablePill`），点击打开更新窗口；
+  - 工具设置 → 检查更新：显示当前版本、手动「检查更新」按钮与状态提示；
+  - 默认开启「启动时自动检查更新」（`update.auto=1`，设置页可关）；启动时只在后台检查，发现新版本才亮药丸，不主动弹窗打扰。
+- **更新窗口** `UpdateWindow.xaml`（Prism 玻璃卡片）：检查中 → 发现新版本（版本号 + Release 说明）/ 已是最新 → 下载（进度条 + 百分比 + 可取消）→ 更新已就绪 → 「立即安装」以 `/SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /updatefrom=<pid>` 启动安装器并退出；失败可打开发布页。
+- **验证记录**：对 1.9.1 Release 实测检查到 `HasUpdate=true`；真实下载 `JiaHaoToolBox-Setup-1.9.1.exe`（85.6 MB），SHA-256 与清单一致（`06617c8b…74cb0e`）；手动检查无更新时弹窗显示「当前已是最新版本」并自动关闭。
+
+### Prism 安装程序
+
+`out/JiaHaoToolBox-Setup-1.9.2.exe` 不再是 Inno 默认向导，而是与嘉豪Clash PC 安装器同架构的 **原生 Win32 外壳 + 内嵌静默 Inno 核心**：
+
+- **外壳** `installer/main.c`（gcc `-mwindows` 编译，约 130 KB，无运行时依赖）：深色 Prism 配色窗口（页面 `#131315`、主色 `#2F83FF`、文字 `#F5F6FF / #C1C6D7`）、自绘三态（欢迎 → 安装中 → 完成/失败）、原生文件夹选择器（`IFileOpenDialog`，`FOS_PICKFOLDERS`）、检测已安装版本并显示「升级安装」。
+- **核心** `setup/JiaHaoToolBox.iss`：`CloseApplications=no` + `[Code]` 的 `KillInstalledProcesses` 在安装前结束 `{app}` 目录内所有进程（主程序、随包 `adb.exe` / `fastboot.exe` 等），避免静默升级被后台 adb server 卡住而回滚；`/updatefrom=<pid>` 会先等待旧进程退出（最多 20 秒）。
+- **组装**：`tools/build-prism-setup.ps1` 编译外壳并把 `JiaHaoToolBox-Core.exe` 追加到末尾，尾部写入 `payload 长度(u64 LE) + "JTBINNER"`；外壳启动时从自身尾部解出核心到 `%TEMP%`，以 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG=... /DIR=<用户选择>` 运行，等待结束并按核心退出码 + 主程序存在判断成功。
+- **验证记录**：全新安装与「已有 1.9.2 + 后台 adb.exe 运行」两种场景均安装成功（536 个文件，ProductVersion `1.9.2+V3.7-260814-R56`）；完成页「完成」按钮可正常关闭；真实截图 `preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`；更新弹窗截图 `update-dialog.png`。
+- **说明**：MSI（WiX）保持标准向导；应用内自动更新使用的是 EXE 安装包。
 
 ## 依赖上游服务器的功能
 
@@ -208,7 +232,7 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 
 | 项 | 定义位置 | 当前值 |
 | --- | --- | --- |
-| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `1.9.1` |
+| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `1.9.2` |
 | 上游基线 | `InformationalVersion` 的 `+` 后缀 | `V3.7-260814-R56` |
 
 - 徽章标题、徽章副行（上游基线）、关于页版本说明、工具提示、无线调试窗口标题都由 `AppVersionInfo` 生成，**切换界面语言后会自动换成对应语言**（简体 / English / 日本語），不会再出现“中文一套、英文还是旧值”。
@@ -216,13 +240,16 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 - 升级版本：只改 `csproj` 的 `Version` 与 `InformationalVersion`，再重跑打包脚本即可，其余文件不用再手工同步（安装包脚本仍各自保留版本号，属于打包元数据）。
 ## 打包
 
-`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.9.1，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
+`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.9.2，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
 
 | 产物 | 工具 | 说明 |
 | --- | --- | --- |
-| `out/JiaHaoToolBox-Setup-1.9.1.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
-| `out/JiaHaoToolBox-Setup-1.9.1.exe` | Inno Setup 6 | `setup/JiaHaoToolBox.iss`，`PrivilegesRequired=lowest`，向导界面为简体中文（`setup/languages/ChineseSimplified.isl`） |
+| `out/JiaHaoToolBox-Setup-1.9.2.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
+| `out/JiaHaoToolBox-Setup-1.9.2.exe` | 原生 Win32 外壳（`installer/main.c`）+ Inno Setup 6 静默核心 | 外壳提供 Prism 风格深色安装界面、目录选择、已装检测与升级流程；核心由 `setup/JiaHaoToolBox.iss` 以 `/DMyOutName=JiaHaoToolBox-Core` 生成后，由 `tools/build-prism-setup.ps1` 追加到外壳末尾。详见「Prism 安装程序」 |
 
+> 完整 EXE 构建链（需要 gcc / windres，w64devkit 即可）：
+> 1. `ISCC.exe /DMyOutName=JiaHaoToolBox-Core setup\JiaHaoToolBox.iss` → `out/JiaHaoToolBox-Core.exe`
+> 2. `powershell -File tools/build-prism-setup.ps1` → 编译 `installer/main.c` 并把核心追加到末尾，生成 `out/JiaHaoToolBox-Setup-1.9.2.exe`
 两者的许可证页面都用 `setup/license.rtf`（由 `node tools/make-license-rtf.mjs` 从 `LICENSE` 生成，纯 ASCII 以免 RTF 编码错乱；版本号直接从 `setup/JiaHaoToolBox.iss` 读，不会再出现「改了脚本没重跑、安装包上还挂着 1.2.0」）。
 
 > Inno Setup 只自带英文 `Default.isl`，简体中文是官方翻译（6.5.0+ 消息集），已随仓库放在 `setup/languages/` 下，打包时不需要联网。

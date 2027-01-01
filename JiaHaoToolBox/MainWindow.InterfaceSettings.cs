@@ -112,6 +112,7 @@ namespace WpfApp1
             SyncMotionSubToggle(MotionBackdropToggle, s.MotionBackdrop);
             SyncMotionSubToggle(MotionShimmerToggle, s.MotionShimmer);
             SyncMotionSubToggle(MotionBreatheToggle, s.MotionBreathe);
+            if (AutoCheckUpdateToggle != null) AutoCheckUpdateToggle.IsChecked = s.AutoCheckUpdate;
             if (SettingsPathText != null) SettingsPathText.Text = GlassSettings.PreferencePath;
         }
 

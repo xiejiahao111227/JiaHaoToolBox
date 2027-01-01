@@ -775,6 +775,14 @@
                     <Grid Grid.Row="0" Margin="16,0,24,0">
                         <TextBlock x:Name="PageTitleText" Text="主页" FontSize="24" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" VerticalAlignment="Center" HorizontalAlignment="Left" FontFamily="{StaticResource AppFontFamily}" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <!-- 有新版本时的提示药丸（对照嘉豪Clash 的 UpdateAvailablePill）：主色实底胶囊 -->
+                            <Button x:Name="UpdateAvailablePill" Style="{StaticResource PrismPrimaryButtonStyle}" Height="30" Padding="12,0" Margin="0,0,8,0"
+                                    Visibility="Collapsed" Click="UpdateAvailablePill_Click" ToolTip="打开更新窗口">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="UpdateAvailablePillText" Text="有新版本" FontSize="12" FontWeight="520" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
                             <!-- 设备连接状态 -->
                             <Border Background="{DynamicResource GlassSurfaceSoft}" CornerRadius="13" Padding="10,5" Margin="0,0,6,0" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
@@ -8544,12 +8552,29 @@
                                         <StackPanel>
                                             <TextBlock Text="偏好保存在哪里" Style="{StaticResource SettingGroupTitleStyle}"/>
                                             <TextBlock x:Name="SettingsPathText" Style="{StaticResource SettingNameStyle}" Margin="0,0,0,10"/>
+                                            <Grid Margin="0,0,0,12">
+                                                <StackPanel>
+                                                    <TextBlock Text="自动检查更新" Style="{StaticResource SettingNameStyle}"/>
+                                                    <TextBlock Text="启动时联网查询 GitHub 最新版本，发现新版本时在页头显示提示。" Style="{StaticResource SettingHintStyle}"/>
+                                                </StackPanel>
+                                                <ToggleButton x:Name="AutoCheckUpdateToggle" Style="{StaticResource SettingSwitchStyle}" Click="AutoCheckUpdateToggle_Click"/>
+                                            </Grid>
                                             <Button Content="恢复默认"
                                                     x:Name="ResetInterfaceSettingsButton"
                                                     Style="{StaticResource AppActionButtonStyle}"
                                                     Width="112"
                                                     HorizontalAlignment="Left"
                                                     Click="ResetInterfaceSettingsButton_Click"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource SettingCardStyle}">
+                                        <StackPanel>
+                                            <TextBlock Text="检查更新" Style="{StaticResource SettingGroupTitleStyle}"/>
+                                            <TextBlock x:Name="UpdateStatusText" Style="{StaticResource SettingNameStyle}" Margin="0,0,0,10" Text="当前版本 V1.9.2"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="CheckUpdateButton" Content="检查更新" Style="{StaticResource PrismPrimaryButtonStyle}" Height="36" MinWidth="112" HorizontalAlignment="Left" Click="CheckUpdateButton_Click"/>
+                                                <TextBlock x:Name="UpdateHintText" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}"/>
+                                            </StackPanel>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>

@@ -469,7 +469,34 @@ namespace WpfApp1
                 // Runtime status strings produced by code rather than by the XAML.
                 ["等待设备连接..."] = "Waiting for device...",
                 ["等待设备连接稳定..."] = "Waiting for a stable connection...",
-                ["检测失败"] = "Detection failed"
+                ["检测失败"] = "Detection failed",
+                // Update flow (Prism-style dialog, header pill, About button)
+                ["检查更新"] = "Check for Updates",
+                ["正在连接 GitHub…"] = "Connecting to GitHub…",
+                ["检查更新失败"] = "Update Check Failed",
+                ["当前已是最新版本。"] = "You are on the latest version.",
+                ["立即更新"] = "Update Now",
+                ["立即安装"] = "Install Now",
+                ["打开发布页"] = "Open Release Page",
+                ["查看 Release 页了解本次更新内容。"] = "Open the Release page to see what is new.",
+                ["正在下载更新"] = "Downloading Update",
+                ["准备下载…"] = "Preparing download…",
+                ["下载中 {0}%"] = "Downloading {0}%",
+                ["取消下载"] = "Cancel Download",
+                ["更新已就绪"] = "Update Ready",
+                ["安装包已下载完成。点击“立即安装”将关闭本程序并启动安装。"] = "Installer downloaded. Click Install Now to close this app and start setup.",
+                ["下载失败"] = "Download Failed",
+                ["安装包校验失败（SHA-256 不匹配），已删除下载文件"] = "Checksum mismatch (SHA-256); the downloaded file was deleted",
+                ["没有可用的安装包下载地址"] = "No installer download URL available",
+                ["自动检查更新"] = "Auto-check Updates",
+                ["启动时联网查询 GitHub 最新版本，发现新版本时在页头显示提示。"] = "Check GitHub for a newer release at startup and show a pill in the header when one is found.",
+                ["发现新版本 V{0}"] = "New Version V{0}",
+                ["有新版本 V{0}"] = "New version V{0} available",
+                ["启动时自动检查更新失败"] = "Automatic update check failed",
+                ["已安装最新版本"] = "Already up to date",
+                ["开始检查更新…"] = "Checking for updates…",
+                ["更新检查已取消"] = "Update check canceled",
+                ["已启动安装包，程序即将退出"] = "Installer started; the app will exit"
             };
 
         // Japanese UI texts. The keys are the Simplified Chinese source strings, so this table
@@ -1061,7 +1088,34 @@ namespace WpfApp1
                 ["选择 vbmeta 镜像"] = "vbmeta イメージを選択",
                 ["选择 recovery 镜像"] = "recovery イメージを選択",
                 ["选择 vbmeta_system 镜像"] = "vbmeta_system イメージを選択",
-                ["温馨提示：全自动ROOT功能和脱机修补功能所使用的KMI补丁文件均来自ROOT管理器官方，修补方式也和官方一致，ROOT有风险，由于部分机子版本原因，若使用过程中出现无限重启卡第一屏的情况，请长按电源和音量下键尝试进入Fastboot模式，并刷入与当前设备系统版本一致的boot.img或init_boot.img文件后即可正常开机，本程序只提供云端下载与批处理服务，正确使用时变砖概率趋近与0，一切后果与本程序无关，看不懂上面的话的请勿使用本功能！！！"] = "注意：自動 Root とオフラインパッチでは、Root マネージャー公式の KMI パッチと同じ方式を使用します。Root 化にはリスクがあります。再起動を繰り返す、または起動画面で止まる場合は、電源キーと音量下キーを長押しして Fastboot モードに入り、現在のシステムと同じバージョンの boot.img または init_boot.img をフラッシュしてください。本アプリはクラウドからの取得と一括処理を提供します。自己責任で使用し、手順を理解できない場合は実行しないでください。"
+                ["温馨提示：全自动ROOT功能和脱机修补功能所使用的KMI补丁文件均来自ROOT管理器官方，修补方式也和官方一致，ROOT有风险，由于部分机子版本原因，若使用过程中出现无限重启卡第一屏的情况，请长按电源和音量下键尝试进入Fastboot模式，并刷入与当前设备系统版本一致的boot.img或init_boot.img文件后即可正常开机，本程序只提供云端下载与批处理服务，正确使用时变砖概率趋近与0，一切后果与本程序无关，看不懂上面的话的请勿使用本功能！！！"] = "注意：自動 Root とオフラインパッチでは、Root マネージャー公式の KMI パッチと同じ方式を使用します。Root 化にはリスクがあります。再起動を繰り返す、または起動画面で止まる場合は、電源キーと音量下キーを長押しして Fastboot モードに入り、現在のシステムと同じバージョンの boot.img または init_boot.img をフラッシュしてください。本アプリはクラウドからの取得と一括処理を提供します。自己責任で使用し、手順を理解できない場合は実行しないでください。",
+                // Update flow
+                ["检查更新"] = "アップデートを確認",
+                ["正在连接 GitHub…"] = "GitHub に接続中…",
+                ["检查更新失败"] = "アップデート確認に失敗",
+                ["当前已是最新版本。"] = "最新バージョンです。",
+                ["立即更新"] = "今すぐ更新",
+                ["立即安装"] = "今すぐインストール",
+                ["打开发布页"] = "リリースページを開く",
+                ["查看 Release 页了解本次更新内容。"] = "リリースページで更新内容をご確認ください。",
+                ["正在下载更新"] = "アップデートをダウンロード中",
+                ["准备下载…"] = "ダウンロード準備中…",
+                ["下载中 {0}%"] = "ダウンロード中 {0}%",
+                ["取消下载"] = "ダウンロード中止",
+                ["更新已就绪"] = "アップデート準備完了",
+                ["安装包已下载完成。点击“立即安装”将关闭本程序并启动安装。"] = "インストーラーのダウンロードが完了しました。「今すぐインストール」を押すと本アプリを終了してセットアップを開始します。",
+                ["下载失败"] = "ダウンロードに失敗",
+                ["安装包校验失败（SHA-256 不匹配），已删除下载文件"] = "チェックサム不一致（SHA-256）。ダウンロードファイルを削除しました",
+                ["没有可用的安装包下载地址"] = "インストーラーのダウンロード URL がありません",
+                ["自动检查更新"] = "自動アップデート確認",
+                ["启动时联网查询 GitHub 最新版本，发现新版本时在页头显示提示。"] = "起動時に GitHub の最新リリースを確認し、新版本があればヘッダーに表示します。",
+                ["发现新版本 V{0}"] = "新版本 V{0} があります",
+                ["有新版本 V{0}"] = "新版本 V{0} があります",
+                ["启动时自动检查更新失败"] = "起動時の自動確認に失敗しました",
+                ["已安装最新版本"] = "最新版です",
+                ["开始检查更新…"] = "アップデートを確認中…",
+                ["更新检查已取消"] = "アップデート確認を中止しました",
+                ["已启动安装包，程序即将退出"] = "インストーラーを起動しました。まもなく終了します"
             };
 
         private readonly Dictionary<(DependencyObject Owner, DependencyProperty Property), object?>
@@ -1492,7 +1546,7 @@ namespace WpfApp1
             owner.SetCurrentValue(property, value);
         }
 
-        private string LocalizeUiText(string sourceText)
+        internal string LocalizeUiText(string sourceText)
         {
             IReadOnlyDictionary<string, string>? texts = TextsFor(_currentUiLanguage);
             if (texts == null)

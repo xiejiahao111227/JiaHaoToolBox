@@ -547,3 +547,33 @@ git merge-file -p --diff3  <本仓库文件>  <上游 4018e635 版本>  <上游 
 - 原因：胶囊圆角用了 `GlassPillRadius = 999`。WPF 的 `Border` 不会把超大 `CornerRadius` 截断到半高，圆角圆弧在控件两端相交，把 34–36px 高的按钮拉成了透镜/菱形。
 - 修复：按控件高度精确取半径 —— 通用玻璃按钮 34 高 → 圆角 17；主按钮 → 18（同为 34 高时按 17 模板）；徽章 28 高 → 14；首页小胶囊 22 高 → 11；页头连接状态与公告胶囊 26 高 → 13；圆形刷新按钮 84 → 42；开关轨道 32 → 16、滑块 24 → 12；关于页社交按钮 38 → 19；旧 `GlassPillRadius` 降为 16 且不再用于大尺寸形状。
 - 验证：重抓窗口图像后对快捷重启按钮做像素放大，顶部为宽平边、两端为对称圆角（正常药丸）；主题按钮 34×34 呈正圆；开关轨道呈标准胶囊。
+## 15. 应用内检查更新 + Prism 风格安装程序（1.9.2，2027-01-01）
+
+### 15.1 应用内更新（对照嘉豪Clash 的 UpdateAction）
+
+| 范围 | 文件 | 说明 |
+| --- | --- | --- |
+| 更新服务 | `Platform/UpdateService.cs`（新） | `CheckAsync` 请求 GitHub `releases/latest`，`IsNewer` 做语义化比较，定位 `JiaHaoToolBox-Setup-<版本>.exe` 资产；`DownloadInstallerAsync` 流式下载 + 0–100 进度回调 + 对照 `SHA256SUMS.txt` 校验；`LaunchInstaller` 带 `/SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /updatefrom=<pid>` 启动并退出本程序 |
+| 更新弹窗 | `UpdateWindow.xaml`、`UpdateWindow.xaml.cs`（新） | Prism 玻璃卡片窗口：检查中 / 发现新版本（版本号 + Release 说明）/ 已是最新 / 下载中（进度条 + 百分比 + 取消）/ 更新已就绪 / 失败；260–460px 居中于主窗口 |
+| 入口接线 | `MainWindow.Updates.cs`（新）、`MainWindow.xaml`、`MainWindow.xaml.cs` | 设置页新增「检查更新」卡片（`CheckUpdateButton`）与「自动检查更新」开关（`AutoCheckUpdateToggle`）；页头新增 `UpdateAvailablePill` 药丸；启动时 `StartAutoUpdateCheck` 在后台检查（`update.auto`，默认开） |
+| 偏好 | `GlassSettings.cs` | 新增 `AutoCheckUpdate = true`，读写 `update.auto` |
+| 本地化 | `MainWindow.Localization.cs` | 中 / 英 / 日 各 26 条更新流程文案；`LocalizeUiText` 改为 `internal` 供弹窗复用；`RefreshPageTitleText` 保持页头标题 |
+| 设置页同步 | `MainWindow.InterfaceSettings.cs` | `SyncInterfaceSettingToggles` 回灌 `AutoCheckUpdateToggle` |
+
+验证：
+
+- 版本比较：`IsNewer("1.10.0","1.9.2")=True`、`IsNewer("1.9.1","1.9.2")=False`、`IsNewer("1.9.2","1.9.1")=True`。
+- 真实检查：当前 1.9.2 对最新 Release v1.9.1 → `HasUpdate=False`；手动「检查更新」弹出窗口（Windows 枚举到 `[检查更新]` 可见窗口，约 3 秒后自动关闭），截图 `preview/prism-ui/update-dialog.png`。
+- 真实下载：用 1.9.1 资产构造更新结果调用 `DownloadInstallerAsync` 下载 85.6 MB 安装包，SHA-256 = `06617c8b…74cb0e` 与清单一致。
+- 自动检查在启动后空闲时执行，不弹窗；发现更新才显示页头药丸并在日志写入提示。
+
+### 15.2 Prism 风格安装程序
+
+- 架构与嘉豪Clash PC 安装器一致：`out/JiaHaoToolBox-Setup-1.9.2.exe` = 原生 Win32 外壳（`installer/main.c`，gcc 16.2 静态编出约 130 KB）+ 追加的 Inno 静默核心；尾部 `[8 字节 payload 长度 LE]["JTBINNER"]`。外壳启动时读自身尾部解出核心到 `%TEMP%`，以 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG=… /DIR=<用户选择> [/updatefrom=<pid>]` 运行并等待结束。
+- 界面（自绘 GDI，配色取自嘉豪Clash PC）：欢迎页（品牌方标、检测已安装 → 「升级安装」/全新 → 「开始安装」、安装位置编辑框 + 原生 `IFileOpenDialog` 浏览）、安装中（跑马灯进度条）、完成（「立即启动」/「完成」）、失败（「打开日志」/「关闭」）。
+- 修复升级被 adb 卡住的问题：安装脚本 `CloseApplications=no`，`CurStepChanged(ssInstall)` 先等待 `/updatefrom=` 指定的旧进程退出，再执行 `KillInstalledProcesses`（通过 `Win32_Process` 只结束 `{app}` 目录下的进程，含随包 `adb.exe`/`fastboot.exe`）。外壳以核心退出码 0/3010 + 安装目录主程序存在判定成功。
+- 验证：
+  - 全新安装：外壳 560×372，完成安装 536 个文件到 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，装好的 `JiaHaoToolBox.exe` ProductVersion `1.9.2+V3.7-260814-R56`，实际启动显示「正式版 V1.9.2」。
+  - 升级安装（安装目录内 `adb.exe` 正在运行）：安装成功到达完成页、核心退出码 0；「完成」按钮关闭窗口。
+  - 真实窗口截图：`preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`。
+- 工具链：外壳用 `.tooling/w64devkit/w64devkit/bin/{gcc,windres}.exe` 编译（`windres app.rc` + 清单/图标资源）；核心用 Inno Setup 6.7.4 的 `ISCC.exe` 以 `/DMyOutName=JiaHaoToolBox-Core` 生成；`tools/build-prism-setup.ps1` 完成编译 + 追加组装；`tools/build-setup.sh` 已同步为「核心 → 组装外壳」并修正 `$eersion.msi` 拼写。

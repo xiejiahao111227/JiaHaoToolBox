@@ -12,6 +12,7 @@ namespace WpfApp1
     public sealed class GlassSettings
     {
         public bool Dark = true;
+        public bool AutoCheckUpdate = true;
         public bool Motion = true;
         public bool MotionSpring = true;
         public bool MotionEnter = true;
@@ -52,6 +53,7 @@ namespace WpfApp1
                     switch (key)
                     {
                         case "theme": s.Dark = string.Equals(value, "Dark", StringComparison.OrdinalIgnoreCase); break;
+                        case "update.auto": s.AutoCheckUpdate = ParseBool(value, true); break;
                         case "motion": s.Motion = ParseBool(value, true); break;
                         case "motion.spring": s.MotionSpring = ParseBool(value, true); break;
                         case "motion.enter": s.MotionEnter = ParseBool(value, true); break;
@@ -86,6 +88,7 @@ namespace WpfApp1
             var lines = new List<string>
             {
                 "theme=" + (Dark ? "Dark" : "Light"),
+                "update.auto=" + (AutoCheckUpdate ? 1 : 0),
                 "motion=" + (Motion ? 1 : 0),
                 "motion.spring=" + (MotionSpring ? 1 : 0),
                 "motion.enter=" + (MotionEnter ? 1 : 0),
@@ -106,7 +109,7 @@ namespace WpfApp1
 
         public void ResetToDefault()
         {
-            Dark = false;
+            Dark = true;
             Motion = true;
             MotionSpring = true;
             MotionEnter = true;

@@ -119,7 +119,7 @@ namespace WpfApp1
                 // 版本读取失败不应影响启动
             }
 
-            return "1.9.1";
+            return "1.9.2";
         }
 
         private static string ResolveUpstreamBaseline(string fallback)

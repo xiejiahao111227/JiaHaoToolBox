@@ -1035,6 +1035,7 @@ namespace WpfApp1
             allPartitions = new ObservableCollection<PartitionInfo>();
             InitializeComponent();
             InitializeGlassTheme();
+            StartAutoUpdateCheck();
             GlassSettings.Current.ApplyToMotion();
             GlassMotion.RegisterGlobalButtonMotion();
             GlassMotion.RegisterGlobalProgressBarMotion();
