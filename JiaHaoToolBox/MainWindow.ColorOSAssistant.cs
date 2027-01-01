@@ -23,6 +23,7 @@ using System.Globalization;
 using System.ComponentModel;
 using Microsoft.Win32;
 using System.IO.Compression;
+using DataGrid = System.Windows.Controls.DataGrid;
 using IOPath = System.IO.Path;
 using IOFile = System.IO.File;
 using SmartTool;
@@ -89,7 +90,7 @@ namespace WpfApp1
                     logBox.Document.PagePadding = new Thickness(0);
                     foreach (var line in NormalizeColorOSLogLines(message))
                     {
-                        logBox.Document.Blocks.Add(CreateColorOSLogParagraph(line));
+                        logBox.Document.Blocks.Add(CreateColorOSLogParagraph(LocalizeUiText(line)));
                     }
                     logBox.ScrollToEnd();
                 }
@@ -479,7 +480,7 @@ namespace WpfApp1
         {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "选择降级助手 APK",
+                Title = LocalizeUiText("选择降级助手 APK"),
                 Filter = "Android APK Files (*.apk)|*.apk|All Files (*.*)|*.*",
                 CheckFileExists = true,
                 Multiselect = false

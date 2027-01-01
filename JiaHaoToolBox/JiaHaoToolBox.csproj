@@ -7,8 +7,8 @@
     <Product>嘉豪工具箱</Product>
     <Title>嘉豪工具箱</Title>
     <PackageId>JiaHaoToolBox</PackageId>
-    <Version>1.9.3</Version>
-    <InformationalVersion>1.9.3+V3.7-260814-R56</InformationalVersion>
+    <Version>2.0.0</Version>
+    <InformationalVersion>2.0.0+V3.7-260814-R56</InformationalVersion>
     <Company>JiaHaoToolBox</Company>
     <Copyright>Copyright © 2026 嘉豪工具箱 contributors. Based on VioletToolBox (c) 泡菜 / Smart-Paocai, licensed under GPL-3.0-or-later.</Copyright>
     <Nullable>enable</Nullable>
@@ -71,7 +71,12 @@
       <Link>exe\aria2c.exe</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="exe\fix_usb3.bat">
+    <!-- 多语言 CMD.bat（UTF-8 + chcp 65001，跟随工具箱 UI 语言）随构建/发布复制。 -->
+    <Content Include="..\scripts\assets\CMD.bat">
+      <Link>platform-tools\CMD.bat</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>    <Content Include="exe\fix_usb3.bat">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>

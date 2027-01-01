@@ -1,8 +1,8 @@
 ﻿# 发布 WPF 安装器（installer_wpf）为单文件 exe，并把 Inno 静默核心追加到末尾
-# 用法： powershell -File tools/build-prism-setup.ps1 [-Version 1.9.3] [-Dotnet dotnet] [-Iscc ISCC.exe]
+# 用法： powershell -File tools/build-prism-setup.ps1 [-Version 2.0.0] [-Dotnet dotnet] [-Iscc ISCC.exe]
 # 产物： out\JiaHaoToolBox-Setup-<Version>.exe（WPF 单文件 + Inno 核心 payload）
 param(
-    [string]$Version = '1.9.3',
+    [string]$Version = '2.0.0',
     [string]$Dotnet = 'dotnet',
     [string]$Iscc = ''
 )

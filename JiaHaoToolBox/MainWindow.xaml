@@ -8550,8 +8550,8 @@
                                     </Border>
                                     <Border Style="{StaticResource SettingCardStyle}">
                                         <StackPanel>
-                                            <TextBlock Text="偏好保存在哪里" Style="{StaticResource SettingGroupTitleStyle}"/>
-                                            <TextBlock x:Name="SettingsPathText" Style="{StaticResource SettingNameStyle}" Margin="0,0,0,10"/>
+                                            <TextBlock Text="版本与更新" Style="{StaticResource SettingGroupTitleStyle}"/>
+                                            <TextBlock x:Name="UpdateStatusText" Style="{StaticResource SettingNameStyle}" Margin="0,0,0,12" Text="当前版本 V2.0.0"/>
                                             <Grid Margin="0,0,0,12">
                                                 <StackPanel>
                                                     <TextBlock Text="自动检查更新" Style="{StaticResource SettingNameStyle}"/>
@@ -8559,22 +8559,27 @@
                                                 </StackPanel>
                                                 <ToggleButton x:Name="AutoCheckUpdateToggle" Style="{StaticResource SettingSwitchStyle}" Click="AutoCheckUpdateToggle_Click"/>
                                             </Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button x:Name="CheckUpdateButton" Style="{StaticResource PrismPrimaryButtonStyle}" Height="36" MinWidth="128" HorizontalAlignment="Left" Click="CheckUpdateButton_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="检测更新" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <TextBlock x:Name="UpdateHintText" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource SettingCardStyle}">
+                                        <StackPanel>
+                                            <TextBlock Text="偏好保存在哪里" Style="{StaticResource SettingGroupTitleStyle}"/>
+                                            <TextBlock x:Name="SettingsPathText" Style="{StaticResource SettingNameStyle}" Margin="0,0,0,10"/>
                                             <Button Content="恢复默认"
                                                     x:Name="ResetInterfaceSettingsButton"
                                                     Style="{StaticResource AppActionButtonStyle}"
                                                     Width="112"
                                                     HorizontalAlignment="Left"
                                                     Click="ResetInterfaceSettingsButton_Click"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <Border Style="{StaticResource SettingCardStyle}">
-                                        <StackPanel>
-                                            <TextBlock Text="检查更新" Style="{StaticResource SettingGroupTitleStyle}"/>
-                                            <TextBlock x:Name="UpdateStatusText" Style="{StaticResource SettingNameStyle}" Margin="0,0,0,10" Text="当前版本 V1.9.3"/>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button x:Name="CheckUpdateButton" Content="检查更新" Style="{StaticResource PrismPrimaryButtonStyle}" Height="36" MinWidth="112" HorizontalAlignment="Left" Click="CheckUpdateButton_Click"/>
-                                                <TextBlock x:Name="UpdateHintText" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource GlassTextSecondary}"/>
-                                            </StackPanel>
                                         </StackPanel>
                                     </Border>
                                 </StackPanel>
@@ -8861,7 +8866,7 @@
                                                         <TextBlock Text="C#" Style="{StaticResource AboutTagTextStyle}"/>
                                                     </Border>
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
-                                                        <TextBlock Text=".NET 8" Style="{StaticResource AboutTagTextStyle}"/>
+                                                        <TextBlock Text=".NET 11" Style="{StaticResource AboutTagTextStyle}"/>
                                                     </Border>
                                                     <Border Style="{StaticResource AboutTagBorderStyle}">
                                                         <TextBlock Text="WPF" Style="{StaticResource AboutTagTextStyle}"/>

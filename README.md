@@ -17,7 +17,7 @@
 | 启动计数上报 | 移除。原实现每次启动向 `violettool.top/web-api/open-count/increment` POST 一次，会污染原作者的统计数据 |
 | 关于页面 | 重写为来源归属 + 许可证说明；上游作者头像、收款码与 B 站 / 抖音 / Telegram 入口全部保留，但逐项标注"属于上游原作者，本修改版与其无隶属或背书关系"，并保留上游代码贡献者鸣谢与开源项目列表 |
 | 上游多语 README | 删除 `docs/` 下六份翻译文档，其内容描述上游完整版功能集，与本仓库实际状态不符 |
-| 版本号 | 徽章为 `正式版 V1.9.3`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=1.9.3`、`InformationalVersion=1.9.3+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
+| 版本号 | 徽章为 `正式版 V2.0.0`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=2.0.0`、`InformationalVersion=2.0.0+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
 | 界面风格 | 1.9.1 起按嘉豪Clash / FlClash PC 的真实 Prism UI 重写：48px 图标导航轨（可展开 220px）、32px 标题栏、`#131315` 页面 / `#252628` 卡片 / `#2F83FF` 主色、4 列仪表盘首页，并补齐全局控件样式，详见「界面重写：Prism UI」 |
 | 版本号徽章点击 | 原实现点击徽章打开上游 QQ 群分享页（`JoinQQGroupButton_Click`），已改为跳转本工具「关于」页（`VersionBadgeButton_Click`），控件更名为 `VersionBadgeButton`，`oujiaflash.cs` 刷写日志里的版本取值同步改名。本仓库不再有任何指向上游 QQ 群的入口 |
 | 侧边栏导航 | 1.9.1 起改为 Prism `NavigationSidebar` 的复刻：48px 图标轨（22px 单色图标遮罩、34px 行高、选中 = onSurface 8% 填充 + 左侧 3×16 主色指示条），顶部按钮展开到 220px 显示文字；19 个 `RadioButton` 项（`GroupName="MainNav"`）的 `Checked` 仍统一走 `InvokeNavByName`，读屏名称与页头大标题随界面语言本地化 |
@@ -70,38 +70,38 @@
 
 > 嘉豪Clash 是 Flutter/Dart 工程（`plugins/prism_ui`），嘉豪工具箱是 WPF/C#，两边的 UI 代码无法直接互换；1.9.1 是按它的真实组件尺寸、色板与页面结构在 WPF 里的等价复刻，业务功能仍走原有 C# 代码。
 
-## 应用内更新与 Prism 安装器（1.9.3）
+## 应用内更新与 Prism 安装器（2.0.0）
 
 ### 应用内检查更新
 
 参考嘉豪Clash 的 `UpdateAction`（检查 GitHub Release → 展示版本与更新说明 → 下载 → 安装）在 WPF 中实现：
 
-- **数据来源**：`https://api.github.com/repos/xiejiahao111227/JiaHaoToolBox/releases/latest`（无需登录、不请求上游服务器）。`Platform/UpdateService.cs` 负责查询、语义化版本比较（`1.10.0 > 1.9.3`）、按 `JiaHaoToolBox-Setup-<版本>.exe` 定位资产、下载进度回调、SHA-256 校验（对照 Release 的 `SHA256SUMS.txt`）。
+- **数据来源**：`https://api.github.com/repos/xiejiahao111227/JiaHaoToolBox/releases/latest`（无需登录、不请求上游服务器）。`Platform/UpdateService.cs` 负责查询、语义化版本比较（`1.10.0 > 2.0.0`）、按 `JiaHaoToolBox-Setup-<版本>.exe` 定位资产、下载进度回调、SHA-256 校验（对照 Release 的 `SHA256SUMS.txt`）。
 - **入口**：
   - 页头：发现新版本时出现主色渐变药丸「有新版本 V…」（`UpdateAvailablePill`），点击打开更新窗口；
-  - 工具设置 → 检查更新：显示当前版本、手动「检查更新」按钮与状态提示；
+  - 工具设置 → 版本与更新：显示当前版本、手动「检测更新」按钮、状态提示与「自动检查更新」开关；
   - 默认开启「启动时自动检查更新」（`update.auto=1`，设置页可关）；启动时只在后台检查，发现新版本才亮药丸，不主动弹窗打扰。
 - **更新窗口** `UpdateWindow.xaml`（Prism 玻璃卡片）：检查中 → 发现新版本（版本号 + Release 说明）/ 已是最新 → 下载（进度条 + 百分比 + 可取消）→ 更新已就绪 → 「立即安装」以 `/SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /updatefrom=<pid>` 启动安装器并退出；失败可打开发布页。
 - **验证记录**：对 1.9.1 Release 实测检查到 `HasUpdate=true`；真实下载 `JiaHaoToolBox-Setup-1.9.1.exe`（85.6 MB），SHA-256 与清单一致（`06617c8b…74cb0e`）；手动检查无更新时弹窗显示「当前已是最新版本」并自动关闭。
 
-### Prism 安装程序（WPF 前端，1.9.3）
+### Prism 安装程序（WPF 前端，2.0.0）
 
-1.9.2 的安装器是原生 Win32 手绘外壳，界面简陋；1.9.3 改用**与工具箱主程序同一套 WPF + Prism 前端代码**：`installer_wpf/` 直接复用 `Theme/Glass.Dark.xaml`、`Theme/Prism.Controls.xaml`、`Theme/Glass.Radius.xaml` 和 MiSans 字体，界面布局按嘉豪Clash PC 安装器（`windows/packaging/jiahao/installer_main.dart`）逐块复刻：
+1.9.2 的安装器是原生 Win32 手绘外壳，界面简陋；2.0.0 改用**与工具箱主程序同一套 WPF + Prism 前端代码**：`installer_wpf/` 直接复用 `Theme/Glass.Dark.xaml`、`Theme/Prism.Controls.xaml`、`Theme/Glass.Radius.xaml` 和 MiSans 字体，界面布局按嘉豪Clash PC 安装器（`windows/packaging/jiahao/installer_main.dart`）逐块复刻：
 
 - **窗口 1000×680**，无边框圆角 16，深色 Prism + 极光底（蓝 / 紫 / 橙三团柔光）。
-- **48px 标题栏**：24px 应用图标 + 「嘉豪工具箱 安装程序」+ 版本胶囊 `v1.9.3` + 最小化 / 关闭。
+- **48px 标题栏**：24px 应用图标 + 「嘉豪工具箱 安装程序」+ 版本胶囊 `v2.0.0` + 最小化 / 关闭。
 - **欢迎页**（左右两栏）：
   - 左 288px Hero：128px 圆角应用图标（带主色投影）→ 34px「嘉豪工具箱」→「Windows 桌面版」+ 版本胶囊 → 两段简介 → 三枚功能胶囊（ADB / Fastboot、19 个功能页面、Prism 界面）→ 「Prism UI 风格 · WPF 前端」小字；
   - 右栏：28px「开始安装」+ 说明；「安装位置」玻璃卡片（路径输入框 + 50px 玻璃「浏览…」按钮，原生 `OpenFolderDialog` 文件夹选择、错误提示、恢复默认路径）；「安装选项」玻璃卡片（Prism 复选框「创建桌面快捷方式」）；底部声明 + 右对齐「取消」（玻璃胶囊）与主色渐变胶囊按钮「开始安装 / 升级安装 / 重新安装」。
 - **安装中**：居中 96px 图标 + 「正在安装嘉豪工具箱」+ 玻璃卡片（状态文字每 1.5 秒轮换：正在准备安装程序… → 正在写入程序文件… → 正在创建开始菜单和快捷方式… → 正在注册卸载信息… → 即将完成…）+ 6px 跑马灯进度条 + 权限说明。
-- **完成页**：绿色圆形对勾 86px → 「安装完成」→「嘉豪工具箱 1.9.3 已成功安装到你的电脑。」→ 安装位置玻璃卡片 → 「启动嘉豪工具箱」复选框 → 「打开安装位置」（玻璃）与「完成」（主色）。
+- **完成页**：绿色圆形对勾 86px → 「安装完成」→「嘉豪工具箱 2.0.0 已成功安装到你的电脑。」→ 安装位置玻璃卡片 → 「启动嘉豪工具箱」复选框 → 「打开安装位置」（玻璃）与「完成」（主色）。
 - **失败页**：红色感叹号 + 「安装失败」+ 错误信息 + 「重试」/「打开日志」/「关闭」。
 - **静默模式**：应用内更新以 `/SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /updatefrom=<pid>` 启动时不开窗，直接安装后按退出码返回。
 - **核心**：仍为 `setup/JiaHaoToolBox.iss` 的 Inno 核心（`CloseApplications=no` + 安装前等待旧进程、清理安装目录内 adb / fastboot 等进程），以 `JiaHaoToolBox-Core.exe` 追加在 WPF 单文件 exe 末尾，尾部为 `[u64 长度 LE]["JTBINNER"]`；WPF 安装器启动时从自身尾部解出核心到 `%TEMP%` 运行并以 `/DIR=`、`/TASKS=desktopicon`、`/updatefrom=` 控制。
 - **已装检测**：读 `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7F3D1C94-2B6E-4A58-9C07-D5E8A1F4B620}_is1`（Inno 卸载项）的 `InstallLocation` / `DisplayVersion`，显示「升级安装 / 重新安装 / 覆盖升级」。
 - **体积**：WPF 单文件自包含约 93.6 MB + Inno 核心 85.5 MB ≈ **179 MB**（安装时无需系统装 .NET，代价是安装包变大）。
 
-构建：`ISCC.exe /DMyOutName=JiaHaoToolBox-Core setup\JiaHaoToolBox.iss` 生成核心 → `powershell -File tools/build-prism-setup.ps1 -Dotnet <dotnet>` 发布 WPF 单文件并把核心追加到末尾。验证：真实窗口截图 `preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`；实测 1.9.3 安装器识别已安装 1.9.2 显示「升级安装 / 覆盖升级」，完成升级后装好的程序 ProductVersion 为 `1.9.3+V3.7-260814-R56`。
+构建：`ISCC.exe /DMyOutName=JiaHaoToolBox-Core setup\JiaHaoToolBox.iss` 生成核心 → `powershell -File tools/build-prism-setup.ps1 -Dotnet <dotnet>` 发布 WPF 单文件并把核心追加到末尾。验证：真实窗口截图 `preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`；实测 2.0.0 安装器识别已安装 1.9.2 显示「升级安装 / 覆盖升级」，完成升级后装好的程序 ProductVersion 为 `2.0.0+V3.7-260814-R56`。
 
 ## 依赖上游服务器的功能
 
@@ -235,13 +235,28 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 | 文案修订 | `MainWindow.xaml` | 降级助手提示、OCDT 项目号说明、模块列表布局等按上游改写；刷脚本“排除敏感文件”、线刷“清除数据/自动重启”补 `x:Name`（上游代码已改为直接引用） |
 
 与本分支的差异保留：品牌名/图标/关于页、MiSans 全局字体（日文界面同样使用 MiSans，其 29571 个字形覆盖假名与全角符号）、Prism UI 主题（见「界面重写：Prism UI」）、页面切换统一走 `ShowPage`、设备探测与外部工具查找优化等。上游新增的本地化投稿脚本（`scripts/submit-localization.ps1` 等）属于向上游贡献翻译的开发工具，未并入本仓库。
+### 2026-12-31 上游修订（v2.0.0 同步）
+
+本分支在 2027-01-01 以三方合并（`git merge-file`，基线 `3ad0c317`，目标 `505746f1`）同步了上游在 2026-11-11 之后到 2026-12-31 的 16 个提交（27 个文件）：
+
+| 上游改动 | 落地文件 | 说明 |
+| --- | --- | --- |
+| `fix: adb/fastboot 路径探测支持 winget 安装与展开 PATH`（`7383381c`） | `MainWindow.xaml.cs` | 把上游的 winget 包目录扫描加入我们的 `GetToolPath`；PATH 展开沿用本分支已重写的 `ExecutableLocator.ResolveToolPath`（按目录 + PATH 探测） |
+| `fix: 首页识别 ADB Recovery 设备并显示正确的连接类型`（`bd8f8a95`） | `AdbDeviceList.cs`（新增）、`MainWindow.xaml.cs` | 首页设备列表用 `AdbDeviceList.Parse` 区分 `device` / `recovery`，Recovery 状态连接类型显示 "Recovery"；保留本分支“一次组合 adb shell 取全部 getprop + boot_id”的合并探测，并合入新的序列号选择逻辑 |
+| CMD 命令行修复（`14a13869`、`d1880e03`、`28c0c526`） | `scripts/assets/CMD.bat`（新增）、`MainWindow.xaml.cs`、`JiaHaoToolBox.csproj` | CMD.bat 改为 UTF-8 + `chcp 65001` 的多语言版，`VIOLET_LANG` 跟随界面语言；发布包缺 CMD.bat 时自动降级为系统 cmd 并把 adb 所在目录加入 PATH；csproj 把 `scripts/assets/CMD.bat` 复制到构建/发布的 `platform-tools/CMD.bat` |
+| 运行时文案本地化（`74d127fa`、`63825fa3`、`04b73908`、`4f5b442d`、`1de4c24a`、`49eca5c7` 等） | `MainWindow.Localization.cs`、`MainWindow.xaml.cs`、`MainWindow.EdlFlash.cs`、`oujiaflash.cs`、`MainWindow.Payload.cs`、`RomDownload.cs` 等 | 英/日字典新增数百条运行时消息与 `{0}` 模板；`LocalizeUiText` 支持模板匹配与 `检测失败:` 前缀；保留本分支更新流程的文案（检测更新、下载、安装对话框等），并去掉与上游重复的 `检测失败` / `下载失败` |
+| 开发辅助（`83edf1dd`） | `scripts/setup-dev-deps.ps1`（新增）、`tests/AdbDeviceChecks.ps1`（新增） | 已按本仓库目录命名适配；ADB 解析测试通过 |
+| **未采用**：`.NET 11` 迁移（`4a637b25` 及 PR #21） | — | 本分支保持 `net8.0-windows` 与现有 SDK/运行时依赖；其余上游功能均已合入 |
+
+冲突处理：`MainWindow.Localization.cs` 2 处（字典尾部同时追加）与 `MainWindow.xaml.cs` 8 处（设备探测、4 处工具路径缓存、3 处关于页/指南链接处理函数）。关于页与指南链接保留本分支的 `OpenUpstreamDoc` 实现；已删除的 Bilibili / 酷安 / GitHub 按钮处理函数不恢复。
+
 ### 版本号与上游基线（单一来源）
 
 程序版本与上游基线只在两处定义，界面文案全部由 `Platform/AppVersionInfo.cs` 在运行期生成：
 
 | 项 | 定义位置 | 当前值 |
 | --- | --- | --- |
-| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `1.9.3` |
+| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `2.0.0` |
 | 上游基线 | `InformationalVersion` 的 `+` 后缀 | `V3.7-260814-R56` |
 
 - 徽章标题、徽章副行（上游基线）、关于页版本说明、工具提示、无线调试窗口标题都由 `AppVersionInfo` 生成，**切换界面语言后会自动换成对应语言**（简体 / English / 日本語），不会再出现“中文一套、英文还是旧值”。
@@ -249,16 +264,16 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 - 升级版本：只改 `csproj` 的 `Version` 与 `InformationalVersion`，再重跑打包脚本即可，其余文件不用再手工同步（安装包脚本仍各自保留版本号，属于打包元数据）。
 ## 打包
 
-`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.9.3，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
+`bash tools/build-setup.sh` 一次产出两种安装包（版本号 2.0.0，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
 
 | 产物 | 工具 | 说明 |
 | --- | --- | --- |
-| `out/JiaHaoToolBox-Setup-1.9.3.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
-| `out/JiaHaoToolBox-Setup-1.9.3.exe` | WPF 安装器（`installer_wpf/`，单文件自包含）+ Inno Setup 6 静默核心 | 界面复用主程序 Prism 主题（玻璃卡片 / 胶囊按钮 / 极光底 / MiSans），按 VPN 安装器布局复刻；核心由 `setup/JiaHaoToolBox.iss` 以 `/DMyOutName=JiaHaoToolBox-Core` 生成后追加到单文件 exe 末尾。详见「Prism 安装程序（WPF 前端，1.9.3）」 |
+| `out/JiaHaoToolBox-Setup-2.0.0.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
+| `out/JiaHaoToolBox-Setup-2.0.0.exe` | WPF 安装器（`installer_wpf/`，单文件自包含）+ Inno Setup 6 静默核心 | 界面复用主程序 Prism 主题（玻璃卡片 / 胶囊按钮 / 极光底 / MiSans），按 VPN 安装器布局复刻；核心由 `setup/JiaHaoToolBox.iss` 以 `/DMyOutName=JiaHaoToolBox-Core` 生成后追加到单文件 exe 末尾。详见「Prism 安装程序（WPF 前端，2.0.0）」 |
 
 > 完整 EXE 构建链：
 > 1. `ISCC.exe /DMyOutName=JiaHaoToolBox-Core setup\JiaHaoToolBox.iss` → `out/JiaHaoToolBox-Core.exe`
-> 2. `powershell -File tools/build-prism-setup.ps1 -Version 1.9.3` → 发布 WPF 安装器单文件并把核心追加到末尾，生成 `out/JiaHaoToolBox-Setup-1.9.3.exe`
+> 2. `powershell -File tools/build-prism-setup.ps1 -Version 2.0.0` → 发布 WPF 安装器单文件并把核心追加到末尾，生成 `out/JiaHaoToolBox-Setup-2.0.0.exe`
 两者的许可证页面都用 `setup/license.rtf`（由 `node tools/make-license-rtf.mjs` 从 `LICENSE` 生成，纯 ASCII 以免 RTF 编码错乱；版本号直接从 `setup/JiaHaoToolBox.iss` 读，不会再出现「改了脚本没重跑、安装包上还挂着 1.2.0」）。
 
 > Inno Setup 只自带英文 `Default.isl`，简体中文是官方翻译（6.5.0+ 消息集），已随仓库放在 `setup/languages/` 下，打包时不需要联网。

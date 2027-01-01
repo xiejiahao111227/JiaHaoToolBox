@@ -1562,7 +1562,7 @@ namespace WpfApp1
                     "..",
                     "..",
                     "Release",
-                    "net8.0-windows",
+                    "net11.0-windows",
                     "win-x64",
                     "LKM_Patch"))
             };
@@ -2060,6 +2060,7 @@ namespace WpfApp1
 
         private void UpdateAutorootProgress(double value, string status)
         {
+            status = LocalizeUiText(status ?? "");
             void Update()
             {
                 if (AutorootProgressBar == null) return;

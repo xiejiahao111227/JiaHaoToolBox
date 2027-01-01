@@ -601,3 +601,41 @@ git merge-file -p --diff3  <本仓库文件>  <上游 4018e635 版本>  <上游 
 - 静默升级：`JiaHaoToolBox-Setup-1.9.3.exe /SILENT /SUPPRESSMSGBOXES /NORESTART /SP- /updatefrom=999999` 无窗口运行，退出码 0。
 - 截图（真实窗口）：`preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`（1000×680）。
 - 安装包体积：WPF 安装器单文件 93.6 MB + Inno 核心 85.5 MB ≈ 179 MB。
+
+## 17. 2.0.0：「版本与更新」卡片 + 2026-12-31 上游同步
+
+### 17.1 工具设置页「检测更新」
+
+- 「工具设置」页新增「版本与更新」卡片：`UpdateStatusText`（默认显示「当前版本 V2.0.0」）、主色按钮「检测更新」（`CheckUpdateButton`）、「自动检查更新」开关（`AutoCheckUpdateToggle`）与 `UpdateHintText` 状态提示。原「偏好保存在哪里」卡片（`SettingsPathText` + 「恢复默认」）移到其后。
+- 新增三语文案：`检测更新`（Check for Updates / アップデートを確認）、`版本与更新`（Version & Updates / バージョンと更新）、`当前版本 V`（Current version V / 現在のバージョン V）。
+- 版本统一升至 **2.0.0**：`JiaHaoToolBox.csproj`（`Version` / `InformationalVersion`）、`Platform/AppVersionInfo.cs`、`setup/JiaHaoToolBox.iss`、`setup/setup.wxs`、`tools/build-setup.sh`、`tools/build-prism-setup.ps1`、`installer_wpf/JiaHaoToolBox.Setup.csproj`、`installer_wpf/InstallerCore.cs`、`installer_wpf/MainWindow.xaml`、`README.md`；徽章在运行期显示「正式版 V2.0.0」。
+- 更新功能沿用 1.9.2：查询 GitHub Releases `latest`、语义化版本比较、下载并校验 SHA-256、启动安装器 `/SILENT ... /updatefrom=<pid>`。启动时后台自动检查（可关闭）。
+- 按用户要求，本机已安装的 **1.9.3 未被覆盖**，留作「设置 → 检测更新 → 升级到 2.0.0」的实机测试。
+
+### 17.2 上游同步（Smart-Paocai/VioletToolBox，2026-12-31）
+
+- 上游区间：`3ad0c317`（2026-11-11，上次同步基线）→ `505746f1`（2026-12-31），共 **16 个提交、27 个文件**。
+- 采纳入库：
+  - `7383381c`：adb/fastboot 路径探测支持 winget 安装与展开 PATH —— 把 winget `Packages\*\platform-tools` 目录扫描补进本分支已重写的 `GetToolPath`，PATH 探测沿用 `ExecutableLocator.ResolveToolPath`。
+  - `bd8f8a95` + PR #20：新增 `JiaHaoToolBox/AdbDeviceList.cs`，首页用 `AdbDeviceList.Parse` 区分 `device` / `recovery`，Recovery 状态连接类型显示 "Recovery"；保留本分支「一次组合 adb shell 取 getprop + boot_id」的合并探测（9 个并发 adb 进程 → 1 次），并采用上游更稳健的序列号选择逻辑。
+  - `14a13869`、`d1880e03`、`28c0c526`：新增多语言 `scripts/assets/CMD.bat`（UTF-8 + `chcp 65001`，支持 zh/en/ja），`CmdButton_Click` 通过 `VIOLET_LANG` 传入当前 UI 语言；发布包缺 CMD.bat 时自动降级为系统 cmd 并把 adb 所在目录加入 PATH。`JiaHaoToolBox.csproj` 增加 `..\scripts\assets\CMD.bat` → `platform-tools\CMD.bat` 的 Content 复制项，构建 / 发布 / 安装包自动携带。
+  - `74d127fa`、`63825fa3`、`04b73908`、`4f5b442d`、`1de4c24a`、`49eca5c7` 等：`LocalizeUiText` 升级为模板式（`{0}` 占位符 + 非 CJK 片段泛化 + `检测失败:` 前缀）、大量运行时日志/对话框/状态文案接入本地化，英/日字典分别扩充到约 745 / 885 条；合入 `MainWindow.EdlFlash.cs`、`oujiaflash.cs`、`MainWindow.Payload.cs`、`MainWindow.ColorOSAssistant.cs`、`MainWindow.HiddenEnvironment.cs`、`MainWindow.OnePlusAutoRoot.cs`、`RomDownload.cs` 等对应改动。
+  - `83edf1dd`：新增 `scripts/setup-dev-deps.ps1`（按本仓库目录命名适配）与 `tests/AdbDeviceChecks.ps1`。
+- **未采用**：`4a637b25` / PR #21 的 `.NET 11` 迁移；本分支继续保持 `net8.0-windows`。
+- 三方合并（`git merge-file`，三份统一换行后合并）冲突：
+  - `MainWindow.Localization.cs` 2 处：上游与本分支都在英/日字典末尾追加——结果为「上游新增 + 本分支更新流程文案」，删除重复的 `检测失败` / `下载失败`（英文）及 `下载失败`（日文）键，保留 `Rom获取` 为上游既有条目。
+  - `MainWindow.xaml.cs` 8 处：① 设备探测（保留上游 Recovery 识别 + 本分支 `GetDevicePropProbeAsync`，删除上游残留的旧并行探测）；②–⑤ 工具路径缓存（保留本分支 `_resolvedToolPaths` + `ExecutableLocator` 全函数，并加入 winget 目录）；⑥ 上游修改的 Bilibili / 酷安 / GitHub 按钮函数（本分支已删除对应旧入口，不恢复）；⑦⑧ 指南链接（保留本分支位于他处的 `OpenUpstreamDoc` 版本）。
+- 无冲突合入：`MainWindow.xaml`（仅上游 1 行改动）、`MainWindow.ColorOSAssistant.cs`、`MainWindow.EdlFlash.cs`、`MainWindow.HiddenEnvironment.cs`、`MainWindow.OnePlusAutoRoot.cs`、`MainWindow.Payload.cs`、`MainWindow.VioletDownload.cs`、`RomDownload.cs`、`oujiaflash.cs`。
+
+### 17.3 验证
+
+- `tests/AdbDeviceChecks.ps1`：recovery 单设备、混合状态设备、offline/unauthorized/sideload 等非法状态、畸形行全部通过（`ADB device checks passed`）。
+- `dotnet build -c Debug`：0 错误；`dotnet publish -c Release -r win-x64 --self-contained true -o publish`：成功，`JiaHaoToolBox.exe` 的 `ProductVersion = 2.0.0+V3.7-260814-R56`。
+- 运行 `publish\JiaHaoToolBox.exe`：首页徽章「正式版 V2.0.0」；UIA 选中 `ToolSettingsButton` 后，工具设置页存在「版本与更新」「检测更新」「当前版本 V2.0.0」（`UpdateStatusText`）。
+- `publish\platform-tools\CMD.bat` 存在（9009 字节）；Portable zip 共 535 个文件，内含 `platform-tools/CMD.bat`。
+- 本机 `%LOCALAPPDATA%\Programs\JiaHaoToolBox` 仍为 **1.9.3+V3.7-260814-R56**，未被本次打包覆盖。
+- 2.0.0 产物与校验值：
+  - `JiaHaoToolBox-Setup-2.0.0.exe`：187,841,103 字节（179.14 MB），SHA-256 `8837f90666f2e6b9007c39631297bf2e96b918c325a175558efa1deecfe33b31`
+  - `JiaHaoToolBox-Setup-2.0.0.msi`：117,443,366 字节（112.00 MB），SHA-256 `88fe31fdc44bc562cebc3d517eb39bf046d06178f737ce3e4a9165339be79d56`
+  - `JiaHaoToolBox-Portable-2.0.0-win-x64.zip`：119,085,961 字节（113.57 MB），SHA-256 `7b8a7e30976dc7af1ac88ca80c14836c6394c7583fb9716cdc2410913f187762`
+- 打包环境备注：临时目录中的 .NET SDK 与 WiX 运行时文件被系统清理后，把 WiX 5.0.2 复制到 `E:\1\.tooling\wix-5.0.2`，补上 `wix.runtimeconfig.json` 与 `wixnative.exe`，用 `C:\Program Files\dotnet\dotnet.exe` 运行 `wix.dll` 完成 MSI 构建（不改变仓库构建脚本）。
