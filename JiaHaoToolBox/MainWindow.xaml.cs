@@ -416,50 +416,35 @@ namespace WpfApp1
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        private void ClearOtherSideMenuItemsSelection(HandyControl.Controls.SideMenuItem selectedItem)
+        // 侧栏现在是自绘的 RadioButton 胶囊导航（Prism 风格），选中互斥由 GroupName 负责；
+        // 这个方法留给程序化跳转（启动落点、版本徽章跳关于页）时同步选中态。
+        private void ClearOtherSideMenuItemsSelection(System.Windows.Controls.RadioButton selectedItem)
         {
-            var allItems = new HandyControl.Controls.SideMenuItem[]
+            var allItems = new System.Windows.Controls.RadioButton[]
             {
                 HomeButton, ScreenMirrorButton, AboutToolButton,
                 BasicFlashButton, FastbootVisualizationButton, OugaFlashButton,
                 EdlFlashButton, ColorOSAssistantButton, HiddenEnvironmentButton,
                 SystemZoneButton, AutorootButton, AppManagementButton,
                 AndroidGeneralButton, PayloadButton, BackupAssistantButton,
-                DownloadZoneButton, RomDownload, VioletDownload
+                DownloadZoneButton, RomDownload, VioletDownload, ToolSettingsButton
             };
 
             foreach (var item in allItems)
             {
-                if (item != null && item != selectedItem)
+                if (item != null)
                 {
-                    item.IsSelected = false;
+                    item.IsChecked = ReferenceEquals(item, selectedItem);
                 }
             }
         }
 
-        private void SideMenu_SelectionChanged(object sender, HandyControl.Data.FunctionEventArgs<object> e)
+        // 导航项点击：RadioButton 自己完成选中切换，这里只负责把名字分发给页面切换。
+        private void NavItem_Checked(object sender, RoutedEventArgs e)
         {
-            // 对于 Freedom 模式，点击已经选中的项也应该触发切换逻辑
-            // 另外，对于一级菜单项，我们需要检查它是否被点击，即使用户只是点击了它的标题区域
-            if (e.Info is HandyControl.Controls.SideMenuItem item)
+            if (sender is System.Windows.Controls.RadioButton item)
             {
                 ClearOtherSideMenuItemsSelection(item);
-                InvokeNavByName(item.Name);
-            }
-        }
-        
-        // 为了解决需要点击两次的问题，我们添加对一级菜单的直接点击响应
-        private void DirectItem_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            if (sender is HandyControl.Controls.SideMenuItem item)
-            {
-                // 先取消其他所有项的选中状态
-                ClearOtherSideMenuItemsSelection(item);
-                
-                // 设置当前项为选中状态，并触发选中事件
-                item.IsSelected = true;
-
-                // 强制触发对应的视图切换
                 InvokeNavByName(item.Name);
             }
         }
@@ -1070,7 +1055,7 @@ namespace WpfApp1
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            var homeItem = this.FindName("HomeButton") as HandyControl.Controls.SideMenuItem;
+            var homeItem = this.FindName("HomeButton") as System.Windows.Controls.RadioButton;
             
             // 显示加载遮罩层
             if (this.FindName("LoadingOverlay") is Grid loadingOverlay && this.FindName("LoadingContent") is Grid loadingContent)
@@ -1082,14 +1067,10 @@ namespace WpfApp1
             // 解决 HandyControl 的异步加载延迟问题
             Dispatcher.BeginInvoke(new Action(() =>
             {
-                // 将焦点还给主页
+                // 启动落点是主页：同步侧栏选中态
                 if (homeItem != null)
                 {
-                    // 模拟点击主页，确保真正触发 SelectionChanged 逻辑
-                    homeItem.Focus();
-                    homeItem.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.MouseDownEvent });
-                    homeItem.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.MouseUpEvent });
-                    homeItem.IsSelected = true;
+                    homeItem.IsChecked = true;
                 }
 
                 // 隐藏加载遮罩层
@@ -13482,9 +13463,10 @@ public partial class MainWindow : Window
         private void VersionBadgeButton_Click(object sender, RoutedEventArgs e)
         {
             if (AboutToolButton == null) return;
+            bool wasChecked = AboutToolButton.IsChecked == true;
             ClearOtherSideMenuItemsSelection(AboutToolButton);
-            AboutToolButton.IsSelected = true;
-            AboutToolButton_Click(this, null);
+            AboutToolButton.IsChecked = true;
+            if (wasChecked) AboutToolButton_Click(this, null);
         }
 
         private void OpenUpstreamDoc(string url, string successMessage)

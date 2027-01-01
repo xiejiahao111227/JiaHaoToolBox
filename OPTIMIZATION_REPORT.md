@@ -475,3 +475,29 @@ git merge-file -p --diff3  <本仓库文件>  <上游 4018e635 版本>  <上游 
 | EXE 安装包 | 文件版本 1.8.0，Inno 编译成功（压缩 530 文件） |
 | 便携 ZIP | 531 条目，exe / adb / fastboot / fh_loader / MiSans 许可齐全，路径为正斜杠 |
 | 残留检查 | 源码与配置中已无 `1.0.8`（仅 `out\archive-1.0.8` 保留旧产物） |
+## 13. UI 重写：Prism UI（1.9.0，2027-01-01）
+
+参考同一作者的嘉豪Clash / FlClash（`lib/common/theme_tokens.dart`、`plugins/prism_ui/lib/surface.dart`、`switch.dart`、`.agents/surfaces.md`），按其中 **Apple Liquid Glass** 皮肤重画外壳与重点页面，版本号 1.8.0 → 1.9.0。
+
+### 13.1 改了什么
+
+| 范围 | 文件 | 内容 |
+| --- | --- | --- |
+| 语义画刷 | `Theme/Glass.Light.xaml`、`Theme/Glass.Dark.xaml` | 保留全部旧键名（避免改 1000+ 处引用），数值换成 Prism 令牌：chrome `#E7E8EE / #17191D`、page `#EFEFF4 / #0E1013`、card `#FBFBFD / #1B1E22`、inset `#E4E6EC / #32363C`；主色 `#007AFF / #4DA3FF`；状态色 `#34C759 / #FF9F0A / #FF3B30`；新增 `GlassChrome/Page/Card/Inset`、`GlassPageColor`、开关、气泡、`GlassStatusSeparator` 等令牌；同时覆盖 HandyControl 的 `PrimaryBrush` 等画刷键 |
+| 圆角 | `Theme/Glass.Radius.xaml` | 卡片 24、分组 26、窗口 20、胶囊 999；`GlassRadius3…21` 映射到 Prism `AppCorner` 刻度（4/8/16/20/24/28 附近） |
+| 全局控件 | `Theme/Prism.Controls.xaml`（`App.xaml` 索引 5） | 隐式 Button 胶囊、填充式圆角 TextBox、圆角 ToolTip；`PrismTonalButtonStyle`、`PrismPrimaryButtonStyle`、`PrismQuietButtonStyle`、`PrismSwitchStyle`（52×32 轨道 + 24 滑块） |
+| 外壳 | `MainWindow.xaml` | 44px 标题栏（主色方标 + 品牌字 + 胶囊悬停窗口按钮）、188px 侧栏、26px 圆角内容窗格；底栏改为窗格内透明 chrome 条 + 版本徽章胶囊 |
+| 侧栏 | `MainWindow.xaml`、`MainWindow.xaml.cs`、`MainWindow.Localization.cs` | 移除 `hc:SideMenu`，19 个导航项换成 `RadioButton` 胶囊（`GroupName=MainNav`，`Checked` 事件 → `InvokeNavByName`）；`ClearOtherSideMenuItemsSelection` 参数改为 `RadioButton`；读屏名称随界面语言本地化 |
+| 首页 | `HomeView` | 设备状态 hero + 连接类型/A-B 分区胶囊；双列 inset 分组设备信息（保留单击复制）；电池、存储/内存环；快捷重启、快捷工具、设备检测开关组；全部原命名控件与事件保留 |
+| 设置/关于 | `ToolSettingsView`、`AboutToolView` | 设置项换 52×32 Prism 开关与主色浅底卡片；关于页大标题、胶囊标签、圆形社交按钮、动态描边 |
+| 加载遮罩 | `LoadingOverlay` | 硬编码 `#E5FFFFFF` 改为 `GlassPageColor`，深色下不闪白 |
+| 版本 | `JiaHaoToolBox.csproj`、`AppVersionInfo.cs`、`setup/*`、`tools/build-setup.sh` | 1.9.0；上游基线仍为 `V3.7-260814-R56` |
+
+### 13.2 验证记录
+
+- Debug 构建：**0 错误**。
+- 真实程序启动（`bin/Debug/net8.0-windows/win-x64/JiaHaoToolBox.exe`）：窗口 1000×800，标题「嘉豪工具箱」，进程响应正常。
+- 通过系统 UI Automation 完成：浅/深主题切换、19 个页面逐个导航（ok=19 fail=0）、界面语言切到 English、进程始终存活。
+- 像素采样确认两套色板均生效：浅色 chrome `#E7E8EE` / page `#EFEFF4` / card `#FBFBFD`；深色 chrome `#17191D` / page `#0E1013` / card `#1B1E22`。
+- 真实窗口截图（PrintWindow 抓取，非 HTML 示意）：`preview/prism-ui/` 下 `home-light.png`、`home-dark.png`、`settings-light.png`、`settings-dark.png`、`about-light.png`、`about-dark.png`、`settings-en-light.png`。
+- 说明：本机模型无法读取图片，截图仅经像素采样与 UI Automation 树校验；设计参考是 FlClash 源码中写明的数值（表面层级、52×32 开关、AppCorner 刻度）。

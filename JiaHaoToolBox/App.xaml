@@ -19,6 +19,9 @@
                      这里同时覆盖它的 RegionColor/PrimaryTextColor 等颜色键，ComboBox、SideMenu 等控件才会跟着换色。
                      GlassTheme.cs 按索引 4 整本替换实现浅/深色切换，位置不能挪。 -->
                 <ResourceDictionary Source="Theme/Glass.Light.xaml"/>
+                <!-- Prism UI 全局控件样式（胶囊按钮、填充式输入框、Prism 开关、圆角气泡）。
+                     必须排在语义画刷之后：它用 BasedOn 解析到的 {x:Type Button} 等画刷键来自上一本字典。 -->
+                <ResourceDictionary Source="Theme/Prism.Controls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

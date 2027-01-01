@@ -17,17 +17,17 @@
 | 启动计数上报 | 移除。原实现每次启动向 `violettool.top/web-api/open-count/increment` POST 一次，会污染原作者的统计数据 |
 | 关于页面 | 重写为来源归属 + 许可证说明；上游作者头像、收款码与 B 站 / 抖音 / Telegram 入口全部保留，但逐项标注"属于上游原作者，本修改版与其无隶属或背书关系"，并保留上游代码贡献者鸣谢与开源项目列表 |
 | 上游多语 README | 删除 `docs/` 下六份翻译文档，其内容描述上游完整版功能集，与本仓库实际状态不符 |
-| 版本号 | 徽章为 `正式版 V1.8.0`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=1.8.0`、`InformationalVersion=1.8.0+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
-| 主题色 | 由上游紫色系改为蓝色：主色 `#FF2E7CD6`、强调色 `#FF4A90E2`，其余紫/品红按 HSL 色相旋转到 200°–230° 区间，明度与透明度保持不变（涉及 `MainWindow.xaml` / `Window1.xaml` / `HorizontalBattery.xaml` / `App.xaml` 与 `HorizontalBattery.xaml.cs`，共 130 余处色值） |
+| 版本号 | 徽章为 `正式版 V1.9.0`，其下是同步到的上游代码基线 `V3.7-260814-R56`；程序集 `Version=1.9.0`、`InformationalVersion=1.9.0+V3.7-260814-R56`。无线调试窗口（`Window1`）的标题版本串同步 |
+| 界面风格 | 1.9.0 起按嘉豪Clash / FlClash 的 **Prism UI**（Apple Liquid Glass 皮肤，主色 `#FF007AFF`）重写外壳、首页、工具设置与关于页，并补齐全局控件样式，详见「界面重写：Prism UI」。旧版把上游紫色系旋转为蓝色（主色 `#FF2E7CD6`）的做法只保留在尚未重绘的页面内部色值中 |
 | 版本号徽章点击 | 原实现点击徽章打开上游 QQ 群分享页（`JoinQQGroupButton_Click`），已改为跳转本工具「关于」页（`VersionBadgeButton_Click`），控件更名为 `VersionBadgeButton`，`oujiaflash.cs` 刷写日志里的版本取值同步改名。本仓库不再有任何指向上游 QQ 群的入口 |
-| 侧边栏导航 | `hc:SideMenu` 的 `ExpandMode` 由 `Freedom` 改为 `ShowAll` 并常驻展开（配 `NavTopItemStyle` / `NavLeafItemStyle` 收紧行高，22 行一屏显示）。上游分组折叠依赖 `SideMenuItem.IsSelected`，启动时只有一处伪造点击展开"刷写功能"，其余分组永远点不开；同时删除三段绑定到 HandyControl 3.5.1 中并不存在的 `IsExpanded` 的箭头触发器 |
+| 侧边栏导航 | 1.9.0 起不再使用 `hc:SideMenu`：改为 188px Prism chrome 表面里的 19 个胶囊 `RadioButton` 导航项（`GroupName="MainNav"`，按「刷写功能 / 实用功能 / 刷机资源」分组小标题排列）。选中态为主色浅底 + 主色文字；`Checked` 事件统一走 `InvokeNavByName`，读屏名称随界面语言本地化。旧的 `hc:SideMenu` 折叠/双击问题随之消失 |
 | 安装包 | 新增 WiX MSI 与 Inno Setup EXE 两套每用户安装包，见「打包」 |
 | 启动耗时 | 图标改为构建期预转换的矢量资源，并去掉启动遮罩里的人为等待，冷启动约 4.1 秒降到 1.5 秒，见「图标与启动性能」 |
 | 界面字体 | 全局 UI 字体改为小米 **MiSans**（原样内嵌官方 Regular / Medium / Semibold / Bold 四个 OTF 字样）；图标字体与等宽日志字体保留原样，详见「界面字体（MiSans）」 |
 
 ## 功能范围
 
-上游约 110 项功能在本仓库中全部保留代码并开放入口，侧边栏共 18 个页面：
+上游约 110 项功能在本仓库中全部保留代码并开放入口，侧边栏共 19 个页面：
 
 - **主页** — 设备状态识别、重启到 Fastboot / Recovery、槽位切换、无线调试
 - **投屏** — scrcpy 投屏、电源键 / 息屏 / 亮屏、自定义分辨率
@@ -48,7 +48,24 @@
 - **Rom专区** — 镜像下载、Rom 获取（含 C16 动态解析开关）、联想查包
 - **关于**
 
-> 这些模块靠 `FindName` 与编译期字段被大量引用，直接从 XAML 删除节点会导致 CS0103 编译错误；开放入口只需要处理 `SideMenuItem` 与页面 `Visibility`。
+> 这些模块靠 `FindName` 与编译期字段被大量引用，直接从 XAML 删除节点会导致 CS0103 编译错误。1.9.0 重写外壳时保留了全部页面 `x:Name`、事件处理器与命名控件（导航项名称不变，类型由 `SideMenuItem` 换成 `RadioButton`），只改外观与页面切换的接线。
+
+### 界面重写：Prism UI（1.9.0）
+
+参考项目是同一作者的 **嘉豪Clash / FlClash**，取其 `plugins/prism_ui` 皮肤与 `.agents/surfaces.md` 的表面规范。采用其中的 **Apple Liquid Glass** 一套：主色 `#FF007AFF`（深色 `#FF4DA3FF`）、`cornerScale` 1、vivid 配色；没有照搬 FlClash 的代理/订阅功能，搬过来的是设计系统与组件语言。
+
+| 设计要点 | 落地位置 | 说明 |
+| --- | --- | --- |
+| 五级表面 | `Theme/Glass.Light.xaml`、`Theme/Glass.Dark.xaml` | 新增 `GlassChrome`（窗口/侧栏/标题栏）、`GlassPage`（内容页）、`GlassCard`、`GlassInset`、`GlassTextTertiary`、`GlassSuccess/Warning/Danger`、开关与提示气泡令牌；`GlassSurface*` 由半透明渐变改为纯色层级，卡片不再靠描边区分 |
+| 圆角刻度 | `Theme/Glass.Radius.xaml` | 按 Prism `AppCorner` 取近似：`xs 4 / sm 8 / md 16 / lg 20 / xl 24 / xxl 28`，卡片 24、分组 26、窗口 20、`GlassPillRadius=999`（胶囊）；原有 `GlassRadius3…21` 全部保留并映射到新刻度 |
+| 全局控件 | `Theme/Prism.Controls.xaml`（App.xaml 索引 5） | 隐式 `Button` 胶囊、填充式圆角 `TextBox`、圆角 `ToolTip`；键样式 `PrismTonalButtonStyle`、`PrismPrimaryButtonStyle`、`PrismQuietButtonStyle`、`PrismSwitchStyle`（52×32 轨道 + 24 白色滑块，对齐 FlClash `switch.dart`） |
+| 外壳 | `MainWindow.xaml` 本地资源 | 44px 标题栏（主色方标 + 16px 品牌字 + 胶囊悬停窗口按钮）、188px 侧栏、右下内嵌的 26px 圆角内容窗格；底栏改为内容窗格内的透明 chrome 条，版本徽章为主色浅底胶囊 |
+| 首页仪表盘 | `HomeView` | 设备状态 hero（状态大字 + 机型 + 连接类型/A-B 分区胶囊）、双列 inset 分组设备信息列表（保留单击复制）、电池状态、存储与内存环形图、快捷重启/快捷工具、设备检测开关组 |
+| 设置与关于 | `ToolSettingsView`、`AboutToolView` | 设置项换成 52×32 Prism 开关与主色浅底卡片；关于页大标题、胶囊标签、圆形社交按钮；加载遮罩底色改为跟随主题的 `GlassPageColor`，深色下不再闪白 |
+
+兼容性：`MainWindow.GlassTheme.cs` 的 `GlassThemeDictionaryIndex = 4` 保持不变（`Prism.Controls.xaml` 追加在索引 5），深浅色切换仍是整本替换 `Glass.Light/Dark`；`ShowPage`、`UpdateButtonStates`、各页 code-behind 与本地化流程未改逻辑。设备状态/SELinux 等由代码设置 `Foreground` 的状态色仍按代码取值，其余文字统一走 onSurface / onSurfaceVariant。
+
+真实窗口截图（`preview/prism-ui/`）：`home-light.png` · `home-dark.png` · `settings-light.png` · `settings-dark.png` · `about-light.png` · `about-dark.png` · `settings-en-light.png`。
 
 ## 依赖上游服务器的功能
 
@@ -181,14 +198,14 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 | 构建修订 | `JiaHaoToolBox.csproj` | `fh_loader.exe` 补 `CopyToOutputDirectory/CopyToPublishDirectory`，否则装出来的 EDL 页面缺 sahara 加载器 |
 | 文案修订 | `MainWindow.xaml` | 降级助手提示、OCDT 项目号说明、模块列表布局等按上游改写；刷脚本“排除敏感文件”、线刷“清除数据/自动重启”补 `x:Name`（上游代码已改为直接引用） |
 
-与本分支的差异保留：品牌名/图标/关于页、MiSans 全局字体（日文界面同样使用 MiSans，其 29571 个字形覆盖假名与全角符号）、液态玻璃主题、页面切换统一走 `ShowPage`、设备探测与外部工具查找优化等。上游新增的本地化投稿脚本（`scripts/submit-localization.ps1` 等）属于向上游贡献翻译的开发工具，未并入本仓库。
+与本分支的差异保留：品牌名/图标/关于页、MiSans 全局字体（日文界面同样使用 MiSans，其 29571 个字形覆盖假名与全角符号）、Prism UI 主题（见「界面重写：Prism UI」）、页面切换统一走 `ShowPage`、设备探测与外部工具查找优化等。上游新增的本地化投稿脚本（`scripts/submit-localization.ps1` 等）属于向上游贡献翻译的开发工具，未并入本仓库。
 ### 版本号与上游基线（单一来源）
 
 程序版本与上游基线只在两处定义，界面文案全部由 `Platform/AppVersionInfo.cs` 在运行期生成：
 
 | 项 | 定义位置 | 当前值 |
 | --- | --- | --- |
-| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `1.8.0` |
+| 程序版本 | `JiaHaoToolBox.csproj` 的 `Version` / `InformationalVersion` | `1.9.0` |
 | 上游基线 | `InformationalVersion` 的 `+` 后缀 | `V3.7-260814-R56` |
 
 - 徽章标题、徽章副行（上游基线）、关于页版本说明、工具提示、无线调试窗口标题都由 `AppVersionInfo` 生成，**切换界面语言后会自动换成对应语言**（简体 / English / 日本語），不会再出现“中文一套、英文还是旧值”。
@@ -196,12 +213,12 @@ SharpVectors 依赖仍保留，因为还有两类图标必须在运行时解析�
 - 升级版本：只改 `csproj` 的 `Version` 与 `InformationalVersion`，再重跑打包脚本即可，其余文件不用再手工同步（安装包脚本仍各自保留版本号，属于打包元数据）。
 ## 打包
 
-`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.8.0，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
+`bash tools/build-setup.sh` 一次产出两种安装包（版本号 1.9.0，均装在 `%LOCALAPPDATA%\Programs\JiaHaoToolBox`，均自带 platform-tools）。脚本会先跑 `node tools/make-license-rtf.mjs` 重生成许可页 RTF（PATH 里没有 node 时只警告不中止），再 `dotnet publish` → harvest → WiX → Inno：
 
 | 产物 | 工具 | 说明 |
 | --- | --- | --- |
-| `out/JiaHaoToolBox-Setup-1.8.0.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
-| `out/JiaHaoToolBox-Setup-1.8.0.exe` | Inno Setup 6 | `setup/JiaHaoToolBox.iss`，`PrivilegesRequired=lowest`，向导界面为简体中文（`setup/languages/ChineseSimplified.isl`） |
+| `out/JiaHaoToolBox-Setup-1.9.0.msi` | WiX 5.0.2 + `WixToolset.UI.wixext` | `setup/setup.wxs` + 由 `tools/harvest-publish.ps1` 依据 `publish/` 生成的 `setup/files.wxs`；`Scope=perUser`、`Language=2052`、含开始菜单与桌面快捷方式 |
+| `out/JiaHaoToolBox-Setup-1.9.0.exe` | Inno Setup 6 | `setup/JiaHaoToolBox.iss`，`PrivilegesRequired=lowest`，向导界面为简体中文（`setup/languages/ChineseSimplified.isl`） |
 
 两者的许可证页面都用 `setup/license.rtf`（由 `node tools/make-license-rtf.mjs` 从 `LICENSE` 生成，纯 ASCII 以免 RTF 编码错乱；版本号直接从 `setup/JiaHaoToolBox.iss` 读，不会再出现「改了脚本没重跑、安装包上还挂着 1.2.0」）。
 

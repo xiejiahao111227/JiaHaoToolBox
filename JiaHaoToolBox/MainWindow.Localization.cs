@@ -1219,6 +1219,7 @@ namespace WpfApp1
             RefreshDynamicLocalizedUi();
             UpdateLanguageSwitchButton();
             ApplyVersionTexts();
+            UpdateNavAutomationNames();
 
             if (NeedsTranslation)
             {
@@ -1608,6 +1609,33 @@ namespace WpfApp1
             LanguageSwitchButton.SetValue(
                 AutomationProperties.NameProperty,
                 description);
+        }
+
+        // 侧栏项内容是多元素 StackPanel，读屏器不会自动拼出名字；AutomationProperties.Name 写的是
+        // 中文源文案，切换语言时按同一张表重新本地化，英文/日文界面下读屏念的也是当前语言。
+        private void UpdateNavAutomationNames()
+        {
+            var items = new (System.Windows.Controls.RadioButton Item, string Zh)[]
+            {
+                (HomeButton, "主页"), (ScreenMirrorButton, "投屏"),
+                (BasicFlashButton, "基本刷入"), (FastbootVisualizationButton, "可视刷写"),
+                (OugaFlashButton, "欧加线刷"), (EdlFlashButton, "EDL刷写"),
+                (ColorOSAssistantButton, "降级助手"), (HiddenEnvironmentButton, "模块专区"),
+                (VioletDownload, "断点续传"), (SystemZoneButton, "文件传输"),
+                (AutorootButton, "脱机修补"), (AppManagementButton, "应用管理"),
+                (AndroidGeneralButton, "安卓通用"), (PayloadButton, "Payload"),
+                (BackupAssistantButton, "备份助手"), (DownloadZoneButton, "下载专区"),
+                (RomDownload, "Rom专区"), (ToolSettingsButton, "工具设置"),
+                (AboutToolButton, "关于")
+            };
+
+            foreach (var (item, zh) in items)
+            {
+                if (item != null)
+                {
+                    AutomationProperties.SetName(item, LocalizeUiText(zh));
+                }
+            }
         }
 
         private static UiLanguage LoadLanguagePreference()
