@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -32,13 +33,30 @@ namespace WpfApp1
             UpdateService.DownloadProgressChanged += OnDownloadProgress;
         }
 
-        private void OnDownloadProgress(int percent)
+        private void OnDownloadProgress(int percent, long received, long total)
         {
             Dispatcher.BeginInvoke(() =>
             {
                 ProgressBar.Value = percent;
-                ProgressText.Text = string.Format(Localize("下载中 {0}%"), percent);
+                ProgressPercentText.Text = percent + "%";
+                ProgressText.Text = FormatBytes(received) + " / " + FormatBytes(total);
             });
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            UpdateService.DownloadProgressChanged -= OnDownloadProgress;
+            _cts?.Cancel();
+            base.OnClosed(e);
+        }
+
+        private static string FormatBytes(long bytes)
+        {
+            if (bytes <= 0) return "0.0 MB";
+            double mb = bytes / 1048576.0;
+            if (mb >= 1024) return (mb / 1024.0).ToString("0.00", CultureInfo.InvariantCulture) + " GB";
+            if (mb < 1) return (bytes / 1024.0).ToString("0.0", CultureInfo.InvariantCulture) + " KB";
+            return mb.ToString("0.0", CultureInfo.InvariantCulture) + " MB";
         }
 
         // 复用主窗口的译文表：英文/日文界面下弹窗文案跟着换。
@@ -48,8 +66,7 @@ namespace WpfApp1
         {
             TitleText.Text = title;
             MessageText.Text = message;
-            ProgressBar.Visibility = showBar ? Visibility.Visible : Visibility.Collapsed;
-            ProgressText.Visibility = showBar ? Visibility.Visible : Visibility.Collapsed;
+            ProgressPanel.Visibility = showBar ? Visibility.Visible : Visibility.Collapsed;
             PrimaryButton.Visibility = stage is Stage.Available or Stage.Ready or Stage.Error ? Visibility.Visible : Visibility.Collapsed;
             SecondaryButton.Visibility = stage is Stage.Downloading ? Visibility.Visible : Visibility.Collapsed;
             PrimaryButton.Content = stage switch
@@ -120,6 +137,11 @@ namespace WpfApp1
             }
 
             SetStage(Stage.Downloading, Localize("正在下载更新"), Localize("准备下载…"), showBar: true);
+            ProgressBar.Value = 0;
+            ProgressPercentText.Text = "0%";
+            ProgressText.Text = _result.DownloadSize is > 0
+                ? "0.0 MB / " + FormatBytes(_result.DownloadSize.Value)
+                : "0.0 MB";
             PrimaryButton.Visibility = Visibility.Collapsed;
             _cts = new CancellationTokenSource();
             try

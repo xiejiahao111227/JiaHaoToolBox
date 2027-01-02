@@ -639,3 +639,37 @@ git merge-file -p --diff3  <本仓库文件>  <上游 4018e635 版本>  <上游 
   - `JiaHaoToolBox-Setup-2.0.0.msi`：117,443,366 字节（112.00 MB），SHA-256 `88fe31fdc44bc562cebc3d517eb39bf046d06178f737ce3e4a9165339be79d56`
   - `JiaHaoToolBox-Portable-2.0.0-win-x64.zip`：119,085,961 字节（113.57 MB），SHA-256 `7b8a7e30976dc7af1ac88ca80c14836c6394c7583fb9716cdc2410913f187762`
 - 打包环境备注：临时目录中的 .NET SDK 与 WiX 运行时文件被系统清理后，把 WiX 5.0.2 复制到 `E:\1\.tooling\wix-5.0.2`，补上 `wix.runtimeconfig.json` 与 `wixnative.exe`，用 `C:\Program Files\dotnet\dotnet.exe` 运行 `wix.dll` 完成 MSI 构建（不改变仓库构建脚本）。
+
+## 18. 2.0.1：下载进度条过小的修复（2027-01-02）
+
+### 18.1 问题
+
+用户反馈「为什么进度条这么小？」。排查确认：
+
+- `UpdateWindow.xaml` 里下载进度 `ProgressBar` 只有 `Height="6"`，且使用 WPF 默认模板（细线 + 系统样式），在深色玻璃弹窗上几乎看不见；百分比仅为 12px 的 `下载中 0%` 小字。
+- 安装器 `installer_wpf/MainWindow.xaml` 的安装中跑马灯也是 `Height="6"`。
+- 另外 `UpdateWindow` 从未在关闭时取消订阅静态事件 `UpdateService.DownloadProgressChanged`，重复打开会叠加处理。
+
+### 18.2 改动
+
+- `JiaHaoToolBox/UpdateWindow.xaml`（460×330 → 520×430）：
+  - 新增 `UpdateProgressBarStyle`：14px 圆角轨道 + 主色蓝渐变（`#2F83FF → #66BCFF`）指示条，留白 `GlassAccentSoft` 轨道；
+  - 新增 `ProgressPanel` 进度卡片（`GlassInset` 圆角 14 容器）：左侧 30px 大号百分比 `ProgressPercentText`，右侧 `ProgressText` 显示「已下载 / 总大小」，下方 14px 进度条；
+  - 说明文字放入 `ScrollViewer`，长 Release 说明不再撑破窗口；
+  - 标题 22px，按钮 38px 高。
+- `JiaHaoToolBox/Platform/UpdateService.cs`：`DownloadProgressChanged` 由 `Action<int>` 改为 `Action<int, long, long>`（百分比、已下载字节、总字节）。
+- `JiaHaoToolBox/UpdateWindow.xaml.cs`：接收新参数，`FormatBytes` 格式化 MB/GB；`OnClosed` 取消下载并解除事件订阅；下载开始时重置百分比与总大小。
+- `installer_wpf/MainWindow.xaml` / `.xaml.cs`：安装中跑马灯进度条 6px → 12px，滑块宽 130 → 150，起点 `-130` → `-160`。
+- 版本 2.0.1：`JiaHaoToolBox.csproj`、`Platform/AppVersionInfo.cs`（兜底与 `UpstreamSyncedOn` = 2026-12-31）、`MainWindow.xaml`、`setup/JiaHaoToolBox.iss`、`setup/setup.wxs`、`tools/build-setup.sh`、`tools/build-prism-setup.ps1`、`installer_wpf/JiaHaoToolBox.Setup.csproj`、`installer_wpf/InstallerCore.cs`、`installer_wpf/MainWindow.xaml`；README 同步。
+
+### 18.3 验证与产物
+
+- Debug 构建 0 错误；`publish` 为 2.0.1，`JiaHaoToolBox.exe` 的 `ProductVersion = 2.0.1+V3.7-260814-R56`。
+- 运行 `publish\JiaHaoToolBox.exe`：徽章「正式版 V2.0.1」，工具设置页显示「当前版本 V2.0.1」；`检测更新` 可正常弹出更新窗口（当时 GitHub 最新仍为 2.0.0，因此显示「当前已是最新版本。」）。
+- 2.0.1 安装器：使用 `E:\1\.tooling\innosetup\ISCC.exe` 生成核心（85.56 MB），WPF 单文件 + 核心 = 179.14 MB；MSI 112.00 MB；Portable zip 113.57 MB；均含 `platform-tools/CMD.bat`。
+- 本机已安装的 1.9.3 **未被覆盖**（保留给用户测试应用内更新）；未执行 2.0.1 覆盖安装。
+- 构建环境：C 盘临时目录中的 .NET SDK 被系统清理后，重新下载 .NET SDK 8.0.404 到 `E:\1\.tooling\dotnet-sdk-8.0.404`，NuGet 缓存位于 `E:\1\.tooling\dotnet-home`；Inno Setup 位于 `E:\1\.tooling\innosetup`；WiX 5.0.2 位于 `E:\1\.tooling\wix-5.0.2`（由 `C:\Program Files\dotnet\dotnet.exe` 加载 `wix.dll`）。
+- 2.0.1 三份产物 SHA-256：
+  - `JiaHaoToolBox-Setup-2.0.1.exe`：`20731cef186cb7110bbe810773ae7ba60b2302c11e13eff41cd3b29968b47f7d`
+  - `JiaHaoToolBox-Setup-2.0.1.msi`：`6a62ea3557e172deaea08a23d228cbf4ba00c7a6db202bdc5641dcdbef7c5507`
+  - `JiaHaoToolBox-Portable-2.0.1-win-x64.zip`：`4cde120e8239504a94b0225d2c12fe68bdad13938136613e0e013765c0b09f84`

@@ -24,7 +24,7 @@ namespace WpfApp1
         public static string UpstreamBaseline { get; } = ResolveUpstreamBaseline("V3.7-260814-R56");
 
         /// <summary>本次同步上游的日期，显示在关于页。</summary>
-        public const string UpstreamSyncedOn = "2026-11-11";
+        public const string UpstreamSyncedOn = "2026-12-31";
 
         /// <summary>程序版本号，如 1.8.0；读不到时退回 FileVersion。</summary>
         public static string AppVersion { get; } = ResolveAppVersion();
@@ -119,7 +119,7 @@ namespace WpfApp1
                 // 版本读取失败不应影响启动
             }
 
-            return "2.0.0";
+            return "2.0.1";
         }
 
         private static string ResolveUpstreamBaseline(string fallback)

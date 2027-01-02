@@ -31,7 +31,8 @@ namespace WpfApp1
 
         private static readonly SemaphoreSlim Gate = new(1, 1);
 
-        public static event Action<int>? DownloadProgressChanged;
+        /// <summary>下载进度：百分比（0-100）、已下载字节数、总字节数。</summary>
+        public static event Action<int, long, long>? DownloadProgressChanged;
 
         private static HttpClient? _client;
         private static HttpClient Client => _client ??= new HttpClient
@@ -40,7 +41,7 @@ namespace WpfApp1
             DefaultRequestHeaders = { { "User-Agent", "JiaHaoToolBox-Updater" }, { "Accept", "application/vnd.github+json" } }
         };
 
-        /// <summary>当前程序版本，如 "1.9.2"。</summary>
+        /// <summary>当前程序版本，如 "2.0.1"。</summary>
         public static string CurrentVersion => AppVersionInfo.AppVersion;
 
         /// <summary>查询 GitHub 最新 Release；网络失败抛异常，由调用方按用户/自动检查分别提示。</summary>
@@ -134,7 +135,7 @@ namespace WpfApp1
                         if (percent != lastPercent)
                         {
                             lastPercent = percent;
-                            DownloadProgressChanged?.Invoke(percent);
+                            DownloadProgressChanged?.Invoke(percent, read, total.Value);
                         }
                     }
                 }

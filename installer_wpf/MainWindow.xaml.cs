@@ -29,7 +29,7 @@ namespace JiaHaoToolBox.Setup
         private int _waitPid;
         private bool _closingForFinish;
         private int _statusIndex;
-        private double _marqueePos = -130;
+        private double _marqueePos = -160;
 
         private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromMilliseconds(1500) };
         private readonly DispatcherTimer _marqueeTimer = new() { Interval = TimeSpan.FromMilliseconds(16) };
@@ -315,7 +315,7 @@ namespace JiaHaoToolBox.Setup
             _statusIndex = 0;
             InstallStatusText.Text = InstallSteps[0];
             _statusTimer.Start();
-            _marqueePos = -130;
+            _marqueePos = -160;
             _marqueeTimer.Start();
         }
 
@@ -324,7 +324,7 @@ namespace JiaHaoToolBox.Setup
             double width = ProgressTrack.ActualWidth;
             if (width <= 0) return;
             _marqueePos += 4.2;
-            if (_marqueePos > width) _marqueePos = -130;
+            if (_marqueePos > width) _marqueePos = -160;
             ProgressThumbTransform.X = _marqueePos;
         }
 
