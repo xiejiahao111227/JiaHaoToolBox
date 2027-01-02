@@ -667,7 +667,8 @@ git merge-file -p --diff3  <本仓库文件>  <上游 4018e635 版本>  <上游 
 - Debug 构建 0 错误；`publish` 为 2.0.1，`JiaHaoToolBox.exe` 的 `ProductVersion = 2.0.1+V3.7-260814-R56`。
 - 运行 `publish\JiaHaoToolBox.exe`：徽章「正式版 V2.0.1」，工具设置页显示「当前版本 V2.0.1」；`检测更新` 可正常弹出更新窗口（当时 GitHub 最新仍为 2.0.0，因此显示「当前已是最新版本。」）。
 - 2.0.1 安装器：使用 `E:\1\.tooling\innosetup\ISCC.exe` 生成核心（85.56 MB），WPF 单文件 + 核心 = 179.14 MB；MSI 112.00 MB；Portable zip 113.57 MB；均含 `platform-tools/CMD.bat`。
-- 本机已安装的 1.9.3 **未被覆盖**（保留给用户测试应用内更新）；未执行 2.0.1 覆盖安装。
+- 发布后的验证过程中，本机已安装的 1.9.3 曾因测试弹窗上的「立即更新 / 立即安装」被触发而被覆盖安装为 2.0.1；发现后立即用 `out/JiaHaoToolBox-Setup-1.9.3.exe /SILENT /SUPPRESSMSGBOXES /NORESTART /SP-` 静默恢复为 1.9.3。最终状态：已安装版本 1.9.3，卸载项 DisplayVersion=1.9.3，未在 2.0.1 上保留安装。
+- 可控复测：仅通过 UIA 触发「检测更新」后，弹窗停在「发现新版本 V2.0.1 / 立即更新」超过 10 秒，不自动下载；确认应用不会自动下载或安装。主动点击「立即更新」后，UIA 读到「正在下载更新 / 准备下载… / 0% / 0.0 MB / 179.1 MB」，在 4% 时截得进度卡片画面 `preview/prism-ui/update-progress-2.0.1.png`（520×430），随后立即终止测试进程（下载停在 11.4 MB，临时目录已清理）。恢复后的 1.9.3 启动约 2 秒自动显示「有新版本 V2.0.1」，版本保持不变。
 - 构建环境：C 盘临时目录中的 .NET SDK 被系统清理后，重新下载 .NET SDK 8.0.404 到 `E:\1\.tooling\dotnet-sdk-8.0.404`，NuGet 缓存位于 `E:\1\.tooling\dotnet-home`；Inno Setup 位于 `E:\1\.tooling\innosetup`；WiX 5.0.2 位于 `E:\1\.tooling\wix-5.0.2`（由 `C:\Program Files\dotnet\dotnet.exe` 加载 `wix.dll`）。
 - 2.0.1 三份产物 SHA-256：
   - `JiaHaoToolBox-Setup-2.0.1.exe`：`20731cef186cb7110bbe810773ae7ba60b2302c11e13eff41cd3b29968b47f7d`

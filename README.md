@@ -101,7 +101,7 @@
 - **已装检测**：读 `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7F3D1C94-2B6E-4A58-9C07-D5E8A1F4B620}_is1`（Inno 卸载项）的 `InstallLocation` / `DisplayVersion`，显示「升级安装 / 重新安装 / 覆盖升级」。
 - **体积**：WPF 单文件自包含约 93.6 MB + Inno 核心 85.5 MB ≈ **179 MB**（安装时无需系统装 .NET，代价是安装包变大）。
 
-构建：`ISCC.exe /DMyOutName=JiaHaoToolBox-Core setup\JiaHaoToolBox.iss` 生成核心 → `powershell -File tools/build-prism-setup.ps1 -Dotnet <dotnet>` 发布 WPF 单文件并把核心追加到末尾。验证：真实窗口截图 `preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`；实测 2.0.1 安装器启动后识别本机已安装的 1.9.3，显示「升级安装 / 覆盖升级」（本机保留 1.9.3 供用户自行测试应用内更新，未执行覆盖安装）。
+构建：`ISCC.exe /DMyOutName=JiaHaoToolBox-Core setup\JiaHaoToolBox.iss` 生成核心 → `powershell -File tools/build-prism-setup.ps1 -Dotnet <dotnet>` 发布 WPF 单文件并把核心追加到末尾。验证：真实窗口截图 `preview/prism-ui/setup-welcome.png`、`setup-installing.png`、`setup-done.png`、更新弹窗进度卡片 `preview/prism-ui/update-progress-2.0.1.png`（520×430，下载中 4% 时截取）；实测 2.0.1 安装器启动后识别本机已安装的 1.9.3，显示「升级安装 / 覆盖升级」；验证结束后本机保持 1.9.3，供用户自行测试应用内更新。
 
 ## 依赖上游服务器的功能
 
