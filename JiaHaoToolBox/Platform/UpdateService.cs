@@ -41,7 +41,7 @@ namespace WpfApp1
             DefaultRequestHeaders = { { "User-Agent", "JiaHaoToolBox-Updater" }, { "Accept", "application/vnd.github+json" } }
         };
 
-        /// <summary>当前程序版本，如 "2.0.1"。</summary>
+        /// <summary>当前程序版本，如 "2.1.0"。</summary>
         public static string CurrentVersion => AppVersionInfo.AppVersion;
 
         /// <summary>查询 GitHub 最新 Release；网络失败抛异常，由调用方按用户/自动检查分别提示。</summary>

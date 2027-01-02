@@ -20,7 +20,7 @@ namespace JiaHaoToolBox.Setup
     {
         public const string AppExeName = "JiaHaoToolBox.exe";
         public const string AppDisplayName = "嘉豪工具箱";
-        public const string AppVersion = "2.0.1";
+        public const string AppVersion = "2.1.0";
         public const string UninstallKey =
             @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{7F3D1C94-2B6E-4A58-9C07-D5E8A1F4B620}_is1";
 

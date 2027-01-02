@@ -1,7 +1,7 @@
 <Window x:Class="JiaHaoToolBox.Setup.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="嘉豪工具箱 安装程序 2.0.1"
+        Title="嘉豪工具箱 安装程序 2.1.0"
         Width="1000" Height="680"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
@@ -204,7 +204,7 @@
                         </Border>
                         <TextBlock Text="嘉豪工具箱 安装程序" FontSize="15" FontWeight="520" Foreground="{DynamicResource GlassTextPrimary}" Margin="10,0,0,0" VerticalAlignment="Center"/>
                         <Border Style="{StaticResource TagPillStyle}" Margin="8,0,0,0">
-                            <TextBlock Text="v2.0.1" FontSize="11" FontWeight="520" Foreground="{DynamicResource GlassAccentText}"/>
+                            <TextBlock Text="v2.1.0" FontSize="11" FontWeight="520" Foreground="{DynamicResource GlassAccentText}"/>
                         </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
@@ -253,7 +253,7 @@
                                     <TextBlock Text="Windows 桌面版" FontSize="12" FontWeight="520" Foreground="{DynamicResource GlassAccentText}"/>
                                 </Border>
                                 <Border Style="{StaticResource TagPillStyle}" Margin="8,0,0,0">
-                                    <TextBlock Text="v2.0.1" FontSize="11" FontWeight="520" Foreground="{DynamicResource GlassAccentText}"/>
+                                    <TextBlock Text="v2.1.0" FontSize="11" FontWeight="520" Foreground="{DynamicResource GlassAccentText}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock Grid.Row="3" Text="ADB / Fastboot 刷机与设备管理工具箱，Prism 风格界面，简单、流畅、可定制。" FontSize="15" Foreground="{DynamicResource GlassTextSecondary}" TextWrapping="Wrap" LineHeight="24" Margin="0,20,0,0"/>
@@ -404,7 +404,7 @@
                                 <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock Text="安装完成" FontSize="28" FontWeight="630" Foreground="{DynamicResource GlassTextPrimary}" HorizontalAlignment="Center" Margin="0,24,0,0"/>
-                            <TextBlock x:Name="DoneSubtitle" Text="嘉豪工具箱 2.0.1 已成功安装到你的电脑。" FontSize="15" Foreground="{DynamicResource GlassTextSecondary}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="DoneSubtitle" Text="嘉豪工具箱 2.1.0 已成功安装到你的电脑。" FontSize="15" Foreground="{DynamicResource GlassTextSecondary}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                             <Border Style="{StaticResource SectionCardStyle}" Margin="0,24,0,0" Padding="18">
                                 <Grid>
                                     <Grid.ColumnDefinitions>

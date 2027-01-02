@@ -674,3 +674,31 @@ git merge-file -p --diff3  <本仓库文件>  <上游 4018e635 版本>  <上游 
   - `JiaHaoToolBox-Setup-2.0.1.exe`：`20731cef186cb7110bbe810773ae7ba60b2302c11e13eff41cd3b29968b47f7d`
   - `JiaHaoToolBox-Setup-2.0.1.msi`：`6a62ea3557e172deaea08a23d228cbf4ba00c7a6db202bdc5641dcdbef7c5507`
   - `JiaHaoToolBox-Portable-2.0.1-win-x64.zip`：`4cde120e8239504a94b0225d2c12fe68bdad13938136613e0e013765c0b09f84`
+
+## 19. 版本 2.1.0（2027-01-02）
+
+### 19.1 改动
+
+- 按用户要求将版本号由 2.0.1 升级为 **2.1.0**，代码内容继承 2.0.1（含更新弹窗进度卡片、可滚动说明、安装器 12px 跑马灯、关闭解绑下载事件等修复）。
+- 更新版本引用的文件：
+  - `JiaHaoToolBox/JiaHaoToolBox.csproj`（`Version=2.1.0`、`InformationalVersion=2.1.0+V3.7-260814-R56`）
+  - `JiaHaoToolBox/Platform/AppVersionInfo.cs`（兜底版本 `2.1.0`）
+  - `JiaHaoToolBox/MainWindow.xaml`（`UpdateStatusText` 默认文案「当前版本 V2.1.0」）
+  - `JiaHaoToolBox/Platform/UpdateService.cs`（注释示例版本）
+  - `setup/JiaHaoToolBox.iss`、`setup/setup.wxs`
+  - `tools/build-setup.sh`、`tools/build-prism-setup.ps1`
+  - `installer_wpf/JiaHaoToolBox.Setup.csproj`、`installer_wpf/InstallerCore.cs`、`installer_wpf/MainWindow.xaml`
+  - `README.md`（当前版本、安装器版本、打包产物名等）
+- 新增 `release-notes-2.1.0.md`（雷军语气发布说明），README 发布说明入口同步；`release-notes-2.0.1.md`、`release-notes-2.0.0.md` 保留为历史记录。
+
+### 19.2 验证与产物
+
+- `dotnet publish -c Release -r win-x64 --self-contained true -o publish`：成功，`JiaHaoToolBox.exe` 的 `ProductVersion = 2.1.0+V3.7-260814-R56`；`publish/platform-tools/CMD.bat` 存在。
+- 运行 `publish\JiaHaoToolBox.exe`：首页徽章显示「正式版 V2.1.0」。
+- 启动 `out\JiaHaoToolBox-Setup-2.1.0.exe`（只读检查后立即关闭，未点安装）：标题「嘉豪工具箱 安装程序 2.1.0」，版本胶囊 `v2.1.0`；检测到本机已安装 1.9.3，显示「升级安装 / 覆盖升级」与「检测到已安装版本 v1.9.3，继续安装将覆盖原文件并保留配置。」。
+- 本机 `%LOCALAPPDATA%\Programs\JiaHaoToolBox` 保持 **1.9.3+V3.7-260814-R56**，未被本次验证覆盖。
+- 2.1.0 产物（538 个文件打进便携版）：
+  - `JiaHaoToolBox-Setup-2.1.0.exe`：187,845,545 字节（179.14 MB），SHA-256 `a70668b452c8a3321c1ec7f695626b2d0f385bdd07063f592dcec34710f35d05`
+  - `JiaHaoToolBox-Setup-2.1.0.msi`：117,439,655 字节（112.00 MB），SHA-256 `e886d0fe2c75ff49337d0df41d09a77635abdb529843d9bd3a229afe62e8ca77`
+  - `JiaHaoToolBox-Portable-2.1.0-win-x64.zip`：119,086,868 字节（113.57 MB），SHA-256 `52a89c18c071adbb6913952d2541e192932f89daaa90a1f26af772eb58f42bf2`
+- GitHub：`violet` 分支提交并打 tag `v2.1.0`，Release `v2.1.0` 设为 latest，上传三份产物与 `SHA256SUMS.txt`。

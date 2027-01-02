@@ -8551,7 +8551,7 @@
                                     <Border Style="{StaticResource SettingCardStyle}">
                                         <StackPanel>
                                             <TextBlock Text="版本与更新" Style="{StaticResource SettingGroupTitleStyle}"/>
-                                            <TextBlock x:Name="UpdateStatusText" Style="{StaticResource SettingNameStyle}" Margin="0,0,0,12" Text="当前版本 V2.0.1"/>
+                                            <TextBlock x:Name="UpdateStatusText" Style="{StaticResource SettingNameStyle}" Margin="0,0,0,12" Text="当前版本 V2.1.0"/>
                                             <Grid Margin="0,0,0,12">
                                                 <StackPanel>
                                                     <TextBlock Text="自动检查更新" Style="{StaticResource SettingNameStyle}"/>

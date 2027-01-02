@@ -3,7 +3,7 @@
 # 用法: bash tools/build-setup.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-Version="2.0.1"
+Version="2.1.0"
 SrcRoot="$(cygpath -w "$PWD")\\"
 Out="out"
 
